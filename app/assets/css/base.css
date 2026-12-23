@@ -2,11 +2,21 @@
 @import "tailwindcss/utilities.css" layer(utilities) source("../..");
 
 :root {
-  --ink: #19181f;
+  --ink: #f4f4f8;
+  --surface: #0b0b10;
+  color-scheme: dark;
   font: 500 16px/1.45 'DM Sans Variable', system-ui, sans-serif;
   color: var(--ink);
-  background: #fff;
+  background: var(--surface);
   -webkit-font-smoothing: antialiased;
+}
+@media print {
+  :root {
+    --ink: #19181f;
+    --surface: #fff;
+    color-scheme: light;
+    background: #fff;
+  }
 }
 
 * { box-sizing: border-box; }

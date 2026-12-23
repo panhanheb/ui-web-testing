@@ -24,6 +24,7 @@ const agents = [
       </svg>
       <div v-for="(agent, i) in agents" :key="agent.type" class="satellite" :class="agent.type">
         <LazyBotCanvas
+          theme="dark"
           :options="{
             ...agent, face: 'mouth', shading: 'fabric', seed: i / agents.length, interactive: false,
             state: agent.type === 'flower' && active ? 'working' : 'default',
@@ -46,7 +47,7 @@ const agents = [
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(#7960d53b .8px, transparent 1px) center / 17px 17px;
+  background: radial-gradient(#a48eff3d .8px, transparent 1px) center / 17px 17px;
   mask-image: linear-gradient(90deg, transparent, black 40%);
 }
 .orbit { position: relative; aspect-ratio: 540 / 280; }
@@ -56,7 +57,7 @@ svg { width: 100%; height: 100%; position: absolute; overflow: visible; }
   content: '';
   position: absolute;
   inset: 99% 15% -12%;
-  background: radial-gradient(ellipse, #42218a35, transparent 70%);
+  background: radial-gradient(ellipse, #09061a99, transparent 70%);
 }
 .star { width: 19%; left: 21%; top: 61%; }
 .clover { width: 31%; left: 50%; top: 48%; }

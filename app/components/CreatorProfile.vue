@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import {
-  ArrowDown, ArrowUp, ArrowUpRight, BookMarked, Bot, Check, CodeXml,
+  ArrowDown, ArrowUp, ArrowUpRight, BookMarked, Bot, CodeXml,
   MapPin, Package, PanelsTopLeft, PencilRuler, Smartphone, Wrench,
 } from '@lucide/vue'
 import type { BotAvatarType } from 'bot-avatars'
+import type { OrbState } from 'thinking-orbs'
 
 const { work, services, tools, skills } = creator
 const serviceIcons = [Smartphone, PanelsTopLeft, PencilRuler, Package, Bot, Wrench]
@@ -16,12 +17,21 @@ const skillBots: Record<string, BotAvatarType> = {
   'State management': 'circle',
   'Developer tools': 'cat',
 }
+const workflowOrbs: Record<string, OrbState> = {
+  'Requirements analysis': 'searching',
+  'Flutter development': 'working',
+  'Nuxt development': 'composing',
+  'Clean Architecture': 'shaping',
+  'UI/UX design': 'weaving',
+  'Image processing': 'solving',
+  'GitHub workflows': 'connecting',
+}
 const activeProject = ref<string>()
 </script>
 
 <template>
   <article id="about" aria-labelledby="creator-name">
-    <header class="relative isolate overflow-hidden bg-black">
+    <header class="relative isolate overflow-hidden bg-black border-b border-[#1c1c29]">
       <div class="profile intro">
         <div class="relative z-10">
           <p class="location"><MapPin :size="16" aria-hidden="true" /> {{ creator.location }}</p>
@@ -65,7 +75,9 @@ const activeProject = ref<string>()
                 </small>
                 <h3>{{ project.label }}</h3>
                 <p>{{ project.description }}</p>
-                <span class="project-action">View repository <ArrowUpRight :size="16" aria-hidden="true" /></span>
+                <BeamFrame inline theme="dark" class="project-action-beam">
+                  <span class="project-action">View repository <ArrowUpRight :size="16" aria-hidden="true" /></span>
+                </BeamFrame>
               </div>
               <ProjectArtwork :active="activeProject === project.label" />
             </a>
@@ -94,31 +106,36 @@ const activeProject = ref<string>()
           <p>{{ tools.number }}</p>
           <h2 id="tools-title">{{ tools.heading }}</h2>
         </hgroup>
-        <table aria-labelledby="tools-title">
-          <thead>
-            <tr><th v-for="column in tools.columns" :key="column" scope="col">{{ column }}</th></tr>
-          </thead>
-          <tbody>
-            <tr v-for="([area, technologies], i) in tools.rows" :key="area">
-              <th scope="row">
-                <div class="discipline">
-                  <div class="skill-avatar" aria-hidden="true">
-                    <LazyBotCanvas :options="{
-                      type: skillBots[area ?? ''] ?? 'clover', shading: 'smooth', face: 'mouth',
-                      seed: i / tools.rows.length, jumpEvery: 0, jumpHeight: 14,
-                    }" />
+        <BeamFrame as="div" flow theme="dark" class="skills-beam">
+          <table aria-labelledby="tools-title">
+            <thead>
+              <tr><th v-for="column in tools.columns" :key="column" scope="col">{{ column }}</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="([area, technologies], i) in tools.rows" :key="area">
+                <th scope="row">
+                  <div class="discipline">
+                    <div class="skill-avatar" aria-hidden="true">
+                      <LazyBotCanvas
+                        theme="dark"
+                        :options="{
+                          type: skillBots[area ?? ''] ?? 'clover', shading: 'smooth', face: 'mouth',
+                          seed: i / tools.rows.length, jumpEvery: 0, jumpHeight: 14,
+                        }"
+                      />
+                    </div>
+                    {{ area }}
                   </div>
-                  {{ area }}
-                </div>
-              </th>
-              <td>
-                <ul class="technologies">
-                  <li v-for="technology in technologies?.split(', ')" :key="technology">{{ technology }}</li>
-                </ul>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                </th>
+                <td>
+                  <ul class="technologies">
+                    <li v-for="technology in technologies?.split(', ')" :key="technology">{{ technology }}</li>
+                  </ul>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </BeamFrame>
       </section>
 
       <section id="workflows">
@@ -130,7 +147,13 @@ const activeProject = ref<string>()
           <p>{{ skills.intro }}</p>
           <ul class="skills">
             <li v-for="skill in skills.entries" :key="skill.label">
-              <Check :size="15" aria-hidden="true" />
+              <StudioOrb
+                class="workflow-orb"
+                :state="workflowOrbs[skill.label ?? ''] ?? 'working'"
+                :size="20"
+                dark
+                color="#a896ff"
+              />
               <strong>{{ skill.label }}</strong>
               <span>{{ skill.description }}</span>
             </li>
@@ -147,9 +170,11 @@ const activeProject = ref<string>()
 
 <style scoped>
 article {
-  --accent: #5744c3;
-  --line: #e4e5ef;
-  color: #4f5365;
+  --accent: #a896ff;
+  --accent-solid: #634ce0;
+  --line: #232333;
+  --card: #111119;
+  color: #b4b7c7;
   font-size: 16px;
   line-height: 1.62;
   font-weight: 450;
@@ -191,10 +216,10 @@ h1, h2, strong, th { color: var(--ink); }
 nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 nav > *, nav a { border-radius: 10px; }
 nav a { padding: 0 17px; height: 43px; }
-.work-link { color: white; background: var(--ink); box-shadow: inset 0 0 0 1px #ffffff38; }
-.work-link:hover { background: var(--accent); }
-.github-link { color: var(--ink); background: white; border: 1px solid #dcddea; }
-.github-link:hover { color: var(--accent); border-color: #afa6ec; }
+.work-link { color: white; background: #14141d; box-shadow: inset 0 0 0 1px #ffffff38; }
+.work-link:hover { background: var(--accent-solid); }
+.github-link { color: #14141d; background: #f4f4f8; border: 1px solid #f4f4f8; }
+.github-link:hover { color: var(--accent-solid); border-color: #c5bbf7; }
 
 h2, h3 { line-height: 1.2; letter-spacing: -.04em; }
 h2 { font-size: clamp(28px, 2.6vw, 36px); font-weight: 710; }
@@ -216,7 +241,7 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   section { padding-bottom: clamp(48px, 5vw, 60px); scroll-margin-top: clamp(24px, 3vw, 36px); }
   hgroup, hgroup p { display: flex; align-items: center; gap: 16px; }
   hgroup { margin-bottom: 24px; }
-  hgroup p::after { content: ''; width: 30px; height: 1px; background: #afa4ef; }
+  hgroup p::after { content: ''; width: 30px; height: 1px; background: #6b5bd4; }
   .projects { display: grid; gap: 22px; }
   .projects a {
     display: grid;
@@ -225,32 +250,36 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
     gap: 0;
     overflow: hidden;
     border-radius: 22px;
-    border: 1px solid #dfdcf7;
-    background: linear-gradient(108deg, #faf9ff 14%, #f4f1ff 47%, #e0dbff);
+    border: 1px solid #2f2850;
+    background: linear-gradient(108deg, #12101d 16%, #18142b 52%, #241d46);
     transition: border-color .2s, box-shadow .2s;
   }
   .projects a:is(:hover, :focus-visible) {
-    border-color: #b3a9ee;
-    box-shadow: 0 10px 30px #3d29700d;
+    border-color: #6f5ed1;
+    box-shadow: 0 14px 40px #00000059;
   }
   .project-copy { position: relative; align-self: center; padding: clamp(28px, 3vw, 44px); padding-right: 0; }
   .projects small { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
   .projects h3 { margin: 16px 0 8px; font-size: clamp(25px, 2vw, 30px); letter-spacing: -.04em; }
   .projects p { max-width: 50ch; text-wrap: pretty; }
+  .project-action-beam {
+    margin-top: 24px;
+    border-radius: 10px;
+  }
   .project-action {
     display: inline-flex;
     align-items: center;
     gap: 10px;
     padding: 10px 16px;
-    margin-top: 24px;
     border-radius: 10px;
-    background: var(--ink);
+    background: #14141d;
     color: white;
+    box-shadow: inset 0 0 0 1px #ffffff38;
     font-size: 14px;
     font-weight: 620;
     transition: background-color .2s;
   }
-  .projects a:is(:hover, :focus-visible) .project-action { background: var(--accent); }
+  .projects a:is(:hover, :focus-visible) .project-action { background: var(--accent-solid); }
 
   .services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
   .services li {
@@ -260,6 +289,7 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
     align-items: center;
     gap: 14px 13px;
     padding: clamp(18px, 1.85vw, 24px);
+    background: var(--card);
     border: 1px solid var(--line);
     border-radius: 18px;
   }
@@ -269,26 +299,27 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
     width: 38px;
     height: 38px;
     color: var(--accent);
-    background: #f2efff;
+    background: #1e1938;
     border-radius: 12px;
   }
   .services h3 { font-size: 18px; }
   .services p { grid-column: 1 / -1; text-wrap: pretty; }
 
-  table { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .skills-beam { border-radius: 18px; }
+  table { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
   th, td { padding: 13px 26px; vertical-align: middle; }
   th:first-child { width: 32%; padding-right: 12px; }
-  thead th { background: #f8f8fc; color: #636679; font-size: 14px; font-weight: 610; }
+  thead th { background: #171722; color: #9c9fb3; font-size: 14px; font-weight: 610; }
   tbody :is(th, td) { border-top: 1px solid var(--line); }
   .discipline { display: flex; align-items: center; gap: 14px; font-size: 16px; letter-spacing: -.015em; }
   .skill-avatar { flex: none; width: 38px; height: 38px; cursor: pointer; }
   .technologies { display: flex; gap: 7px; flex-wrap: wrap; }
-  .technologies li { padding: 4px 11px; border-radius: 7px; color: #444658; background: #f3f4f8; font-weight: 530; font-size: 14px; }
+  .technologies li { padding: 4px 11px; border-radius: 7px; color: #d7d9e4; background: #1c1c2a; font-weight: 530; font-size: 14px; }
 
   .workflows p { max-width: 86ch; margin-bottom: 28px; line-height: 1.75; text-wrap: pretty; }
-  .skills li { display: grid; align-items: baseline; grid-template-columns: 16px calc(32% - 16px) 1fr; gap: 13px; font-size: 15px; }
+  .skills li { display: grid; align-items: baseline; grid-template-columns: 20px calc(32% - 20px) 1fr; gap: 13px; font-size: 15px; }
   .skills li + li { margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--line); }
-  .skills svg { align-self: start; margin-top: 5px; color: var(--accent); stroke-width: 2.6; }
+  .workflow-orb { align-self: start; margin-top: 3px; }
   .skills strong { font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
   footer { border-top: 1px solid var(--line); }
 }
@@ -304,7 +335,7 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   th:first-child { width: 39%; }
   .discipline { gap: 10px; font-size: 15px; }
   .skills li { grid-template-columns: auto 1fr; row-gap: 2px; }
-  .skills svg { grid-row: span 2; }
+  .workflow-orb { grid-row: span 2; }
 }
 @media screen and (min-width: 701px) and (max-height: 480px) {
   .intro { padding-block: 24px; }
@@ -331,14 +362,14 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   hgroup p::after { width: 20px; }
   .projects a {
     grid-template-columns: 100%;
-    background: linear-gradient(180deg, #e3dfff, #f5f3ff 50%, #faf9ff);
+    background: linear-gradient(180deg, #241d46, #18142b 50%, #12101d);
     border-radius: 18px;
   }
   .agents { grid-row: 1; width: min(100%, 430px); justify-self: center; }
   .project-copy { padding: 6px 22px 24px; }
   .projects small { font-size: 13px; }
   .projects h3 { margin-top: 12px; }
-  .project-action { margin-top: 19px; }
+  .project-action-beam { margin-top: 19px; }
   .services { grid-template-columns: 100%; gap: 12px; }
   .services li { align-items: start; gap: 4px 14px; padding: 19px; border-radius: 15px; }
   .service-icon { grid-row: span 2; height: 36px; width: 36px; border-radius: 10px; }
@@ -364,9 +395,11 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
 }
 @page { size: A4; margin: 14mm; }
 @media print {
-  nav, footer, .projects svg, .project-action, .agents, .service-icon, .skill-avatar, .skills svg { display: none; }
+  nav, footer, .projects svg, .project-action, .project-action-beam, .agents, .service-icon, .skill-avatar, .workflow-orb { display: none; }
   tbody th, td { vertical-align: top; }
   article {
+    --accent: #5744c3;
+    --line: #e4e5ef;
     print-color-adjust: exact;
     font-size: 9pt;
     line-height: 1.35;
