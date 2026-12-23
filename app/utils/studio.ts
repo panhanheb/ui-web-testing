@@ -38,9 +38,9 @@ export function newBot(): StudioBot {
     glasses: 'none',
     headphones: false,
     bowTie: false,
-    accessoryColor: '#292832',
+    accessoryColor: '#27272B',
     speed: 1,
-    turn: 1,
+    turn: 0.5,
     jumpHeight: 26,
     jumpEvery: 8,
     jumpSpin: 1,
@@ -70,7 +70,7 @@ export function randomLook(current: BotAvatarType) {
 // Keep the generated JSX short by leaving the library's default settings implicit.
 export function avatarCode(bot: StudioBot) {
   const defaults = newBot()
-  const required = ['type', 'color', 'face', 'shading', 'state']
+  const required = ['type', 'color', 'face', 'shading', 'state', 'turn']
   const props = Object.entries({ ...bot, size: 128 })
     .filter(([key, value]) => required.includes(key) || value !== defaults[key as keyof StudioBot])
     .map(([key, value]) => `${key}=${typeof value === 'string' ? JSON.stringify(value) : `{${value}}`}`)
@@ -85,4 +85,32 @@ export default function MyBot() {
     />
   );
 }`
+}
+
+// The animation canvas has extra headroom for jumps. Center the visible
+// pixels in a square so a saved pose also works as a profile picture.
+export function avatarPng(canvas: HTMLCanvasElement) {
+  const { width, height } = canvas
+  const ctx = canvas.getContext('2d')
+  if (!ctx || !width || !height) return
+  const { data } = ctx.getImageData(0, 0, width, height)
+  let left = width, right = -1, top = height, bottom = -1
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (!data[(y * width + x) * 4 + 3]) continue
+      left = Math.min(left, x)
+      right = Math.max(right, x)
+      top = Math.min(top, y)
+      bottom = y
+    }
+  }
+  if (right < 0) return
+  const output = document.createElement('canvas')
+  const size = Math.ceil(Math.max(right - left + 1, bottom - top + 1) * 1.12)
+  output.width = output.height = size
+  output.getContext('2d')!.drawImage(canvas,
+    Math.round((size - left - right - 1) / 2),
+    Math.round((size - top - bottom - 1) / 2),
+  )
+  return output.toDataURL('image/png')
 }

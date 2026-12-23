@@ -3,6 +3,7 @@ import { Activity, Glasses, RotateCcw, Shapes } from '@lucide/vue'
 import { botAvatarTypes } from 'bot-avatars'
 
 const bot = defineModel<StudioBot>({ required: true })
+const emit = defineEmits<{ reset: [] }>()
 const tabs = [
   { name: 'Body', icon: Shapes },
   { name: 'Accessories', icon: Glasses },
@@ -24,7 +25,7 @@ const motionControls = [
   <section class="editor" aria-label="Customize bot">
     <div class="editor-heading">
       <h1>Customize</h1>
-      <button class="reset" @click="bot = newBot()"><RotateCcw :size="15" /> Reset</button>
+      <button class="reset" @click="emit('reset')"><RotateCcw :size="15" /> Reset</button>
     </div>
 
     <div class="tabs" role="group" aria-label="Settings">
@@ -42,7 +43,7 @@ const motionControls = [
             :aria-pressed="bot.type === type" :title="type" :aria-label="type"
             @click="bot.type = type; bot.color = shapeColor(type)"
           >
-            <BotCanvas :options="{ type, color: shapeColor(type), paused: true, interactive: false }" />
+            <BotCanvas :options="{ type, color: shapeColor(type), shading: 'smooth', paused: true, interactive: false }" />
           </button>
         </div>
       </div>
@@ -104,7 +105,7 @@ const motionControls = [
           </button>
         </div>
       </div>
-      <ColorPalette v-model="bot.accessoryColor" label="Accessory color" :palette="['#292832', ...colors.slice(0, 7)]" />
+      <ColorPalette v-model="bot.accessoryColor" label="Accessory color" :palette="['#27272B', ...colors.slice(0, 7)]" />
       <label class="toggle">Headphones <input v-model="bot.headphones" type="checkbox" role="switch"></label>
       <label class="toggle">Bow tie <input v-model="bot.bowTie" type="checkbox" role="switch"></label>
     </div>

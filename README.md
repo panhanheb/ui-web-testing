@@ -1,6 +1,10 @@
-# UI Web Testing
+# Nheb Panha
 
-Nuxt 4 and Vue 3 starter with TypeScript. Tested with Node.js 24.11.1 and npm 11.
+Professional profile built with Nuxt 4, Vue 3 and TypeScript. The homepage
+and `/about` show the same profile.
+
+[One-page PDF](docs/Nheb-Panha.pdf) · [Desktop preview](docs/nheb-panha.png) ·
+[Mobile preview](docs/nheb-panha-mobile.png)
 
 ## Development
 
@@ -9,18 +13,38 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Nuxt, usually http://localhost:3000. Edit
-[`app/pages/index.vue`](app/pages/index.vue) to change the home page.
-Nuxt creates routes for additional pages in `app/pages/`.
+Open the local URL printed by Nuxt, usually http://localhost:3000.
+
+## Profile content
+
+Update the creator profile in [`Nheb-Panha.md`](Nheb-Panha.md). Keep the
+numbered sections in order and preserve the list and table formats.
+[`profile.ts`](app/utils/profile.ts) reads the Markdown at build time and
+[`CreatorProfile.vue`](app/components/CreatorProfile.vue) renders the profile.
+
+The hero uses a [Three.js particle background](docs/particles.md). Its seven
+modes, device limits and motion settings are configurable through Vue props.
+
+The **Selected work** and **View GitHub** buttons use
+[`border-beam`](https://libraries.dev/beam.html). Both use the medium colorful
+effect at 70% strength and respect reduced motion. The settings live in
+[`BeamFrame.vue`](app/components/BeamFrame.vue).
+
+The **AI agent skills** card and **Technical skills** table use
+[`bot-avatars`](https://libraries.dev/bots.html). Edit `agents` in
+[`ProjectArtwork.vue`](app/components/ProjectArtwork.vue) and `skillBots`
+in `CreatorProfile.vue` to change the characters. The avatars respect reduced
+motion and stay out of the printed profile.
+
+To refresh the PDF after editing the Markdown, open `/about`, use the browser's
+Print command and save as A4 with browser headers and footers off.
 
 ## Checks and builds
 
 | Command | Purpose |
 | --- | --- |
 | `npm run typecheck` | Check TypeScript and Vue templates |
+| `npm run lint` | Lint the app and Nuxt configuration with Oxlint |
 | `npm run build` | Build the production server |
 | `npm run preview` | Preview the production build locally |
 | `npm run generate` | Generate static files in `.output/public/` |
-
-The project retains `three`, `bot-avatars`, and `img-fx`. The last two expose
-React components. The Vue starter page works without loading React.

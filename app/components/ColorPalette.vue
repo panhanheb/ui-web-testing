@@ -33,7 +33,7 @@ function applyHex(event: Event) {
       </button>
       <label class="picker" :class="{ custom }" title="Choose a custom color">
         <Pipette :size="15" />
-        <input v-model="color" type="color" :aria-label="'Custom ' + label.toLowerCase()">
+        <input :value="color" type="color" :aria-label="'Custom ' + label.toLowerCase()" @input="applyHex">
       </label>
     </div>
   </div>

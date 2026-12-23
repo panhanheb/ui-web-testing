@@ -6,6 +6,7 @@
     "dev": "nuxt dev",
     "build": "nuxt build",
     "generate": "nuxt generate",
+    "lint": "oxlint app nuxt.config.ts",
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck",
     "postinstall": "nuxt prepare"
@@ -13,19 +14,26 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.2.5",
     "@lucide/vue": "^1.96.0",
+    "border-beam": "^1.4.1",
     "bot-avatars": "^0.2.2",
     "img-fx": "^0.5.1",
+    "metal-fx": "^2.0.11",
     "nuxt": "~4.5.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "thinking-orbs": "^0.3.2",
     "three": "^0.188.0",
     "vue": "^3.5.40",
     "vue-router": "^5.2.0"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.11.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.188.0",
+    "oxlint": "^1.99.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vue-tsc": "^3.3.14"
   }

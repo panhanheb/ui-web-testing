@@ -1,0 +1,415 @@
+<script setup lang="ts">
+import {
+  ArrowDown, ArrowUp, ArrowUpRight, BookMarked, Bot, Check, CodeXml,
+  MapPin, Package, PanelsTopLeft, PencilRuler, Smartphone, Wrench,
+} from '@lucide/vue'
+import type { BotAvatarType } from 'bot-avatars'
+
+const { work, services, tools, skills } = creator
+const serviceIcons = [Smartphone, PanelsTopLeft, PencilRuler, Package, Bot, Wrench]
+const skillBots: Record<string, BotAvatarType> = {
+  'Mobile development': 'square',
+  'Web development': 'flower',
+  'Backend and APIs': 'droid',
+  Databases: 'drop',
+  Architecture: 'hexagon',
+  'State management': 'circle',
+  'Developer tools': 'cat',
+}
+const activeProject = ref<string>()
+</script>
+
+<template>
+  <article id="about" aria-labelledby="creator-name">
+    <header class="relative isolate overflow-hidden bg-black">
+      <div class="profile intro">
+        <div class="relative z-10">
+          <p class="location"><MapPin :size="16" aria-hidden="true" /> {{ creator.location }}</p>
+          <h1 id="creator-name">{{ creator.name }}</h1>
+          <p class="role">{{ creator.role }}</p>
+          <p class="bio">{{ creator.bio }}</p>
+          <nav aria-label="Profile actions">
+            <BeamFrame inline theme="dark">
+              <a class="work-link" href="#work">Selected work <ArrowDown :size="16" /></a>
+            </BeamFrame>
+            <BeamFrame inline theme="light">
+              <a class="github-link" href="https://github.com/panhanheb" target="_blank" rel="noopener">
+                View GitHub <ArrowUpRight :size="16" aria-hidden="true" />
+              </a>
+            </BeamFrame>
+          </nav>
+        </div>
+        <div class="particle-stage pointer-events-none absolute inset-y-0" aria-hidden="true">
+          <BackgroundsOrganicParticleBackground :particle-count="20000" :pointer-force="-0.28" />
+        </div>
+      </div>
+    </header>
+
+    <div class="profile details">
+      <section id="work">
+        <hgroup>
+          <p>{{ work.number }}</p>
+          <h2>{{ work.heading }}</h2>
+        </hgroup>
+        <ul class="projects">
+          <li v-for="project in work.entries" :key="project.label">
+            <a
+              :href="project.url" target="_blank" rel="noopener"
+              @mouseenter="activeProject = project.label" @mouseleave="activeProject = undefined"
+              @focus="activeProject = project.label" @blur="activeProject = undefined"
+            >
+              <div class="project-copy">
+                <small v-if="project.url">
+                  <BookMarked :size="16" aria-hidden="true" />
+                  <span>{{ project.url.slice(8) }}</span>
+                </small>
+                <h3>{{ project.label }}</h3>
+                <p>{{ project.description }}</p>
+                <span class="project-action">View repository <ArrowUpRight :size="16" aria-hidden="true" /></span>
+              </div>
+              <ProjectArtwork :active="activeProject === project.label" />
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section id="services">
+        <hgroup>
+          <p>{{ services.number }}</p>
+          <h2>{{ services.heading }}</h2>
+        </hgroup>
+        <ul class="services">
+          <li v-for="(service, i) in services.entries" :key="service.label">
+            <span class="service-icon" aria-hidden="true">
+              <component :is="serviceIcons[i] ?? CodeXml" :size="21" />
+            </span>
+            <h3>{{ service.label }}</h3>
+            <p>{{ service.description }}</p>
+          </li>
+        </ul>
+      </section>
+
+      <section id="technical-skills">
+        <hgroup>
+          <p>{{ tools.number }}</p>
+          <h2 id="tools-title">{{ tools.heading }}</h2>
+        </hgroup>
+        <table aria-labelledby="tools-title">
+          <thead>
+            <tr><th v-for="column in tools.columns" :key="column" scope="col">{{ column }}</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="([area, technologies], i) in tools.rows" :key="area">
+              <th scope="row">
+                <div class="discipline">
+                  <div class="skill-avatar" aria-hidden="true">
+                    <LazyBotCanvas :options="{
+                      type: skillBots[area ?? ''] ?? 'clover', shading: 'smooth', face: 'mouth',
+                      seed: i / tools.rows.length, jumpEvery: 0, jumpHeight: 14,
+                    }" />
+                  </div>
+                  {{ area }}
+                </div>
+              </th>
+              <td>
+                <ul class="technologies">
+                  <li v-for="technology in technologies?.split(', ')" :key="technology">{{ technology }}</li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="workflows">
+        <hgroup>
+          <p>{{ skills.number }}</p>
+          <h2>{{ skills.heading }}</h2>
+        </hgroup>
+        <div class="workflows">
+          <p>{{ skills.intro }}</p>
+          <ul class="skills">
+            <li v-for="skill in skills.entries" :key="skill.label">
+              <Check :size="15" aria-hidden="true" />
+              <strong>{{ skill.label }}</strong>
+              <span>{{ skill.description }}</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+      <footer>
+        <span>{{ creator.name }}</span>
+        <a class="back" href="#about"><ArrowUp :size="16" /> Back to top</a>
+      </footer>
+    </div>
+  </article>
+</template>
+
+<style scoped>
+article {
+  --accent: #5744c3;
+  --line: #e4e5ef;
+  color: #4f5365;
+  font-size: 16px;
+  line-height: 1.62;
+  font-weight: 450;
+}
+.profile { width: min(88%, 1110px); margin-inline: auto; }
+.intro {
+  display: grid;
+  grid-template-columns: 53% 47%;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: clamp(76px, 7.8vw, 120px);
+}
+.particle-stage {
+  left: calc(50% + min(23.5vw, 310px));
+  width: min(68%, 1100px);
+  transform: translateX(-50%);
+  mask-image: linear-gradient(90deg, transparent max(19%, 50% - 275px), black 32% 88%, transparent);
+}
+@media (scripting: none) {
+  .particle-stage { background: url('/img/organic-particles.webp') center / contain no-repeat; }
+}
+@media screen {
+  header { color: #bec1ca; }
+  header #creator-name { color: white; }
+  header .role { color: #dedfe5; }
+}
+h1, h2, p { margin: 0; }
+h1, h2, strong, th { color: var(--ink); }
+.location { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+#creator-name {
+  margin-top: 15px;
+  font-size: clamp(46px, 5.3vw, 76px);
+  font-weight: 720;
+  line-height: 1.05;
+  letter-spacing: -.06em;
+}
+.role { margin-top: 8px; font-size: clamp(19px, 1.65vw, 24px); letter-spacing: -.025em; font-weight: 620; color: var(--accent); }
+.bio { margin-top: 19px; font-size: 17px; max-width: 58ch; text-wrap: pretty; }
+nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+nav > *, nav a { border-radius: 10px; }
+nav a { padding: 0 17px; height: 43px; }
+.work-link { color: white; background: var(--ink); box-shadow: inset 0 0 0 1px #ffffff38; }
+.work-link:hover { background: var(--accent); }
+.github-link { color: var(--ink); background: white; border: 1px solid #dcddea; }
+.github-link:hover { color: var(--accent); border-color: #afa6ec; }
+
+h2, h3 { line-height: 1.2; letter-spacing: -.04em; }
+h2 { font-size: clamp(28px, 2.6vw, 36px); font-weight: 710; }
+h3 { margin: 0; font-size: 19px; color: var(--ink); font-weight: 680; letter-spacing: -.025em; }
+hgroup p { color: var(--accent); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+ul { list-style: none; padding: 0; margin: 0; }
+.projects a { white-space: normal; font-weight: inherit; font-size: inherit; }
+.projects small { color: var(--accent); overflow-wrap: anywhere; }
+table { width: 100%; text-align: left; border-spacing: 0; }
+th, td { padding: 0; }
+tbody th { font-weight: 650; }
+.services p, table { font-size: 15px; }
+footer { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600; padding-block: 28px; }
+.back { padding-block: 9px; color: var(--accent); }
+.back:hover { text-decoration: underline; }
+
+@media screen {
+  .details { padding-top: clamp(40px, 4vw, 64px); }
+  section { padding-bottom: clamp(48px, 5vw, 60px); scroll-margin-top: clamp(24px, 3vw, 36px); }
+  hgroup, hgroup p { display: flex; align-items: center; gap: 16px; }
+  hgroup { margin-bottom: 24px; }
+  hgroup p::after { content: ''; width: 30px; height: 1px; background: #afa4ef; }
+  .projects { display: grid; gap: 22px; }
+  .projects a {
+    display: grid;
+    grid-template-columns: 51% 49%;
+    align-items: stretch;
+    gap: 0;
+    overflow: hidden;
+    border-radius: 22px;
+    border: 1px solid #dfdcf7;
+    background: linear-gradient(108deg, #faf9ff 14%, #f4f1ff 47%, #e0dbff);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .projects a:is(:hover, :focus-visible) {
+    border-color: #b3a9ee;
+    box-shadow: 0 10px 30px #3d29700d;
+  }
+  .project-copy { position: relative; align-self: center; padding: clamp(28px, 3vw, 44px); padding-right: 0; }
+  .projects small { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+  .projects h3 { margin: 16px 0 8px; font-size: clamp(25px, 2vw, 30px); letter-spacing: -.04em; }
+  .projects p { max-width: 50ch; text-wrap: pretty; }
+  .project-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    margin-top: 24px;
+    border-radius: 10px;
+    background: var(--ink);
+    color: white;
+    font-size: 14px;
+    font-weight: 620;
+    transition: background-color .2s;
+  }
+  .projects a:is(:hover, :focus-visible) .project-action { background: var(--accent); }
+
+  .services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .services li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: start;
+    align-items: center;
+    gap: 14px 13px;
+    padding: clamp(18px, 1.85vw, 24px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+  }
+  .service-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    color: var(--accent);
+    background: #f2efff;
+    border-radius: 12px;
+  }
+  .services h3 { font-size: 18px; }
+  .services p { grid-column: 1 / -1; text-wrap: pretty; }
+
+  table { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  th, td { padding: 13px 26px; vertical-align: middle; }
+  th:first-child { width: 32%; padding-right: 12px; }
+  thead th { background: #f8f8fc; color: #636679; font-size: 14px; font-weight: 610; }
+  tbody :is(th, td) { border-top: 1px solid var(--line); }
+  .discipline { display: flex; align-items: center; gap: 14px; font-size: 16px; letter-spacing: -.015em; }
+  .skill-avatar { flex: none; width: 38px; height: 38px; cursor: pointer; }
+  .technologies { display: flex; gap: 7px; flex-wrap: wrap; }
+  .technologies li { padding: 4px 11px; border-radius: 7px; color: #444658; background: #f3f4f8; font-weight: 530; font-size: 14px; }
+
+  .workflows p { max-width: 86ch; margin-bottom: 28px; line-height: 1.75; text-wrap: pretty; }
+  .skills li { display: grid; align-items: baseline; grid-template-columns: 16px calc(32% - 16px) 1fr; gap: 13px; font-size: 15px; }
+  .skills li + li { margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--line); }
+  .skills svg { align-self: start; margin-top: 5px; color: var(--accent); stroke-width: 2.6; }
+  .skills strong { font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+  footer { border-top: 1px solid var(--line); }
+}
+
+@media screen and (max-width: 940px) {
+  .profile { width: min(90%, 760px); }
+  .intro { grid-template-columns: 55% 45%; padding-block: 56px; }
+  .particle-stage { width: 52%; left: 76%; mask-image: linear-gradient(90deg, transparent 10%, black 21% 91%, transparent); }
+  .services { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .projects a { grid-template-columns: 55% 45%; }
+  .projects p { font-size: 15px; }
+  th, td { padding: 13px 18px; }
+  th:first-child { width: 39%; }
+  .discipline { gap: 10px; font-size: 15px; }
+  .skills li { grid-template-columns: auto 1fr; row-gap: 2px; }
+  .skills svg { grid-row: span 2; }
+}
+@media screen and (min-width: 701px) and (max-height: 480px) {
+  .intro { padding-block: 24px; }
+  .role { font-size: 17px; }
+  .bio { margin-top: 12px; font-size: 16px; line-height: 1.5; }
+  nav { margin-top: 18px; }
+}
+@media screen and (max-width: 700px) {
+  .intro { display: block; padding-top: 36px; padding-bottom: 0; }
+  .particle-stage {
+    position: relative;
+    height: clamp(224px, 72vw, 360px);
+    width: 100vw;
+    left: 50%;
+    mask-image: none;
+  }
+  #creator-name { font-size: clamp(36px, 9vw, 46px); }
+  .role { font-size: 17px; line-height: 1.35; }
+  .bio { font-size: 16px; margin-top: 15px; }
+  nav { gap: 8px; margin-top: 20px; }
+  nav a { font-size: 13px; padding-inline: 11px; gap: 6px; }
+  hgroup { margin-bottom: 19px; }
+  hgroup, hgroup p { gap: 12px; }
+  hgroup p::after { width: 20px; }
+  .projects a {
+    grid-template-columns: 100%;
+    background: linear-gradient(180deg, #e3dfff, #f5f3ff 50%, #faf9ff);
+    border-radius: 18px;
+  }
+  .agents { grid-row: 1; width: min(100%, 430px); justify-self: center; }
+  .project-copy { padding: 6px 22px 24px; }
+  .projects small { font-size: 13px; }
+  .projects h3 { margin-top: 12px; }
+  .project-action { margin-top: 19px; }
+  .services { grid-template-columns: 100%; gap: 12px; }
+  .services li { align-items: start; gap: 4px 14px; padding: 19px; border-radius: 15px; }
+  .service-icon { grid-row: span 2; height: 36px; width: 36px; border-radius: 10px; }
+  .services h3 { font-size: 17px; }
+  .services p { grid-column: 2; }
+  table, tbody, tr, th, td { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody :is(th, td) { padding: 0; border: 0; }
+  tbody th:first-child { width: auto; padding: 0; }
+  tbody tr { padding: 14px 18px 18px; }
+  tbody tr + tr { border-top: 1px solid var(--line); }
+  .discipline { font-size: 16px; }
+  .skill-avatar { width: 33px; height: 33px; }
+  .technologies { margin-top: 10px; gap: 6px; }
+  .technologies li { font-size: 13px; padding: 3px 9px; }
+}
+@media screen and (max-width: 355px) {
+  nav a { padding-inline: 8px; }
+  hgroup, hgroup p { gap: 8px; }
+  hgroup h2 { font-size: 25px; }
+  .project-copy { padding-inline: 17px; }
+  .services li { padding: 16px; column-gap: 10px; }
+}
+@page { size: A4; margin: 14mm; }
+@media print {
+  nav, footer, .projects svg, .project-action, .agents, .service-icon, .skill-avatar, .skills svg { display: none; }
+  tbody th, td { vertical-align: top; }
+  article {
+    print-color-adjust: exact;
+    font-size: 9pt;
+    line-height: 1.35;
+    color: #34364a;
+  }
+  .profile { width: 100%; }
+  header { background: white; isolation: auto; overflow: visible; }
+  header, .intro > div:first-child { position: static; z-index: auto; }
+  .intro { grid-template-columns: 75% 21%; padding: 0 0 14px; border-bottom: 2px solid var(--accent); }
+  .particle-stage {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: 1;
+    transform: none;
+    mask-image: none;
+    background: url('/img/organic-particles.webp') center / cover;
+    filter: invert(1) grayscale(1);
+  }
+  .particle-stage > * { display: none; }
+  #creator-name { font-size: 30pt; margin-top: 5px; }
+  .location { font-size: 9pt; }
+  .role { font-size: 13pt; margin-top: 3px; }
+  .bio { font-size: 9pt; max-width: none; margin-top: 8px; }
+  section { display: grid; padding-block: 14px; grid-template-columns: 20% minmax(0, 1fr); gap: 3%; break-inside: avoid; border-bottom: 1px solid var(--line); }
+  hgroup p { font-size: 8pt; }
+  hgroup h2 { font-size: 13pt; margin-top: 4px; }
+  .projects a { display: block; }
+  .project-copy { display: grid; gap: 3px; }
+  .projects small { order: 1; }
+  .projects a, .projects small, .services p, table, thead th { font-size: 9pt; }
+  h3 { font-size: 10pt; }
+  .services { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+  .services p { margin-top: 2px; }
+  table { border-collapse: collapse; }
+  th, td { padding-block: 3px; }
+  th:first-child { width: 35%; padding-right: 10px; }
+  tbody tr { border-top: 1px solid var(--line); }
+  .technologies li { display: inline; }
+  .technologies li + li::before { content: ', '; }
+  .skills { margin-top: 8px; padding-left: 15px; list-style: disc; }
+  .skills li { margin-top: 4px; }
+  .skills li::marker { color: var(--accent); }
+  .skills span::before { content: ' — '; }
+}
+</style>
