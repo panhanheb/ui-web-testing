@@ -1,153 +1,137 @@
 <script setup lang="ts">
-const dark = ref(false)
+import {
+  ArrowUpRight, Check, CodeXml, Download, Maximize, Minimize, Moon,
+  Pause, Play, Shuffle, Smile, X, Zap,
+} from '@lucide/vue'
+
+const states = [
+  { value: 'default', label: 'Idle', icon: Smile },
+  { value: 'working', label: 'Working', icon: Zap },
+  { value: 'sleeping', label: 'Sleeping', icon: Moon },
+] as const
+const bot = ref(newBot())
+const expanded = ref(false)
+const preview = useTemplateRef('preview')
+const codeDialog = useTemplateRef('codeDialog')
+const notice = ref('')
+let noticeTimer: ReturnType<typeof setTimeout>
+
+function notify(text: string) {
+  clearTimeout(noticeTimer)
+  notice.value = text
+  noticeTimer = setTimeout(() => { notice.value = '' }, 2300)
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') expanded.value = false
+}
+
+onMounted(() => window.addEventListener('keydown', onKeydown))
+onBeforeUnmount(() => {
+  clearTimeout(noticeTimer)
+  window.removeEventListener('keydown', onKeydown)
+})
+
+async function copyCode() {
+  try {
+    await navigator.clipboard.writeText(avatarCode(bot.value))
+    notify('React code copied')
+  } catch {
+    codeDialog.value?.showModal()
+  }
+}
+
+function download() {
+  const canvas = preview.value?.querySelector('canvas')
+  if (!canvas || !Number(getComputedStyle(canvas).opacity)) {
+    notify('Your bot is still loading. Try again in a moment.')
+    return
+  }
+  // Export the transparent animation frame, without the studio background.
+  const link = document.createElement('a')
+  link.download = `${bot.value.type}-bot.png`
+  link.href = canvas.toDataURL('image/png')
+  link.click()
+}
 </script>
 
 <template>
-  <div class="welcome" :class="{ dark }">
-    <header>
-      <img src="/favicon.svg" width="34" height="34" alt="">
-      ui-web-testing
-      <button type="button" aria-label="Dark mode" :aria-pressed="dark" @click="dark = !dark">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-          <g v-if="dark">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
-          </g>
-          <path v-else d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
-        </svg>
+  <header class="topbar" :inert="expanded">
+    <div class="frame toolbar">
+      <div class="brand">
+        <img width="38" height="38" src="/favicon.svg" alt="">
+        Bot Studio
+      </div>
+      <a class="docs" href="https://libraries.dev/bots.html" target="_blank" rel="noopener">
+        Docs <ArrowUpRight :size="16" />
+      </a>
+      <button class="action copy" aria-label="Copy React code" title="Copy React code" @click="copyCode">
+        <CodeXml :size="18" /> <span>Copy code</span>
       </button>
-    </header>
+      <button class="action download" title="Download transparent PNG" @click="download">
+        <Download :size="17" /> Download
+      </button>
+    </div>
+  </header>
 
-    <main>
-      <h1>Hello, world<span>.</span></h1>
-      <p>Edit <code>app/pages/index.vue</code> to get started.</p>
-      <nav aria-label="Documentation">
-        <a href="https://nuxt.com/docs/4.x/getting-started/introduction">
-          <img src="/favicon.svg" width="24" height="24" alt="">
-          Nuxt 4 docs
-        </a>
-        <a href="https://vuejs.org/guide/introduction.html">
-          <svg viewBox="0 0 24 21" width="20" height="20" aria-hidden="true">
-            <path fill="#42b883" d="M0 0h9l3 5 3-5h9L12 21Z" />
-            <path fill="#35495e" d="M5 0h4l3 5 3-5h4l-7 12Z" />
-          </svg>
-          Vue 3 docs
-        </a>
-      </nav>
-    </main>
+  <main class="frame studio">
+    <section
+      class="stage" :class="{ expanded }" aria-label="Avatar preview"
+      :role="expanded ? 'dialog' : undefined" :aria-modal="expanded || undefined"
+    >
+      <div class="stage-tools">
+        <button class="float shuffle" @click="Object.assign(bot, randomLook(bot.type))">
+          <Shuffle :size="17" /> Randomize
+        </button>
+        <button
+          class="float circle" :aria-label="bot.paused ? 'Play animation' : 'Pause animation'"
+          :title="bot.paused ? 'Play' : 'Pause'" @click="bot.paused = !bot.paused"
+        >
+          <component :is="bot.paused ? Play : Pause" :size="16" fill="currentColor" />
+        </button>
+        <button
+          class="float circle" :aria-label="expanded ? 'Close expanded preview' : 'Expand preview'"
+          :title="expanded ? 'Close (Esc)' : 'Expand'" @click="expanded = !expanded"
+        >
+          <component :is="expanded ? Minimize : Maximize" :size="17" />
+        </button>
+      </div>
 
-    <MountainRange />
+      <div ref="preview" class="hero" :class="{ wearing: bot.hat !== 'none' || bot.headphones }">
+        <svg class="glints" viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <path id="spark" d="M0-10C1.5-2 2-1.5 9 0 2 1.5 1.5 2 0 10-1.5 2-2 1.5-9 0-2-1.5-1.5-2 0-10Z" />
+          </defs>
+          <use href="#spark" transform="translate(-5 25) scale(.58)" />
+          <use href="#spark" transform="translate(3 16) scale(.26)" />
+          <use href="#spark" transform="translate(104 66) scale(.48)" />
+          <use href="#spark" transform="translate(98 74) scale(.21)" />
+        </svg>
+        <BotCanvas :options="bot" />
+      </div>
+
+      <div class="moods float" role="group" aria-label="Bot state">
+        <button
+          v-for="state in states" :key="state.value" :aria-pressed="bot.state === state.value"
+          @click="bot.state = state.value; bot.paused = false"
+        >
+          <component :is="state.icon" :size="17" />
+          {{ state.label }}
+        </button>
+      </div>
+    </section>
+
+    <BotEditor v-model="bot" :inert="expanded" />
+  </main>
+
+  <div class="notice" role="status">
+    <span v-if="notice"><Check v-if="notice === 'React code copied'" :size="16" /> {{ notice }}</span>
   </div>
+  <dialog ref="codeDialog" aria-labelledby="code-label">
+    <form method="dialog">
+      <h2 id="code-label">React code</h2>
+      <button aria-label="Close"><X /></button>
+    </form>
+    <textarea readonly aria-label="React snippet" :value="avatarCode(bot)" @focus="($event.target as HTMLTextAreaElement).select()" />
+  </dialog>
 </template>
-
-<style scoped>
-:global(body) { margin: 0; }
-
-.welcome {
-  --ink: #102c30;
-  --accent: #00ba7c;
-  --surface: #ffffffa6;
-  --border: #102c3024;
-  min-height: 100svh;
-  overflow-x: clip;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  color: var(--ink);
-  background: linear-gradient(#fafdfc 15%, #ddf6f1 62%, #fff1c9 80%);
-  font-family: system-ui, sans-serif;
-}
-
-.dark {
-  color-scheme: dark;
-  --ink: #f1fffc;
-  --accent: #41e5ad;
-  --surface: #ffffff10;
-  --border: #ffffff36;
-  background: linear-gradient(#071428 15%, #223356 60%, #82739c 80%);
-}
-
-header, nav, a, button {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-header {
-  padding: 1.5rem 5%;
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  font-size: 1.125rem;
-}
-
-button, a {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: inherit;
-  cursor: pointer;
-  justify-content: center;
-}
-
-button {
-  margin-left: auto;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-
-main {
-  align-self: center;
-  text-align: center;
-  padding: 2rem 1rem;
-}
-
-h1 {
-  margin: 0;
-  font-size: clamp(2.5rem, 13vw, 6rem);
-  letter-spacing: -0.04em;
-  word-spacing: 0.05em;
-  line-height: 1.1;
-}
-
-h1 span { color: var(--accent); }
-
-p {
-  margin: 1.25rem 0 2rem;
-  line-height: 2;
-  font-size: clamp(0.9375rem, 2vw, 1.125rem);
-  text-wrap: balance;
-}
-
-code {
-  background: var(--surface);
-  padding: 0.25rem 0.45rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  white-space: nowrap;
-}
-
-nav {
-  justify-content: center;
-  align-items: stretch;
-  flex-wrap: wrap;
-  gap: 0.875rem;
-}
-
-a {
-  padding: 0.75rem 1.125rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  text-decoration: none;
-  border-radius: 0.8rem;
-}
-
-a:first-child { background: #102c30; color: white; }
-:is(a, button):hover { border-color: var(--accent); }
-
-@media (max-width: 23rem) {
-  a { padding-inline: 0.625rem; gap: 0.375rem; font-size: 0.875rem; }
-}
-</style>
