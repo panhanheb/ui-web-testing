@@ -54,7 +54,7 @@ onMounted(() => {
       <div ref="phone" class="phone">
         <i v-for="layer in 9" :key="layer" class="edge" :style="{ '--layer': layer }" />
         <div class="screen">
-          <div class="status"><span>9:41</span><i class="island" /><i class="battery" /></div>
+          <div class="status"><span>9:41</span><i class="island" /></div>
           <div class="list">
             <div class="feed">
               <div class="header">
@@ -149,8 +149,7 @@ onMounted(() => {
   font-weight: 700;
 }
 .status span { font-size: 1.05em; }
-.island { width: 5.6em; height: 1.6em; border-radius: 1em; background: #050508; }
-.battery { width: 1.9em; height: .95em; border-radius: .3em; background: #26262e; }
+.island { position: absolute; left: 50%; translate: -50% 0; width: 5.6em; height: 1.6em; border-radius: 1em; background: #050508; }
 /* The page scrolls by itself: down in two swipes, then back to the top. */
 .list { flex: 1; min-height: 0; overflow: hidden; container-type: size; mask-image: linear-gradient(transparent, #000 1.4em); }
 .feed { padding-bottom: 6em; animation: scroll 12s infinite; }

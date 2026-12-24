@@ -60,7 +60,7 @@ function Menu({ name, items }: { name: string, items: { label: string, url?: str
   }, [open, items.length])
 
   return h('div', { ref: root, 'data-below': open && below }, h(Liquid, {
-    blur: 6, contrast: 18, fill: '#33334a', filterPadding: 140, className: 'social-liquid',
+    blur: 6, contrast: 18, fill: '#33334a', filterPadding: 200, className: 'social-liquid',
     children: [
       ...items.map(({ label, url }, i) => h(Liquid.Item, {
         key: label, className: 'social-item', transition, delay: still ? 0 : i * 40,
