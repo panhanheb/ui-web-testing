@@ -54,7 +54,14 @@ onMounted(() => {
       <div ref="phone" class="phone">
         <i v-for="layer in 9" :key="layer" class="edge" :style="{ '--layer': layer }" />
         <div class="screen">
-          <div class="status"><span>9:41</span><i class="island" /></div>
+          <div class="status">
+            <span>9:41</span><i class="island" />
+            <div class="network">
+              <svg viewBox="0 0 18 12"><path d="M0 8h3v4H0zM5 5.5h3V12H5zM10 3h3v9h-3zM15 0h3v12h-3z" /></svg>
+              <svg viewBox="0 0 18 13"><path d="M1.5 5a10.6 10.6 0 0 1 15 0M4.2 7.9a6.8 6.8 0 0 1 9.6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><circle cx="9" cy="11" r="1.7" /></svg>
+              <i class="battery" />
+            </div>
+          </div>
           <div class="list">
             <div class="feed">
               <div class="header">
@@ -150,6 +157,27 @@ onMounted(() => {
 }
 .status span { font-size: 1.05em; }
 .island { position: absolute; left: 50%; translate: -50% 0; width: 5.6em; height: 1.6em; border-radius: 1em; background: #050508; }
+.network { display: flex; align-items: center; gap: .35em; margin-right: -.5em; }
+.network svg { width: auto; height: .9em; fill: currentColor; }
+.battery {
+  position: relative;
+  width: 2em;
+  height: 1em;
+  padding: .15em;
+  border: .1em solid #26262e80;
+  border-radius: .32em;
+  background: linear-gradient(#26262e, #26262e) no-repeat 0 / 80% content-box;
+}
+.battery::after {
+  content: '';
+  position: absolute;
+  left: calc(100% + .2em);
+  top: 28%;
+  width: .14em;
+  height: 44%;
+  border-radius: 0 .14em .14em 0;
+  background: #26262e80;
+}
 /* The page scrolls by itself: down in two swipes, then back to the top. */
 .list { flex: 1; min-height: 0; overflow: hidden; container-type: size; mask-image: linear-gradient(transparent, #000 1.4em); }
 .feed { padding-bottom: 6em; animation: scroll 12s infinite; }
