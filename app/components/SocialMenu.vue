@@ -9,6 +9,7 @@ const mount = useTemplateRef('mount')
 const icons: Record<string, string> = {
   Facebook: 'M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z',
   X: 'M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z',
+  Telegram: 'M22.5 3.2 1.9 11.1c-1.1.4-1 1.7.1 2l5.1 1.6 2 6.1c.3.9 1.4 1 2 .3l2.7-2.7 5.2 3.8c.7.5 1.6.1 1.8-.7L24 4.5c.2-1-.6-1.7-1.5-1.3ZM9 14.2l9.6-7.4-7.7 8.6-.4 3.3Z',
 }
 // While developing, also show accounts that still need a link. Never publish them.
 const items = computed(() => Object.keys(icons)
@@ -16,7 +17,7 @@ const items = computed(() => Object.keys(icons)
   .filter(item => item.url || import.meta.dev))
 
 function icon(path: string, size: number) {
-  return h('svg', { viewBox: '0 0 24 24', width: size, height: size, fill: 'currentColor', 'aria-hidden': true }, h('path', { d: path }))
+  return h('svg', { viewBox: '0 0 24 24', width: size, height: size, fill: 'currentColor', fillRule: 'evenodd', 'aria-hidden': true }, h('path', { d: path }))
 }
 
 function Menu({ name, items }: { name: string, items: { label: string, url?: string }[] }) {
@@ -31,7 +32,9 @@ function Menu({ name, items }: { name: string, items: { label: string, url?: str
   useLayoutEffect(() => {
     if (!open) return
     function measure() {
-      setBelow((root.current?.closest('.team-card')?.clientWidth ?? 500) < 500)
+      // Each button needs 54px beside the text.
+      const needed = 380 + 54 * items.length
+      setBelow((root.current?.closest('.team-card')?.clientWidth ?? needed) < needed)
     }
     function outside(event: Event) {
       // Closing moves the page, so let a tap on another control finish first.
@@ -54,7 +57,7 @@ function Menu({ name, items }: { name: string, items: { label: string, url?: str
       document.removeEventListener('click', outside)
       document.removeEventListener('keydown', escape)
     }
-  }, [open])
+  }, [open, items.length])
 
   return h('div', { ref: root, 'data-below': open && below }, h(Liquid, {
     blur: 6, contrast: 18, fill: '#33334a', filterPadding: 140, className: 'social-liquid',
