@@ -222,7 +222,7 @@ onMounted(() => {
   background: linear-gradient(135deg, #fffffff2, #e4e4ebd9);
 }
 .phone .chat svg { width: 2.1em; height: 2.1em; }
-.chat b { position: relative; z-index: 1; margin-top: -.8em; padding: .15em .5em; border-radius: .5em; color: white; background: #26262e; font-size: .95em; }
+.chat b { position: relative; z-index: 1; margin-top: -.8em; padding: .15em .5em; border-radius: .5em; color: white; background: #d42f36; font-size: .95em; }
 @keyframes scroll {
   0%, 14%, 88%, 100% { transform: none; animation-timing-function: cubic-bezier(.45, 0, .15, 1); }
   26%, 38% { transform: translateY(calc((100cqh - 100%) * .5)); animation-timing-function: cubic-bezier(.45, 0, .15, 1); }

@@ -44,6 +44,10 @@ or without WebGL2 see the plain versions.
 The hero uses a [Three.js particle background](docs/particles.md). Its seven
 modes, device limits and motion settings are configurable through Vue props.
 
+The browser tab icon is an animated [`thinking-orbs`](https://libraries.dev/orbs.html)
+orb in its `composing` state, drawn by [`orb-favicon.client.ts`](app/plugins/orb-favicon.client.ts).
+It pauses while the tab is hidden. Visitors with reduced motion keep the still `favicon.svg`.
+
 The 3D phone in front of the particles is drawn with CSS in
 [`PhoneMockup.vue`](app/components/PhoneMockup.vue). It shows a made-up
 delivery app in a frosted glass style, with sample content and public domain

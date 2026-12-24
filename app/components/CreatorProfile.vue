@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import {
-  ArrowDown, ArrowUp, ArrowUpRight, BookMarked, Bot, CodeXml,
+  ArrowDown, ArrowUpRight, BookMarked, Bot, CodeXml,
   MapPin, Package, PencilRuler, Smartphone, Wrench,
 } from '@lucide/vue'
 import type { BotAvatarType } from 'bot-avatars'
-import type { OrbState } from 'thinking-orbs'
 
 const { work, team, services, tools, skills } = creator
 const serviceIcons = [Smartphone, PencilRuler, Package, Bot, Wrench]
@@ -25,14 +24,6 @@ const teamPhotos: Record<string, string> = {
   'Nheb Panha': '/img/nheb-panha.jpg',
 }
 const teamWithPhotos = team.entries.filter(member => teamPhotos[member.label ?? ''])
-const workflowOrbs: Record<string, OrbState> = {
-  'Requirements analysis': 'searching',
-  'Flutter development': 'working',
-  'Clean Architecture': 'shaping',
-  'UI/UX design': 'weaving',
-  'Image processing': 'solving',
-  'GitHub workflows': 'connecting',
-}
 const activeProject = ref<string>()
 const owners = team.entries.filter(member => work.entries.some(project => project.owner === member.label))
 const selectedOwner = ref(work.entries[0]?.owner)
@@ -195,7 +186,7 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
             <li v-for="skill in skills.entries" :key="skill.label">
               <StudioOrb
                 class="workflow-orb"
-                :state="workflowOrbs[skill.label ?? ''] ?? 'working'"
+                state="working"
                 :size="20"
                 dark
                 color="#a896ff"
@@ -208,7 +199,6 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
       </section>
       <footer>
         <span>{{ creator.role }}</span>
-        <a class="back" href="#about"><ArrowUp :size="16" /> Back to top</a>
       </footer>
     </div>
   </article>
@@ -284,8 +274,6 @@ th, td { padding: 0; }
 tbody th { font-weight: 650; }
 .team p, .services p, table { font-size: 15px; }
 footer { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600; padding-block: 28px; }
-.back { padding-block: 9px; color: var(--accent); }
-.back:hover { text-decoration: underline; }
 
 @media screen {
   .details { padding-top: clamp(40px, 4vw, 64px); }
