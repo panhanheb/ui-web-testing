@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  ArrowDown, ArrowUpRight, BookMarked, Bot, CodeXml,
+  ArrowDown, ArrowUpRight, BadgeCheck, BookMarked, Bot, CodeXml,
   MapPin, Package, PencilRuler, Smartphone, Wrench,
 } from '@lucide/vue'
 import type { BotAvatarType } from 'bot-avatars'
@@ -117,7 +117,7 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
                   />
                 </div>
                 <div class="member">
-                  <h3>{{ member.label }}</h3>
+                  <h3>{{ member.label }} <BadgeCheck class="verified" role="img" aria-label="Verified" :aria-hidden="false" /></h3>
                   <p v-if="member.description">{{ member.description }}</p>
                 </div>
                 <SocialMenu :name="member.label ?? ''" :links="member.socials" />
@@ -349,6 +349,8 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   .team :deep(.metal-block .metal-fx-root),
   .services :deep(.metal-block .metal-fx-root) { background: var(--card); }
   .member { flex: 1; min-width: 0; }
+  .verified { width: 20px; height: 20px; vertical-align: -4px; fill: #0866ff; stroke: #0866ff; }
+  .verified :deep(path:last-child) { fill: none; stroke: white; stroke-width: 2.6; }
   /* Make room for social buttons that open below the text. */
   .team-card:has([data-below='true']) { padding-bottom: 76px; }
   .team-avatar { flex: none; width: 56px; height: 56px; }
@@ -472,6 +474,8 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
 @media screen and (max-width: 355px) {
   nav a { padding-inline: 8px; }
   section > h2 { font-size: 25px; }
+  .team h3 { font-size: 17px; }
+  .verified { width: 18px; height: 18px; }
   .project-copy { padding-inline: 17px; }
   .service-card { padding: 16px; column-gap: 10px; }
 }
