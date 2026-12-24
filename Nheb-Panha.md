@@ -1,20 +1,20 @@
-# Nheb Panha
+# Mobile App Developer
 
-**Mobile App Developer · Cambodia**
+**Cambodia**
 
-I build Flutter apps for Android and iOS, along with web dashboards in Nuxt and Vue. I also develop reusable Dart packages and AI tools that help teams write specifications, review code, and automate routine checks.
+I design and build Flutter apps for Android and iOS. I also create web dashboards and AI tools that help teams work faster.
 
-## 01. Selected work
+## Selected work
 
 - **[AI agent skills](https://github.com/panhanheb/myskill)** — A library of instructions for AI coding agents that covers Flutter and Nuxt development, software architecture, and code review. _by Nheb Panha_
 - **AI agent skills** — Skills coming soon. _by Im Vannet_
 
-## 02. Team
+## Team
 
 - **Im Vannet** — Senior Mobile App Developer
 - **Nheb Panha** — Mobile App Developer
 
-## 03. Services
+## Services
 
 - **Mobile applications** — Build and maintain Android and iOS apps from one Flutter codebase.
 - **Web development** — Develop responsive websites and dashboards for business teams.
@@ -23,7 +23,7 @@ I build Flutter apps for Android and iOS, along with web dashboards in Nuxt and 
 - **AI integration** — Connect chatbots to existing applications and automate repetitive workflows.
 - **Software maintenance** — Diagnose bugs, improve performance, and keep existing applications running reliably.
 
-## 04. Technical skills
+## Technical skills
 
 | Discipline | Technologies and practices |
 | --- | --- |
@@ -35,7 +35,7 @@ I build Flutter apps for Android and iOS, along with web dashboards in Nuxt and 
 | State management | BLoC, Cubit |
 | Developer tools | VS Code, Xcode, GitHub, GitHub Actions, AI agents |
 
-## 05. AI coding workflows
+## AI coding workflows
 
 I turn a team’s coding conventions into reusable instructions for AI agents. For a Flutter feature, those instructions can specify where business logic belongs and how the interface should respond to state changes.
 

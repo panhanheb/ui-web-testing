@@ -43,13 +43,12 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
 </script>
 
 <template>
-  <article id="about" aria-labelledby="creator-name">
+  <article id="about" aria-labelledby="creator-role">
     <header class="relative isolate overflow-hidden bg-black border-b border-[#1c1c29]">
       <div class="profile intro">
         <div class="relative z-10">
           <p class="location"><MapPin :size="16" aria-hidden="true" /> {{ creator.location }}</p>
-          <h1 id="creator-name">{{ creator.name }}</h1>
-          <p class="role">{{ creator.role }}</p>
+          <h1 id="creator-role">{{ creator.role }}</h1>
           <p class="bio">{{ creator.bio }}</p>
           <nav aria-label="Profile actions">
             <BeamFrame inline theme="dark">
@@ -60,11 +59,12 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
                 View GitHub <ArrowUpRight :size="16" aria-hidden="true" />
               </a>
             </BeamFrame>
-            <a v-if="teamWithPhotos.length" class="team-link" href="#team" aria-label="Meet the team" title="Meet the team">
+            <a v-if="teamWithPhotos.length" class="team-link" href="#team">
               <img
                 v-for="member in teamWithPhotos" :key="member.label"
                 :src="teamPhotos[member.label ?? '']" alt="" width="43" height="43"
               >
+              <span>Meet the team</span>
             </a>
           </nav>
         </div>
@@ -76,18 +76,14 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
 
     <div class="profile details">
       <section id="work">
-        <hgroup>
-          <p>{{ work.number }}</p>
-          <h2>{{ work.heading }}</h2>
-        </hgroup>
+        <h2>{{ work.heading }}</h2>
         <div v-if="owners.length > 1" class="owners" role="group" aria-label="Show work by">
-          <button
-            v-for="owner in owners" :key="owner.label" type="button"
-            :aria-pressed="owner.label === selectedOwner" @click="selectedOwner = owner.label"
-          >
-            <img v-if="teamPhotos[owner.label ?? '']" :src="teamPhotos[owner.label ?? '']" alt="" width="28" height="28">
-            {{ owner.label }}
-          </button>
+          <MetalSurface v-for="owner in owners" :key="owner.label" theme="dark" :radius="22">
+            <button type="button" :aria-pressed="owner.label === selectedOwner" @click="selectedOwner = owner.label">
+              <img v-if="teamPhotos[owner.label ?? '']" :src="teamPhotos[owner.label ?? '']" alt="" width="28" height="28">
+              {{ owner.label }}
+            </button>
+          </MetalSurface>
         </div>
         <ul class="projects">
           <li v-for="project in visibleProjects" :key="`${project.owner}-${project.label}`">
@@ -115,10 +111,7 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
       </section>
 
       <section id="team">
-        <hgroup>
-          <p>{{ team.number }}</p>
-          <h2>{{ team.heading }}</h2>
-        </hgroup>
+        <h2>{{ team.heading }}</h2>
         <ul class="team">
           <li v-for="(member, i) in team.entries" :key="member.label">
             <MetalSurface block theme="dark" :radius="18">
@@ -145,10 +138,7 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
       </section>
 
       <section id="services">
-        <hgroup>
-          <p>{{ services.number }}</p>
-          <h2>{{ services.heading }}</h2>
-        </hgroup>
+        <h2>{{ services.heading }}</h2>
         <ul class="services">
           <li v-for="(service, i) in services.entries" :key="service.label">
             <span class="service-icon" aria-hidden="true">
@@ -161,10 +151,7 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
       </section>
 
       <section id="technical-skills">
-        <hgroup>
-          <p>{{ tools.number }}</p>
-          <h2 id="tools-title">{{ tools.heading }}</h2>
-        </hgroup>
+        <h2 id="tools-title">{{ tools.heading }}</h2>
         <BeamFrame as="div" flow theme="dark" class="skills-beam">
           <table aria-labelledby="tools-title">
             <thead>
@@ -198,10 +185,7 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
       </section>
 
       <section id="workflows">
-        <hgroup>
-          <p>{{ skills.number }}</p>
-          <h2>{{ skills.heading }}</h2>
-        </hgroup>
+        <h2>{{ skills.heading }}</h2>
         <div class="workflows">
           <p>{{ skills.intro }}</p>
           <ul class="skills">
@@ -220,7 +204,7 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
         </div>
       </section>
       <footer>
-        <span>{{ creator.name }}</span>
+        <span>{{ creator.role }}</span>
         <a class="back" href="#about"><ArrowUp :size="16" /> Back to top</a>
       </footer>
     </div>
@@ -259,20 +243,18 @@ article {
 }
 @media screen {
   header { color: #bec1ca; }
-  header #creator-name { color: white; }
-  header .role { color: #dedfe5; }
+  header #creator-role { color: white; }
 }
 h1, h2, p { margin: 0; }
 h1, h2, strong, th { color: var(--ink); }
 .location { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
-#creator-name {
+#creator-role {
   margin-top: 15px;
   font-size: clamp(46px, 5.3vw, 76px);
   font-weight: 720;
   line-height: 1.05;
   letter-spacing: -.06em;
 }
-.role { margin-top: 8px; font-size: clamp(19px, 1.65vw, 24px); letter-spacing: -.025em; font-weight: 620; color: var(--accent); }
 .bio { margin-top: 19px; font-size: 17px; max-width: 58ch; text-wrap: pretty; }
 nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 nav > *, nav a { border-radius: 10px; }
@@ -284,12 +266,13 @@ nav a { padding: 0 17px; height: 43px; }
 nav .team-link { gap: 0; padding: 0; border-radius: 22px; }
 .team-link img { border-radius: 50%; border: 2px solid #f4f4f8; transition: transform .18s; }
 .team-link img + img { margin-left: -12px; }
+.team-link span { margin-left: 10px; color: #dedfe5; }
+.team-link:hover span { color: white; text-decoration: underline; text-underline-offset: 4px; }
 .team-link:hover img { transform: translateY(-2px); }
 
 h2, h3 { line-height: 1.2; letter-spacing: -.04em; }
 h2 { font-size: clamp(28px, 2.6vw, 36px); font-weight: 710; }
 h3 { margin: 0; font-size: 19px; color: var(--ink); font-weight: 680; letter-spacing: -.025em; }
-hgroup p { color: var(--accent); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 ul { list-style: none; padding: 0; margin: 0; }
 .projects .project { white-space: normal; font-weight: inherit; font-size: inherit; }
 .projects small { color: var(--accent); overflow-wrap: anywhere; }
@@ -304,20 +287,24 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
 @media screen {
   .details { padding-top: clamp(40px, 4vw, 64px); }
   section { padding-bottom: clamp(48px, 5vw, 60px); scroll-margin-top: clamp(24px, 3vw, 36px); }
-  hgroup, hgroup p { display: flex; align-items: center; gap: 16px; }
-  hgroup { margin-bottom: 24px; }
-  hgroup p::after { content: ''; width: 30px; height: 1px; background: #6b5bd4; }
+  section > h2 { margin-bottom: 24px; }
   .owners { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
   .owners button {
     height: 44px;
     padding: 0 16px 0 8px;
     border-radius: 22px;
-    color: #d7d9e4;
+    color: #a3a6b8;
     background: var(--card);
     box-shadow: inset 0 0 0 1px #6a6a85;
   }
-  .owners button:hover { background: #1e1938; }
-  .owners button[aria-pressed='true'] { color: white; background: var(--accent-solid); box-shadow: none; }
+  .owners button:hover { color: white; background: #1c1c27; }
+  .owners button[aria-pressed='true'] { color: white; background: #30303d; }
+  /* The metal ring sits behind the button, so its host carries the fill. */
+  .owners :deep(:is(.metal-surface, .metal-mount, .metal-slot)) { display: inline-flex; }
+  .owners :deep(.metal-fx-root) { background: var(--card); transition: background-color .18s; }
+  .owners :deep(.metal-fx-root:hover) { background: #1c1c27; }
+  .owners :deep(.metal-fx-root:has([aria-pressed='true'])) { background: #30303d; }
+  .owners .metal-slot > button[aria-pressed] { background: none; box-shadow: none; }
   .owners img { border-radius: 50%; }
   .projects { display: grid; gap: 22px; }
   .projects .project {
@@ -434,7 +421,6 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
 }
 @media screen and (min-width: 701px) and (max-height: 480px) {
   .intro { padding-block: 24px; }
-  .role { font-size: 17px; }
   .bio { margin-top: 12px; font-size: 16px; line-height: 1.5; }
   nav { margin-top: 18px; }
 }
@@ -447,14 +433,11 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
     left: 50%;
     mask-image: none;
   }
-  #creator-name { font-size: clamp(36px, 9vw, 46px); }
-  .role { font-size: 17px; line-height: 1.35; }
+  #creator-role { font-size: clamp(36px, 9vw, 46px); }
   .bio { font-size: 16px; margin-top: 15px; }
   nav { gap: 8px; margin-top: 20px; }
   nav a { font-size: 13px; padding-inline: 11px; gap: 6px; }
-  hgroup { margin-bottom: 19px; }
-  hgroup, hgroup p { gap: 12px; }
-  hgroup p::after { width: 20px; }
+  section > h2 { margin-bottom: 19px; }
   .projects .project {
     grid-template-columns: 100%;
     background: linear-gradient(180deg, #241d46, #18142b 50%, #12101d);
@@ -483,8 +466,7 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
 }
 @media screen and (max-width: 355px) {
   nav a { padding-inline: 8px; }
-  hgroup, hgroup p { gap: 8px; }
-  hgroup h2 { font-size: 25px; }
+  section > h2 { font-size: 25px; }
   .project-copy { padding-inline: 17px; }
   .services li { padding: 16px; column-gap: 10px; }
 }
@@ -515,13 +497,11 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
     filter: invert(1) grayscale(1);
   }
   .particle-stage > * { display: none; }
-  #creator-name { font-size: 30pt; margin-top: 5px; }
+  #creator-role { font-size: 30pt; margin-top: 5px; }
   .location { font-size: 9pt; }
-  .role { font-size: 13pt; margin-top: 3px; }
   .bio { font-size: 9pt; max-width: none; margin-top: 8px; }
   section { display: grid; padding-block: 10px; grid-template-columns: 20% minmax(0, 1fr); gap: 3%; break-inside: avoid; border-bottom: 1px solid var(--line); }
-  hgroup p { font-size: 8pt; }
-  hgroup h2 { font-size: 13pt; margin-top: 4px; }
+  section > h2 { font-size: 13pt; margin-top: 4px; }
   .projects .project { display: block; }
   .project-copy { display: grid; gap: 3px; }
   .projects small { order: 1; }

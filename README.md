@@ -18,7 +18,7 @@ Open the local URL printed by Nuxt, usually http://localhost:3000.
 ## Profile content
 
 Update the creator profile in [`Nheb-Panha.md`](Nheb-Panha.md). Keep the
-numbered sections in order and preserve the list and table formats.
+sections in order and preserve the list and table formats.
 [`profile.ts`](app/utils/profile.ts) reads the Markdown at build time and
 [`CreatorProfile.vue`](app/components/CreatorProfile.vue) renders the profile.
 
@@ -30,9 +30,9 @@ The buttons above **Selected work** switch between people. End a work entry with
 `_by Name_`, using a name from the **Team** section, to assign it to that person.
 The first entry's owner is selected by default.
 
-The team cards use [`metal-fx`](https://libraries.dev/metal.html) through
+The team cards and person buttons use [`metal-fx`](https://libraries.dev/metal.html) through
 [`MetalSurface.vue`](app/components/MetalSurface.vue). Visitors with reduced motion
-or without WebGL2 see plain cards.
+or without WebGL2 see the plain versions.
 
 The hero uses a [Three.js particle background](docs/particles.md). Its seven
 modes, device limits and motion settings are configurable through Vue props.
