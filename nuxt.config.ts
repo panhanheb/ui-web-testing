@@ -12,6 +12,11 @@ export default defineNuxtConfig({
       alias: { unctx: fileURLToPath(import.meta.resolve('unctx')) },
     },
   },
+  // Cloudflare also sends this header with 404s. Nuxt's default of one year would make
+  // browsers remember a file that was only missing during a deploy.
+  routeRules: {
+    '/_nuxt/**': { headers: { 'cache-control': 'public, max-age=0, must-revalidate' } },
+  },
   app: {
     head: {
       htmlAttrs: { lang: 'en' },
