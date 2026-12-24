@@ -37,6 +37,10 @@ or without WebGL2 see the plain versions.
 The hero uses a [Three.js particle background](docs/particles.md). Its seven
 modes, device limits and motion settings are configurable through Vue props.
 
+The 3D phone in front of the particles is drawn with CSS in
+[`PhoneMockup.vue`](app/components/PhoneMockup.vue). It shows a sample app, follows
+the mouse, and stays still for visitors with reduced motion.
+
 The **Selected work** and **View GitHub** buttons use
 [`border-beam`](https://libraries.dev/beam.html). Both use the medium colorful
 effect at 70% strength and respect reduced motion. The settings live in

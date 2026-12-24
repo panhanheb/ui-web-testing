@@ -70,6 +70,7 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
         </div>
         <div class="particle-stage pointer-events-none absolute inset-y-0" aria-hidden="true">
           <BackgroundsOrganicParticleBackground :particle-count="20000" :pointer-force="-0.28" />
+          <PhoneMockup />
         </div>
       </div>
     </header>
@@ -428,7 +429,7 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   .intro { display: block; padding-top: 36px; padding-bottom: 0; }
   .particle-stage {
     position: relative;
-    height: clamp(224px, 72vw, 360px);
+    height: clamp(380px, 112vw, 460px);
     width: 100vw;
     left: 50%;
     mask-image: none;
