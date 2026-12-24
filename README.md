@@ -30,7 +30,8 @@ The buttons above **Selected work** switch between people. End a work entry with
 `_by Name_`, using a name from the **Team** section, to assign it to that person.
 The first entry's owner is selected by default.
 
-The team cards and person buttons use [`metal-fx`](https://libraries.dev/metal.html) through
+The hero title, team cards and person buttons use [`metal-fx`](https://libraries.dev/metal.html) through
+[`MetalTitle.vue`](app/components/MetalTitle.vue) and
 [`MetalSurface.vue`](app/components/MetalSurface.vue). Visitors with reduced motion
 or without WebGL2 see the plain versions.
 
@@ -46,11 +47,13 @@ The **Selected work** and **View GitHub** buttons use
 effect at 70% strength and respect reduced motion. The settings live in
 [`BeamFrame.vue`](app/components/BeamFrame.vue).
 
-The **AI agent skills** card and **Technical skills** table use
-[`bot-avatars`](https://libraries.dev/bots.html). Edit `agents` in
-[`ProjectArtwork.vue`](app/components/ProjectArtwork.vue) and `skillBots`
-in `CreatorProfile.vue` to change the characters. The avatars respect reduced
-motion and stay out of the printed profile.
+The **AI agent skills** card shows a 3D panel in the same style as the phone. Edit
+`skills` in [`ProjectArtwork.vue`](app/components/ProjectArtwork.vue) to change its
+rows. Work entries without a link show empty rows.
+
+The **Technical skills** table uses [`bot-avatars`](https://libraries.dev/bots.html).
+Edit `skillBots` in `CreatorProfile.vue` to change the characters. The avatars
+respect reduced motion and stay out of the printed profile.
 
 To refresh the PDF after editing the Markdown, open `/about`, use the browser's
 Print command and save as A4 with browser headers and footers off.

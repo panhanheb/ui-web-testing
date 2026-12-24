@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import {
   ArrowDown, ArrowUp, ArrowUpRight, BookMarked, Bot, CodeXml,
-  MapPin, Package, PanelsTopLeft, PencilRuler, Smartphone, Wrench,
+  MapPin, Package, PencilRuler, Smartphone, Wrench,
 } from '@lucide/vue'
 import type { BotAvatarType } from 'bot-avatars'
 import type { OrbState } from 'thinking-orbs'
 
 const { work, team, services, tools, skills } = creator
-const serviceIcons = [Smartphone, PanelsTopLeft, PencilRuler, Package, Bot, Wrench]
+const serviceIcons = [Smartphone, PencilRuler, Package, Bot, Wrench]
 const skillBots: Record<string, BotAvatarType> = {
   'Mobile development': 'square',
-  'Web development': 'flower',
-  'Backend and APIs': 'droid',
   Databases: 'drop',
   Architecture: 'hexagon',
   'State management': 'circle',
@@ -30,7 +28,6 @@ const teamWithPhotos = team.entries.filter(member => teamPhotos[member.label ?? 
 const workflowOrbs: Record<string, OrbState> = {
   'Requirements analysis': 'searching',
   'Flutter development': 'working',
-  'Nuxt development': 'composing',
   'Clean Architecture': 'shaping',
   'UI/UX design': 'weaving',
   'Image processing': 'solving',
@@ -48,7 +45,7 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
       <div class="profile intro">
         <div class="relative z-10">
           <p class="location"><MapPin :size="16" aria-hidden="true" /> {{ creator.location }}</p>
-          <h1 id="creator-role">{{ creator.role }}</h1>
+          <MetalTitle id="creator-role" :text="creator.role" />
           <p class="bio">{{ creator.bio }}</p>
           <nav aria-label="Profile actions">
             <BeamFrame inline theme="dark">
@@ -105,7 +102,7 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
                   <span class="project-action">View repository <ArrowUpRight :size="16" aria-hidden="true" /></span>
                 </BeamFrame>
               </div>
-              <ProjectArtwork :active="activeProject === project.label" />
+              <ProjectArtwork :active="activeProject === project.label" :ready="!!project.url" />
             </component>
           </li>
         </ul>
@@ -314,9 +311,9 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
     align-items: stretch;
     gap: 0;
     overflow: hidden;
-    border-radius: 22px;
-    border: 1px solid #2f2850;
-    background: linear-gradient(108deg, #12101d 16%, #18142b 52%, #241d46);
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: var(--card);
     transition: border-color .2s, box-shadow .2s;
   }
   .projects a:is(:hover, :focus-visible) {
@@ -363,7 +360,7 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   .team-avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
   .team p { margin-top: 4px; line-height: 1.4; text-wrap: pretty; }
 
-  .services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .services { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
   .services li {
     display: grid;
     grid-template-columns: auto 1fr;
@@ -384,6 +381,10 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
     background: #1e1938;
     border-radius: 12px;
   }
+  /* Three cards a row. A last row of two shares the full width. */
+  .services li { grid-column: span 2; }
+  .services li:nth-child(3n + 1):nth-last-child(2),
+  .services li:nth-child(3n + 2):last-child { grid-column: span 3; }
   .services h3 { font-size: 18px; }
   .services p { grid-column: 1 / -1; text-wrap: pretty; }
 
@@ -412,6 +413,8 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   .particle-stage { width: 52%; left: 76%; mask-image: linear-gradient(90deg, transparent 10%, black 21% 91%, transparent); }
   .team { grid-template-columns: 100%; gap: 14px; }
   .services { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .services li:nth-child(n) { grid-column: auto; }
+  .services li:nth-child(odd):last-child { grid-column: 1 / -1; }
   .projects .project { grid-template-columns: 55% 45%; }
   .projects p { font-size: 15px; }
   th, td { padding: 13px 18px; }
@@ -434,15 +437,13 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
     left: 50%;
     mask-image: none;
   }
-  #creator-role { font-size: clamp(36px, 9vw, 46px); }
+  #creator-role { font-size: clamp(28px, 8.1vw, 46px); }
   .bio { font-size: 16px; margin-top: 15px; }
   nav { gap: 8px; margin-top: 20px; }
   nav a { font-size: 13px; padding-inline: 11px; gap: 6px; }
   section > h2 { margin-bottom: 19px; }
   .projects .project {
     grid-template-columns: 100%;
-    background: linear-gradient(180deg, #241d46, #18142b 50%, #12101d);
-    border-radius: 18px;
   }
   .agents { grid-row: 1; width: min(100%, 430px); justify-self: center; }
   .project-copy { padding: 6px 22px 24px; }

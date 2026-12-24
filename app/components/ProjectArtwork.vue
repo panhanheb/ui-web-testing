@@ -1,67 +1,103 @@
 <script setup lang="ts">
-defineProps<{ active: boolean }>()
+import { Check, FileText, GitPullRequest, Layers, Smartphone, Sparkles } from '@lucide/vue'
 
-const agents = [
-  { type: 'star', color: '#FFC453' },
-  { type: 'clover', color: '#9872FA' },
-  { type: 'flower', color: '#50DDB5' },
-] as const
+// Without `ready`, the panel shows empty rows for skills that are not published yet.
+defineProps<{ active: boolean, ready: boolean }>()
+
+const skills = [
+  { label: 'Flutter development', icon: Smartphone, color: '#9872fa' },
+  { label: 'Software architecture', icon: Layers, color: '#ffc453' },
+  { label: 'Code review', icon: GitPullRequest, color: '#7db4ff' },
+]
 </script>
 
 <template>
   <div class="agents" aria-hidden="true">
-    <div class="orbit">
-      <svg viewBox="0 0 540 280" fill="none">
-        <g transform="rotate(-16 270 140)" stroke="#8973d8">
-          <ellipse cx="270" cy="140" rx="170" ry="66" opacity=".3" />
-          <ellipse cx="270" cy="140" rx="235" ry="103" opacity=".23" />
-          <ellipse cx="270" cy="140" rx="305" ry="141" opacity=".16" />
-          <circle cx="270" cy="37" r="4" fill="white" />
-          <circle cx="454" cy="204" r="3" fill="#8973d8" />
-        </g>
-        <path fill="white" d="M145 44q2 17 17 18-15 2-17 18-2-16-17-18 15-1 17-18Zm224 142q2 13 14 15-12 1-14 15-2-14-14-15 12-2 14-15Z" />
-        <path fill="#9173ec" d="M165 77q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9Zm238 76q1 10 11 11-10 1-11 11-1-10-11-11 10-1 11-11Z" />
-      </svg>
-      <div v-for="(agent, i) in agents" :key="agent.type" class="satellite" :class="agent.type">
-        <LazyBotCanvas
-          theme="dark"
-          :options="{
-            ...agent, face: 'mouth', shading: 'fabric', seed: i / agents.length, interactive: false,
-            state: agent.type === 'flower' && active ? 'working' : 'default',
-            jumpEvery: 0, jumpHeight: 14,
-          }"
-        />
+    <div class="stage">
+      <div class="panel" :class="{ active }">
+        <i v-for="layer in 5" :key="layer" class="edge" :style="{ '--layer': layer }" />
+        <div class="face">
+          <div class="bar"><Sparkles /><b>Agent skills</b></div>
+          <div v-for="skill in skills" :key="skill.label" class="row" :class="{ empty: !ready }">
+            <template v-if="ready">
+              <span class="icon" :style="{ background: skill.color }"><component :is="skill.icon" /></span>
+              <span class="name">{{ skill.label }}</span>
+              <Check class="check" />
+            </template>
+            <template v-else><span class="icon" /><span class="line" /></template>
+          </div>
+        </div>
+        <span v-if="ready" class="file"><FileText /> SKILL.md</span>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.agents {
-  position: relative;
+/* Same look as PhoneMockup: sizes in em, stacked edges and one raised piece. */
+.agents { container-type: inline-size; align-self: center; pointer-events: none; }
+.stage {
   display: grid;
+  place-items: center;
+  aspect-ratio: 540 / 290;
+  font-size: min(10px, 1.9cqw);
+  perspective: 100em;
+}
+.panel {
+  position: relative;
+  width: 32em;
+  height: 23.4em;
+  color: #f4f4f8;
+  line-height: 1.3;
+  transform-style: preserve-3d;
+  transform: rotateX(10deg) rotateY(-24deg) rotateZ(3deg);
+  transition: transform .45s ease-out;
+}
+.panel.active { transform: rotateX(5deg) rotateY(-12deg) rotateZ(1deg); }
+.edge, .face { position: absolute; inset: 0; border-radius: 2em; }
+.edge { background: #4b4b5c; transform: translateZ(calc(var(--layer) * -.2em)); }
+.edge:first-child { background: #9a9aae; }
+.edge:nth-child(5) { background: #22222c; }
+.face {
+  display: flex;
+  flex-direction: column;
+  gap: .7em;
+  padding: 1.5em;
+  border: .4em solid #08080c;
+  background: linear-gradient(170deg, #2b2154, #14121f 50%, #0e0d15);
+  box-shadow: inset 0 0 0 1px #ffffff1c;
+}
+.panel svg { width: 1.6em; height: 1.6em; }
+.bar { display: flex; align-items: center; gap: .7em; padding: 0 .3em .3em; color: #ad9cff; }
+.bar b { font-size: 1.4em; color: #f4f4f8; letter-spacing: -.02em; }
+.row {
+  flex: 1;
+  display: flex;
   align-items: center;
-  pointer-events: none;
+  gap: 1em;
+  padding: 0 1em;
+  border-radius: 1.1em;
+  background: #ffffff0f;
 }
-.agents::before {
-  content: '';
+.icon { display: grid; place-items: center; width: 2.3em; height: 2.3em; border-radius: .7em; color: #14121f; background: #ffffff1c; }
+.panel .icon svg { width: 1.4em; height: 1.4em; stroke-width: 2.4; }
+.name { flex: 1; font-size: 1.25em; font-weight: 600; white-space: nowrap; }
+.check { color: #50ddb5; }
+.line { width: 45%; height: .8em; border-radius: 1em; background: #ffffff1c; }
+.row:nth-child(odd) .line { width: 58%; }
+.file {
   position: absolute;
-  inset: 0;
-  background: radial-gradient(#a48eff3d .8px, transparent 1px) center / 17px 17px;
-  mask-image: linear-gradient(90deg, transparent, black 40%);
+  right: -3em;
+  bottom: -1.2em;
+  display: flex;
+  align-items: center;
+  gap: .6em;
+  padding: .9em 1.3em;
+  border-radius: 1.3em;
+  font-weight: 700;
+  background: linear-gradient(135deg, #8c6bf5, #5a41c8);
+  box-shadow: 0 1.4em 2.6em #05030f80;
+  transform: translateZ(3.4em);
 }
-.orbit { position: relative; aspect-ratio: 540 / 280; }
-svg { width: 100%; height: 100%; position: absolute; overflow: visible; }
-.satellite { position: absolute; aspect-ratio: 1; translate: -50% -50%; }
-.satellite::before {
-  content: '';
-  position: absolute;
-  inset: 99% 15% -12%;
-  background: radial-gradient(ellipse, #09061a99, transparent 70%);
-}
-.star { width: 19%; left: 21%; top: 61%; }
-.clover { width: 31%; left: 50%; top: 48%; }
-.flower { width: 20%; left: 78%; top: 34%; }
-.star .bot-canvas { rotate: -14deg; }
-.flower .bot-canvas { rotate: 12deg; }
+@media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
 </style>
