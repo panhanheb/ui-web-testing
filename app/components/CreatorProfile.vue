@@ -125,10 +125,11 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
                     }"
                   />
                 </div>
-                <div>
+                <div class="member">
                   <h3>{{ member.label }}</h3>
                   <p v-if="member.description">{{ member.description }}</p>
                 </div>
+                <SocialMenu :name="member.label ?? ''" :links="member.socials" />
               </div>
             </MetalSurface>
           </li>
@@ -139,11 +140,15 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
         <h2>{{ services.heading }}</h2>
         <ul class="services">
           <li v-for="(service, i) in services.entries" :key="service.label">
-            <span class="service-icon" aria-hidden="true">
-              <component :is="serviceIcons[i] ?? CodeXml" :size="21" />
-            </span>
-            <h3>{{ service.label }}</h3>
-            <p>{{ service.description }}</p>
+            <MetalSurface block theme="dark" :radius="18">
+              <div class="service-card">
+                <span class="service-icon" aria-hidden="true">
+                  <component :is="serviceIcons[i] ?? CodeXml" :size="21" />
+                </span>
+                <h3>{{ service.label }}</h3>
+                <p>{{ service.description }}</p>
+              </div>
+            </MetalSurface>
           </li>
         </ul>
       </section>
@@ -354,14 +359,17 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
     border: 1px solid var(--line);
     border-radius: 18px;
   }
-  .team :deep(.metal-block .metal-fx-root) { background: var(--card); }
-  .metal-slot > .team-card { background: none; border-color: transparent; }
+  .team :deep(.metal-block .metal-fx-root),
+  .services :deep(.metal-block .metal-fx-root) { background: var(--card); }
+  .member { flex: 1; min-width: 0; }
+  .member p { transition: opacity .2s; }
   .team-avatar { flex: none; width: 56px; height: 56px; }
   .team-avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
   .team p { margin-top: 4px; line-height: 1.4; text-wrap: pretty; }
 
-  .services { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
-  .services li {
+  .services { display: grid; gap: 18px; }
+  .service-card {
+    height: 100%;
     display: grid;
     grid-template-columns: auto 1fr;
     align-content: start;
@@ -372,6 +380,9 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
     border: 1px solid var(--line);
     border-radius: 18px;
   }
+  /* Let the metal ring behind the cards show through. */
+  .metal-slot > .team-card,
+  .metal-slot > .service-card { background: none; border-color: transparent; }
   .service-icon {
     display: grid;
     place-items: center;
@@ -381,10 +392,6 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
     background: #1e1938;
     border-radius: 12px;
   }
-  /* Three cards a row. A last row of two shares the full width. */
-  .services li { grid-column: span 2; }
-  .services li:nth-child(3n + 1):nth-last-child(2),
-  .services li:nth-child(3n + 2):last-child { grid-column: span 3; }
   .services h3 { font-size: 18px; }
   .services p { grid-column: 1 / -1; text-wrap: pretty; }
 
@@ -407,13 +414,19 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   footer { border-top: 1px solid var(--line); }
 }
 
+/* Three cards a row. A last row of two shares the full width. */
+@media screen and (min-width: 940.02px) {
+  .services { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .services li { grid-column: span 2; }
+  .services li:nth-child(3n + 1):nth-last-child(2),
+  .services li:nth-child(3n + 2):last-child { grid-column: span 3; }
+}
 @media screen and (max-width: 940px) {
   .profile { width: min(90%, 760px); }
   .intro { grid-template-columns: 55% 45%; padding-block: 56px; }
   .particle-stage { width: 52%; left: 76%; mask-image: linear-gradient(90deg, transparent 10%, black 21% 91%, transparent); }
   .team { grid-template-columns: 100%; gap: 14px; }
   .services { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .services li:nth-child(n) { grid-column: auto; }
   .services li:nth-child(odd):last-child { grid-column: 1 / -1; }
   .projects .project { grid-template-columns: 55% 45%; }
   .projects p { font-size: 15px; }
@@ -445,13 +458,15 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   .projects .project {
     grid-template-columns: 100%;
   }
+  /* The open social buttons cover the role on narrow cards. */
+  .team-card:has([aria-expanded='true']) .member p { opacity: 0; }
   .agents { grid-row: 1; width: min(100%, 430px); justify-self: center; }
   .project-copy { padding: 6px 22px 24px; }
   .projects small { font-size: 13px; }
   .projects h3 { margin-top: 12px; }
   .project-action-beam { margin-top: 19px; }
   .services { grid-template-columns: 100%; gap: 12px; }
-  .services li { align-items: start; gap: 4px 14px; padding: 19px; border-radius: 15px; }
+  .service-card { align-items: start; gap: 4px 14px; padding: 19px; }
   .service-icon { grid-row: span 2; height: 36px; width: 36px; border-radius: 10px; }
   .services h3 { font-size: 17px; }
   .services p { grid-column: 2; }
@@ -470,7 +485,7 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   nav a { padding-inline: 8px; }
   section > h2 { font-size: 25px; }
   .project-copy { padding-inline: 17px; }
-  .services li { padding: 16px; column-gap: 10px; }
+  .service-card { padding: 16px; column-gap: 10px; }
 }
 @page { size: A4; margin: 14mm; }
 @media print {

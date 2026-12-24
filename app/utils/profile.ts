@@ -12,9 +12,14 @@ function section(text = '') {
 function list(text?: string) {
   const { heading, body } = section(text)
   const entries = Array.from(body.matchAll(/^- \*\*(.+?)\*\*(?: — (.+))?$/gm), ([, title, text]) => {
-    const [description, owner] = text?.split(/ _by (.+)_$/) ?? []
+    const [details, links = ''] = text?.split(/ _(\[.+\))_$/) ?? []
+    const [description, owner] = details?.split(/ _by (.+)_$/) ?? []
+    const socials = Array.from(
+      links.matchAll(/\[(Facebook|X)\]\((https:\/\/(?:www\.)?(?:facebook|x|twitter)\.com\/[^)\s]+)\)/g),
+      ([, label = '', url = '']) => ({ label, url }),
+    )
     const link = title?.match(/^\[(.+?)\]\((https:\/\/github\.com\/[^)]+)\)$/)
-    return { label: link?.[1] ?? title, url: link?.[2], description, owner }
+    return { label: link?.[1] ?? title, url: link?.[2], description, owner, socials }
   })
   return { heading, entries, intro: body.startsWith('- ') ? '' : body.split('\n\n')[0] }
 }

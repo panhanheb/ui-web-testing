@@ -26,11 +26,17 @@ Team members come from the **Team** section of the Markdown; the role after the
 dash is optional. To use a photo instead of a bot avatar, add it to `public/img/`
 and map the name in `teamPhotos` in `CreatorProfile.vue`.
 
+To add social links, put them after the role:
+`_[Facebook](https://facebook.com/name) [X](https://x.com/name)_`. They open from the
+round button on the team card, which uses [`liquid-gooey`](https://libraries.dev/gooey.html)
+in [`SocialMenu.vue`](app/components/SocialMenu.vue). `npm run dev` also shows accounts
+without a link; the published site hides them.
+
 The buttons above **Selected work** switch between people. End a work entry with
 `_by Name_`, using a name from the **Team** section, to assign it to that person.
 The first entry's owner is selected by default.
 
-The hero title, team cards and person buttons use [`metal-fx`](https://libraries.dev/metal.html) through
+The hero title, team cards, service cards and person buttons use [`metal-fx`](https://libraries.dev/metal.html) through
 [`MetalTitle.vue`](app/components/MetalTitle.vue) and
 [`MetalSurface.vue`](app/components/MetalSurface.vue). Visitors with reduced motion
 or without WebGL2 see the plain versions.
@@ -39,8 +45,8 @@ The hero uses a [Three.js particle background](docs/particles.md). Its seven
 modes, device limits and motion settings are configurable through Vue props.
 
 The 3D phone in front of the particles is drawn with CSS in
-[`PhoneMockup.vue`](app/components/PhoneMockup.vue). It shows a sample app, follows
-the mouse, and stays still for visitors with reduced motion.
+[`PhoneMockup.vue`](app/components/PhoneMockup.vue). It shows a sample app with a
+self-scrolling task list, follows the mouse, and stays still for visitors with reduced motion.
 
 The **Selected work** and **View GitHub** buttons use
 [`border-beam`](https://libraries.dev/beam.html). Both use the medium colorful

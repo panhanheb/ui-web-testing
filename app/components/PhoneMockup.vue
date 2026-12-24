@@ -6,6 +6,11 @@ const tasks = [
   { label: 'Design review', time: '09:30', color: '#9872fa', done: true },
   { label: 'Build checkout', time: '11:00', color: '#50ddb5', done: true },
   { label: 'Test on Android', time: '14:00', color: '#ffc453', done: false },
+  { label: 'Test on iOS', time: '14:45', color: '#7db4ff', done: false },
+  { label: 'Fix login bug', time: '15:30', color: '#ff8f8f', done: false },
+  { label: 'Update app icon', time: '16:00', color: '#9872fa', done: false },
+  { label: 'Release notes', time: '16:30', color: '#50ddb5', done: false },
+  { label: 'Team sync', time: '17:00', color: '#ffc453', done: false },
 ]
 const bars = [42, 64, 50, 82, 58, 96, 70]
 const phone = useTemplateRef('phone')
@@ -35,10 +40,15 @@ onMounted(() => {
           </div>
           <div class="space" />
           <b class="label">Tasks</b>
-          <div v-for="task in tasks" :key="task.label" class="task">
-            <span class="dot" :style="{ background: task.color }"><Check v-if="task.done" /></span>
-            <span>{{ task.label }}</span>
-            <small>{{ task.time }}</small>
+          <div class="list">
+            <div class="feed">
+              <div v-for="task in tasks" :key="task.label" class="task">
+                <span class="dot" :style="{ background: task.color }"><Check v-if="task.done" /></span>
+                <span>{{ task.label }}</span>
+                <small>{{ task.time }}</small>
+              </div>
+            </div>
+            <i class="thumb" />
           </div>
           <div class="tabs"><House /><ListTodo /><UserRound /></div>
         </div>
@@ -98,11 +108,32 @@ onMounted(() => {
 .bell { display: grid; place-items: center; width: 3.2em; height: 3.2em; border-radius: 50%; background: #ffffff17; }
 .space { height: 12.6em; flex: none; }
 .label { font-size: 1.35em; }
+/* The list scrolls by itself: down in two swipes, then back to the top. */
+.list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-right: -1em;
+  padding-right: 1em;
+  overflow: hidden;
+  container-type: size;
+  mask-image: linear-gradient(transparent, black 1em calc(100% - 2em), transparent);
+}
+.feed { display: grid; gap: .75em; padding: .9em 0 1.6em; animation: scroll 11s infinite; }
+.thumb {
+  position: absolute;
+  top: 1em;
+  right: .2em;
+  width: .3em;
+  height: 35%;
+  border-radius: 1em;
+  background: #ffffff59;
+  animation: thumb 11s infinite;
+}
 .task {
   display: flex;
   align-items: center;
   gap: .8em;
-  margin-top: .75em;
   padding: .85em .9em;
   border-radius: 1.2em;
   background: #ffffff0f;
@@ -110,7 +141,7 @@ onMounted(() => {
 .task > span:nth-child(2) { flex: 1; font-size: 1.15em; font-weight: 600; white-space: nowrap; }
 .dot { display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: .6em; color: #14121f; }
 .phone .dot svg { width: 1.2em; height: 1.2em; stroke-width: 3.5; }
-.tabs { display: flex; justify-content: space-between; margin-top: auto; padding: 0 1.4em; color: #8d8aa3; }
+.tabs { display: flex; justify-content: space-between; padding: .8em 1.4em 0; color: #8d8aa3; }
 .tabs > :first-child { color: #ad9cff; }
 /* These sit in front of the glass to give the interface depth. */
 .card, .add { position: absolute; box-shadow: 0 1.4em 2.6em #05030f80; }
@@ -145,9 +176,20 @@ onMounted(() => {
   transform: translateZ(4.4em);
 }
 .phone .add svg { width: 2.2em; height: 2.2em; stroke-width: 2.6; }
+@keyframes scroll {
+  0%, 14%, 88%, 100% { transform: none; animation-timing-function: cubic-bezier(.45, 0, .15, 1); }
+  26%, 38% { transform: translateY(calc((100cqh - 100%) * .5)); animation-timing-function: cubic-bezier(.45, 0, .15, 1); }
+  50%, 70% { transform: translateY(calc(100cqh - 100%)); animation-timing-function: cubic-bezier(.45, 0, .15, 1); }
+}
+@keyframes thumb {
+  0%, 14%, 88%, 100% { transform: none; animation-timing-function: cubic-bezier(.45, 0, .15, 1); }
+  26%, 38% { transform: translateY(calc((65cqh - 3em) * .5)); animation-timing-function: cubic-bezier(.45, 0, .15, 1); }
+  50%, 70% { transform: translateY(calc(65cqh - 3em)); animation-timing-function: cubic-bezier(.45, 0, .15, 1); }
+}
 @keyframes float { 50% { transform: translateY(-1em) rotateY(5deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .float { animation: none; }
+  .float, .feed, .thumb { animation: none; }
+  .thumb { display: none; }
   .phone { transition: none; }
 }
 @media print { .scene { display: none !important; } }
