@@ -45,8 +45,9 @@ The hero uses a [Three.js particle background](docs/particles.md). Its seven
 modes, device limits and motion settings are configurable through Vue props.
 
 The 3D phone in front of the particles is drawn with CSS in
-[`PhoneMockup.vue`](app/components/PhoneMockup.vue). It shows a sample app with a
-self-scrolling task list, follows the mouse, and stays still for visitors with reduced motion.
+[`PhoneMockup.vue`](app/components/PhoneMockup.vue). It shows a made-up
+delivery app in a frosted glass style, with sample content and public domain
+pictures from Wikimedia Commons (`public/img/phone/`). The page scrolls by itself, follows the mouse, and stays still for visitors with reduced motion.
 
 The **Selected work** and **View GitHub** buttons use
 [`border-beam`](https://libraries.dev/beam.html). Both use the medium colorful
