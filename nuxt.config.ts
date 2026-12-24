@@ -15,9 +15,11 @@ export default defineNuxtConfig({
   // Cloudflare also sends this header with 404s. Nuxt's default of one year would make
   // browsers remember a file that was only missing during a deploy.
   routeRules: {
-    '/_nuxt/**': { headers: { 'cache-control': 'public, max-age=0, must-revalidate' } },
+    '/_app/**': { headers: { 'cache-control': 'public, max-age=0, must-revalidate' } },
   },
   app: {
+    // Not the default /_nuxt/: some browsers still remember 404s from that address.
+    buildAssetsDir: '/_app/',
     head: {
       htmlAttrs: { lang: 'en' },
       link: [{ rel: 'icon', href: '/favicon.svg' }],
