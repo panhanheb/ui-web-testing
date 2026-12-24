@@ -22,6 +22,7 @@ const teamBots = [
 const teamPhotos: Record<string, string> = {
   'Im Vannet': '/img/im-vannet.jpg',
   'Nheb Panha': '/img/nheb-panha.jpg',
+  'Tha Seyha': '/img/tha-seyha.jpg',
 }
 const teamWithPhotos = team.entries.filter(member => teamPhotos[member.label ?? ''])
 const activeProject = ref<string>()
@@ -93,7 +94,7 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
                   <span class="project-action">View repository <ArrowUpRight :size="16" aria-hidden="true" /></span>
                 </BeamFrame>
               </div>
-              <ProjectArtwork :active="activeProject === project.label" :ready="!!project.url" />
+              <ProjectArtwork :label="project.label" :active="activeProject === project.label" :ready="!!project.url" />
             </component>
           </li>
         </ul>
@@ -340,8 +341,8 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
     height: 100%;
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: clamp(18px, 1.85vw, 24px);
+    gap: 12px;
+    padding: clamp(18px, 1.85vw, 24px) 18px;
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 18px;
@@ -355,7 +356,7 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   .team-card:has([data-below='true']) { padding-bottom: 76px; }
   .team-avatar { flex: none; width: 56px; height: 56px; }
   .team-avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-  .team p { margin-top: 4px; line-height: 1.4; text-wrap: pretty; }
+  .team p { margin-top: 4px; font-size: 14px; line-height: 1.4; text-wrap: pretty; }
 
   .services { display: grid; gap: 18px; }
   .service-card {
@@ -448,8 +449,6 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   .projects .project {
     grid-template-columns: 100%;
   }
-  .team-card { gap: 12px; }
-  .team p { font-size: 14px; }
   .agents { grid-row: 1; width: min(100%, 430px); justify-self: center; }
   .project-copy { padding: 6px 22px 24px; }
   .projects small { font-size: 13px; }

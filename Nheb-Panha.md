@@ -8,11 +8,13 @@ I design and build Flutter apps for Android and iOS. I also create AI tools that
 
 - **[AI agent skills](https://github.com/panhanheb/myskill)** — A library of instructions for AI coding agents that covers Flutter development, software architecture, and code review. _by Nheb Panha_
 - **AI agent skills** — Skills coming soon. _by Im Vannet_
+- **[Jetpack Compose app](https://github.com/Seyha121996/compose_ui)** — An Android app built in Kotlin with login, home, and profile screens. It uses Clean Architecture to keep the interface separate from the data. _by Tha Seyha_
 
 ## Team
 
 - **Im Vannet** — Senior Mobile App Developer
 - **Nheb Panha** — Mobile App Developer _[Facebook](https://www.facebook.com/share/19F3rpwZVt/) [X](https://x.com/nhebpanhan7nt)_
+- **Tha Seyha** — Senior Mobile App Developer _[GitHub](https://github.com/Seyha121996)_
 
 ## Services
 

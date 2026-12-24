@@ -15,7 +15,7 @@ function list(text?: string) {
     const [details, links = ''] = text?.split(/ _(\[.+\))_$/) ?? []
     const [description, owner] = details?.split(/ _by (.+)_$/) ?? []
     const socials = Array.from(
-      links.matchAll(/\[(Facebook|X|Telegram)\]\((https:\/\/(?:www\.)?(?:(?:facebook|x|twitter)\.com|t\.me)\/[^)\s]+)\)/g),
+      links.matchAll(/\[(Facebook|X|Telegram|GitHub)\]\((https:\/\/(?:www\.)?(?:(?:facebook|x|twitter|github)\.com|t\.me)\/[^)\s]+)\)/g),
       ([, label = '', url = '']) => ({ label, url }),
     )
     const link = title?.match(/^\[(.+?)\]\((https:\/\/github\.com\/[^)]+)\)$/)

@@ -27,7 +27,7 @@ dash is optional. To use a photo instead of a bot avatar, add it to `public/img/
 and map the name in `teamPhotos` in `CreatorProfile.vue`.
 
 To add social links, put them after the role:
-`_[Facebook](https://facebook.com/name) [X](https://x.com/name) [Telegram](https://t.me/name)_`. They open from the
+`_[Facebook](https://facebook.com/name) [X](https://x.com/name) [Telegram](https://t.me/name) [GitHub](https://github.com/name)_`. They open from the
 round button on the team card, which uses [`liquid-gooey`](https://libraries.dev/gooey.html)
 in [`SocialMenu.vue`](app/components/SocialMenu.vue). `npm run dev` also shows accounts
 without a link; the published site hides them.

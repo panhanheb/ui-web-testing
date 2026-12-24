@@ -1,14 +1,25 @@
 <script setup lang="ts">
-import { Check, FileText, GitPullRequest, Layers, Smartphone, Sparkles } from '@lucide/vue'
+import { Check, FileText, GitPullRequest, House, Layers, LogIn, Smartphone, Sparkles, UserRound } from '@lucide/vue'
 
 // Without `ready`, the panel shows empty rows for skills that are not published yet.
-defineProps<{ active: boolean, ready: boolean }>()
+const props = defineProps<{ label?: string, active: boolean, ready: boolean }>()
 
 const skills = [
   { label: 'Flutter development', icon: Smartphone },
   { label: 'Software architecture', icon: Layers },
   { label: 'Code review', icon: GitPullRequest },
 ]
+const screens = [
+  { label: 'Login', icon: LogIn },
+  { label: 'Home', icon: House },
+  { label: 'Profile', icon: UserRound },
+]
+// Projects show the agent skills panel unless they are listed here by name.
+const panels: Record<string, { title: string, icon: typeof Check, rows: typeof skills, file: string }> = {
+  'Jetpack Compose app': { title: 'App screens', icon: Smartphone, rows: screens, file: 'MainActivity.kt' },
+}
+const panel = computed(() => panels[props.label ?? '']
+  ?? { title: 'Agent skills', icon: Sparkles, rows: skills, file: 'SKILL.md' })
 </script>
 
 <template>
@@ -17,8 +28,8 @@ const skills = [
       <div class="panel" :class="{ active }">
         <i v-for="layer in 5" :key="layer" class="edge" :style="{ '--layer': layer }" />
         <div class="face">
-          <div class="bar"><Sparkles /><b>Agent skills</b></div>
-          <div v-for="skill in skills" :key="skill.label" class="row" :class="{ empty: !ready }">
+          <div class="bar"><component :is="panel.icon" /><b>{{ panel.title }}</b></div>
+          <div v-for="skill in panel.rows" :key="skill.label" class="row" :class="{ empty: !ready }">
             <template v-if="ready">
               <span class="icon"><component :is="skill.icon" /></span>
               <span class="name">{{ skill.label }}</span>
@@ -27,7 +38,7 @@ const skills = [
             <template v-else><span class="icon" /><span class="line" /></template>
           </div>
         </div>
-        <span v-if="ready" class="file"><FileText /> SKILL.md</span>
+        <span v-if="ready" class="file"><FileText /> {{ panel.file }}</span>
       </div>
     </div>
   </div>
