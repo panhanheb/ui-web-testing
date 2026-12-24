@@ -6,7 +6,7 @@ import {
 import type { BotAvatarType } from 'bot-avatars'
 import type { OrbState } from 'thinking-orbs'
 
-const { work, services, tools, skills } = creator
+const { work, team, services, tools, skills } = creator
 const serviceIcons = [Smartphone, PanelsTopLeft, PencilRuler, Package, Bot, Wrench]
 const skillBots: Record<string, BotAvatarType> = {
   'Mobile development': 'square',
@@ -17,6 +17,16 @@ const skillBots: Record<string, BotAvatarType> = {
   'State management': 'circle',
   'Developer tools': 'cat',
 }
+const teamBots = [
+  { type: 'star', color: '#FFC453' },
+  { type: 'clover', color: '#9872FA' },
+  { type: 'flower', color: '#50DDB5' },
+] as const
+const teamPhotos: Record<string, string> = {
+  'Im Vannet': '/img/im-vannet.jpg',
+  'Nheb Panha': '/img/nheb-panha.jpg',
+}
+const teamWithPhotos = team.entries.filter(member => teamPhotos[member.label ?? ''])
 const workflowOrbs: Record<string, OrbState> = {
   'Requirements analysis': 'searching',
   'Flutter development': 'working',
@@ -27,6 +37,9 @@ const workflowOrbs: Record<string, OrbState> = {
   'GitHub workflows': 'connecting',
 }
 const activeProject = ref<string>()
+const owners = team.entries.filter(member => work.entries.some(project => project.owner === member.label))
+const selectedOwner = ref(work.entries[0]?.owner)
+const visibleProjects = computed(() => work.entries.filter(project => !project.owner || project.owner === selectedOwner.value))
 </script>
 
 <template>
@@ -47,6 +60,12 @@ const activeProject = ref<string>()
                 View GitHub <ArrowUpRight :size="16" aria-hidden="true" />
               </a>
             </BeamFrame>
+            <a v-if="teamWithPhotos.length" class="team-link" href="#team" aria-label="Meet the team" title="Meet the team">
+              <img
+                v-for="member in teamWithPhotos" :key="member.label"
+                :src="teamPhotos[member.label ?? '']" alt="" width="43" height="43"
+              >
+            </a>
           </nav>
         </div>
         <div class="particle-stage pointer-events-none absolute inset-y-0" aria-hidden="true">
@@ -61,10 +80,20 @@ const activeProject = ref<string>()
           <p>{{ work.number }}</p>
           <h2>{{ work.heading }}</h2>
         </hgroup>
+        <div v-if="owners.length > 1" class="owners" role="group" aria-label="Show work by">
+          <button
+            v-for="owner in owners" :key="owner.label" type="button"
+            :aria-pressed="owner.label === selectedOwner" @click="selectedOwner = owner.label"
+          >
+            <img v-if="teamPhotos[owner.label ?? '']" :src="teamPhotos[owner.label ?? '']" alt="" width="28" height="28">
+            {{ owner.label }}
+          </button>
+        </div>
         <ul class="projects">
-          <li v-for="project in work.entries" :key="project.label">
-            <a
-              :href="project.url" target="_blank" rel="noopener"
+          <li v-for="project in visibleProjects" :key="`${project.owner}-${project.label}`">
+            <component
+              :is="project.url ? 'a' : 'div'" class="project"
+              :href="project.url" :target="project.url && '_blank'" :rel="project.url && 'noopener'"
               @mouseenter="activeProject = project.label" @mouseleave="activeProject = undefined"
               @focus="activeProject = project.label" @blur="activeProject = undefined"
             >
@@ -75,12 +104,42 @@ const activeProject = ref<string>()
                 </small>
                 <h3>{{ project.label }}</h3>
                 <p>{{ project.description }}</p>
-                <BeamFrame inline theme="dark" class="project-action-beam">
+                <BeamFrame v-if="project.url" inline theme="dark" class="project-action-beam">
                   <span class="project-action">View repository <ArrowUpRight :size="16" aria-hidden="true" /></span>
                 </BeamFrame>
               </div>
               <ProjectArtwork :active="activeProject === project.label" />
-            </a>
+            </component>
+          </li>
+        </ul>
+      </section>
+
+      <section id="team">
+        <hgroup>
+          <p>{{ team.number }}</p>
+          <h2>{{ team.heading }}</h2>
+        </hgroup>
+        <ul class="team">
+          <li v-for="(member, i) in team.entries" :key="member.label">
+            <MetalSurface block theme="dark" :radius="18">
+              <div class="team-card">
+                <div class="team-avatar" aria-hidden="true">
+                  <img v-if="teamPhotos[member.label ?? '']" :src="teamPhotos[member.label ?? '']" alt="" width="56" height="56">
+                  <LazyBotCanvas
+                    v-else
+                    theme="dark"
+                    :options="{
+                      ...teamBots[i % teamBots.length]!, shading: 'smooth', face: 'mouth',
+                      seed: i / team.entries.length, jumpEvery: 0, jumpHeight: 14,
+                    }"
+                  />
+                </div>
+                <div>
+                  <h3>{{ member.label }}</h3>
+                  <p v-if="member.description">{{ member.description }}</p>
+                </div>
+              </div>
+            </MetalSurface>
           </li>
         </ul>
       </section>
@@ -175,6 +234,8 @@ article {
   --line: #232333;
   --card: #111119;
   color: #b4b7c7;
+  /* The metal glow extends past the cards. Keep it from scrolling the page. */
+  overflow-x: clip;
   font-size: 16px;
   line-height: 1.62;
   font-weight: 450;
@@ -220,18 +281,22 @@ nav a { padding: 0 17px; height: 43px; }
 .work-link:hover { background: var(--accent-solid); }
 .github-link { color: #14141d; background: #f4f4f8; border: 1px solid #f4f4f8; }
 .github-link:hover { color: var(--accent-solid); border-color: #c5bbf7; }
+nav .team-link { gap: 0; padding: 0; border-radius: 22px; }
+.team-link img { border-radius: 50%; border: 2px solid #f4f4f8; transition: transform .18s; }
+.team-link img + img { margin-left: -12px; }
+.team-link:hover img { transform: translateY(-2px); }
 
 h2, h3 { line-height: 1.2; letter-spacing: -.04em; }
 h2 { font-size: clamp(28px, 2.6vw, 36px); font-weight: 710; }
 h3 { margin: 0; font-size: 19px; color: var(--ink); font-weight: 680; letter-spacing: -.025em; }
 hgroup p { color: var(--accent); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 ul { list-style: none; padding: 0; margin: 0; }
-.projects a { white-space: normal; font-weight: inherit; font-size: inherit; }
+.projects .project { white-space: normal; font-weight: inherit; font-size: inherit; }
 .projects small { color: var(--accent); overflow-wrap: anywhere; }
 table { width: 100%; text-align: left; border-spacing: 0; }
 th, td { padding: 0; }
 tbody th { font-weight: 650; }
-.services p, table { font-size: 15px; }
+.team p, .services p, table { font-size: 15px; }
 footer { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600; padding-block: 28px; }
 .back { padding-block: 9px; color: var(--accent); }
 .back:hover { text-decoration: underline; }
@@ -242,8 +307,20 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   hgroup, hgroup p { display: flex; align-items: center; gap: 16px; }
   hgroup { margin-bottom: 24px; }
   hgroup p::after { content: ''; width: 30px; height: 1px; background: #6b5bd4; }
+  .owners { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .owners button {
+    height: 44px;
+    padding: 0 16px 0 8px;
+    border-radius: 22px;
+    color: #d7d9e4;
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px #6a6a85;
+  }
+  .owners button:hover { background: #1e1938; }
+  .owners button[aria-pressed='true'] { color: white; background: var(--accent-solid); box-shadow: none; }
+  .owners img { border-radius: 50%; }
   .projects { display: grid; gap: 22px; }
-  .projects a {
+  .projects .project {
     display: grid;
     grid-template-columns: 51% 49%;
     align-items: stretch;
@@ -280,6 +357,23 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
     transition: background-color .2s;
   }
   .projects a:is(:hover, :focus-visible) .project-action { background: var(--accent-solid); }
+
+  .team { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+  .team-card {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: clamp(18px, 1.85vw, 24px);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+  }
+  .team :deep(.metal-block .metal-fx-root) { background: var(--card); }
+  .metal-slot > .team-card { background: none; border-color: transparent; }
+  .team-avatar { flex: none; width: 56px; height: 56px; }
+  .team-avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  .team p { margin-top: 4px; line-height: 1.4; text-wrap: pretty; }
 
   .services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
   .services li {
@@ -328,8 +422,9 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   .profile { width: min(90%, 760px); }
   .intro { grid-template-columns: 55% 45%; padding-block: 56px; }
   .particle-stage { width: 52%; left: 76%; mask-image: linear-gradient(90deg, transparent 10%, black 21% 91%, transparent); }
+  .team { grid-template-columns: 100%; gap: 14px; }
   .services { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .projects a { grid-template-columns: 55% 45%; }
+  .projects .project { grid-template-columns: 55% 45%; }
   .projects p { font-size: 15px; }
   th, td { padding: 13px 18px; }
   th:first-child { width: 39%; }
@@ -360,7 +455,7 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   hgroup { margin-bottom: 19px; }
   hgroup, hgroup p { gap: 12px; }
   hgroup p::after { width: 20px; }
-  .projects a {
+  .projects .project {
     grid-template-columns: 100%;
     background: linear-gradient(180deg, #241d46, #18142b 50%, #12101d);
     border-radius: 18px;
@@ -395,7 +490,7 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
 }
 @page { size: A4; margin: 14mm; }
 @media print {
-  nav, footer, .projects svg, .project-action, .project-action-beam, .agents, .service-icon, .skill-avatar, .workflow-orb { display: none; }
+  nav, footer, .owners, .projects svg, .project-action, .project-action-beam, .agents, .team-avatar, .service-icon, .skill-avatar, .workflow-orb { display: none !important; }
   tbody th, td { vertical-align: top; }
   article {
     --accent: #5744c3;
@@ -424,14 +519,15 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   .location { font-size: 9pt; }
   .role { font-size: 13pt; margin-top: 3px; }
   .bio { font-size: 9pt; max-width: none; margin-top: 8px; }
-  section { display: grid; padding-block: 14px; grid-template-columns: 20% minmax(0, 1fr); gap: 3%; break-inside: avoid; border-bottom: 1px solid var(--line); }
+  section { display: grid; padding-block: 10px; grid-template-columns: 20% minmax(0, 1fr); gap: 3%; break-inside: avoid; border-bottom: 1px solid var(--line); }
   hgroup p { font-size: 8pt; }
   hgroup h2 { font-size: 13pt; margin-top: 4px; }
-  .projects a { display: block; }
+  .projects .project { display: block; }
   .project-copy { display: grid; gap: 3px; }
   .projects small { order: 1; }
-  .projects a, .projects small, .services p, table, thead th { font-size: 9pt; }
+  .projects .project, .projects small, .team p, .services p, table, thead th { font-size: 9pt; }
   h3 { font-size: 10pt; }
+  .team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
   .services { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
   .services p { margin-top: 2px; }
   table { border-collapse: collapse; }

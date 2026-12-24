@@ -3,11 +3,14 @@ import { createElement, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { isMetalFxSupported, MetalBadge, MetalFx, MetalText, useMetalBend } from 'metal-fx'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   variant?: 'button' | 'circle' | 'text' | 'badge'
   label?: string
   radius?: number
-}>()
+  theme?: 'light' | 'dark'
+  /** Fill the parent instead of shrinking to the content. */
+  block?: boolean
+}>(), { theme: 'light' })
 
 const mount = useTemplateRef('mount')
 const content = shallowRef<HTMLSpanElement | null>(null)
@@ -19,16 +22,23 @@ function setContent(element: HTMLSpanElement | null) {
 
 // React owns the shader. Vue keeps the original button, its listeners and its
 // accessible name, moving it into the measured host when the effect is ready.
-function Ring({ circle, radius }: { circle: boolean, radius: number }) {
+function Ring({ circle, radius, theme, block }: {
+  circle: boolean
+  radius: number
+  theme: 'light' | 'dark'
+  block?: boolean
+}) {
   const ring = useRef<HTMLDivElement>(null)
   useMetalBend(ring)
   return createElement(MetalFx, {
     ref: ring,
-    theme: 'light',
+    theme,
     preset: 'chromatic',
     strength: 1,
     variant: circle ? 'circle' : 'button',
     innerShadow: true,
+    // The halo is sized for buttons and gets a hard edge on wide cards.
+    disableGlow: block,
     borderRadius: radius,
     ringCssPx: circle ? 2 : 1.8,
     normalizeHostStyles: false,
@@ -59,16 +69,19 @@ watch(enabled, (active, _, cleanup) => {
     if (props.variant === 'text') {
       root.render(createElement(MetalText, {
         children: props.label ?? '',
-        theme: 'light',
+        theme: props.theme,
         font: '810 1em/1.45 "DM Sans Variable", sans-serif',
         color: '#19181f',
         innerShadow: null,
         metalOpacity: 0.38,
       }))
     } else if (props.variant === 'badge') {
-      root.render(createElement(MetalBadge, { children: props.label, theme: 'light', scale: 0.85 }))
+      root.render(createElement(MetalBadge, { children: props.label, theme: props.theme, scale: 0.85 }))
     } else {
-      root.render(createElement(Ring, { circle: props.variant === 'circle', radius: props.radius ?? 100 }))
+      root.render(createElement(Ring, {
+        circle: props.variant === 'circle', radius: props.radius ?? 100, theme: props.theme,
+        block: props.block,
+      }))
     }
   })
   cleanup(() => {
@@ -79,7 +92,7 @@ watch(enabled, (active, _, cleanup) => {
 </script>
 
 <template>
-  <span class="metal-surface">
+  <component :is="block ? 'div' : 'span'" class="metal-surface" :class="{ 'metal-block': block }">
     <span ref="mount" class="metal-mount" />
     <template v-if="label">
       <span v-if="!enabled">{{ label }}</span>
@@ -87,5 +100,18 @@ watch(enabled, (active, _, cleanup) => {
     <Teleport v-else :to="content ?? 'body'" :disabled="!content">
       <slot />
     </Teleport>
-  </span>
+  </component>
 </template>
+
+<style scoped>
+.metal-block { display: block; height: 100%; }
+.metal-block :deep(:is(.metal-mount, .metal-fx-root, .metal-fx-content, .metal-slot)) { display: block; width: 100%; height: 100%; }
+.metal-block :deep(.metal-fx-root) { color: inherit; }
+.metal-block > .metal-mount:empty { display: none; }
+@media print {
+  .metal-block :deep(.metal-fx-root) { background: none; }
+  .metal-block :deep(.metal-fx-root > :not(.metal-fx-content)) { display: none; }
+  .metal-block :deep(.metal-fx-root)::before,
+  .metal-block :deep(.metal-fx-root)::after { display: none; }
+}
+</style>
