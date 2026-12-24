@@ -207,7 +207,6 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
 <style scoped>
 article {
   --accent: #a896ff;
-  --accent-solid: #634ce0;
   --line: #232333;
   --card: #111119;
   color: #b4b7c7;
@@ -253,9 +252,9 @@ nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top
 nav > *, nav a { border-radius: 10px; }
 nav a { padding: 0 17px; height: 43px; }
 .work-link { color: white; background: #14141d; box-shadow: inset 0 0 0 1px #ffffff38; }
-.work-link:hover { background: var(--accent-solid); }
+.work-link:hover { background: #30303d; }
 .github-link { color: #14141d; background: #f4f4f8; border: 1px solid #f4f4f8; }
-.github-link:hover { color: var(--accent-solid); border-color: #c5bbf7; }
+.github-link:hover { background: #dedfe5; }
 nav .team-link { gap: 0; padding: 0; border-radius: 22px; }
 .team-link img { border-radius: 50%; border: 2px solid #f4f4f8; transition: transform .18s; }
 .team-link img + img { margin-left: -12px; }
@@ -310,7 +309,7 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
     transition: border-color .2s, box-shadow .2s;
   }
   .projects a:is(:hover, :focus-visible) {
-    border-color: #6f5ed1;
+    border-color: #6a6a85;
     box-shadow: 0 14px 40px #00000059;
   }
   .project-copy { position: relative; align-self: center; padding: clamp(28px, 3vw, 44px); padding-right: 0; }
@@ -334,7 +333,7 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
     font-weight: 620;
     transition: background-color .2s;
   }
-  .projects a:is(:hover, :focus-visible) .project-action { background: var(--accent-solid); }
+  .projects a:is(:hover, :focus-visible) .project-action { background: #30303d; }
 
   .team { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; }
   .team-card {
@@ -350,7 +349,8 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   .team :deep(.metal-block .metal-fx-root),
   .services :deep(.metal-block .metal-fx-root) { background: var(--card); }
   .member { flex: 1; min-width: 0; }
-  .member p { transition: opacity .2s; }
+  /* Make room for social buttons that open below the text. */
+  .team-card:has([data-below='true']) { padding-bottom: 76px; }
   .team-avatar { flex: none; width: 56px; height: 56px; }
   .team-avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
   .team p { margin-top: 4px; line-height: 1.4; text-wrap: pretty; }
@@ -446,8 +446,8 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   .projects .project {
     grid-template-columns: 100%;
   }
-  /* The open social buttons cover the role on narrow cards. */
-  .team-card:has([aria-expanded='true']) .member p { opacity: 0; }
+  .team-card { gap: 12px; }
+  .team p { font-size: 14px; }
   .agents { grid-row: 1; width: min(100%, 430px); justify-self: center; }
   .project-copy { padding: 6px 22px 24px; }
   .projects small { font-size: 13px; }

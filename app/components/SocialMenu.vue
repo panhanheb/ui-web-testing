@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Liquid } from 'liquid-gooey'
-import { createElement as h, useEffect, useRef, useState } from 'react'
+import { createElement as h, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
 const props = defineProps<{ name: string, links: { label: string, url: string }[] }>()
@@ -21,14 +21,21 @@ function icon(path: string, size: number) {
 
 function Menu({ name, items }: { name: string, items: { label: string, url?: string }[] }) {
   const [open, setOpen] = useState(false)
+  // A narrow card has no room beside the text, so its buttons open in a row below.
+  const [below, setBelow] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const transition = still ? { duration: 1 } : 'bouncy' as const
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return
-    function outside(event: PointerEvent) {
+    function measure() {
+      setBelow((root.current?.closest('.team-card')?.clientWidth ?? 500) < 500)
+    }
+    function outside(event: Event) {
+      // Closing moves the page, so let a tap on another control finish first.
+      if (event.type === 'pointerdown' && (event.target as Element).closest('a, button')) return
       if (!root.current?.contains(event.target as Node)) setOpen(false)
     }
     function escape(event: KeyboardEvent) {
@@ -36,20 +43,25 @@ function Menu({ name, items }: { name: string, items: { label: string, url?: str
       setOpen(false)
       toggle.current?.focus()
     }
+    measure()
+    window.addEventListener('resize', measure)
     document.addEventListener('pointerdown', outside)
+    document.addEventListener('click', outside)
     document.addEventListener('keydown', escape)
     return () => {
+      window.removeEventListener('resize', measure)
       document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('click', outside)
       document.removeEventListener('keydown', escape)
     }
   }, [open])
 
-  return h('div', { ref: root }, h(Liquid, {
+  return h('div', { ref: root, 'data-below': open && below }, h(Liquid, {
     blur: 6, contrast: 18, fill: '#33334a', filterPadding: 140, className: 'social-liquid',
     children: [
       ...items.map(({ label, url }, i) => h(Liquid.Item, {
         key: label, className: 'social-item', transition, delay: still ? 0 : i * 40,
-        x: open ? -54 * (items.length - i) : 0, y: 0,
+        x: open ? -54 * (items.length - i - (below ? 1 : 0)) : 0, y: open && below ? 54 : 0,
         children: url
           ? h('a', {
               className: 'social-button', href: url, target: '_blank', rel: 'noopener', inert: !open,

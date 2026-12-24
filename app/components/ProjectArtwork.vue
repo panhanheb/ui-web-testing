@@ -5,9 +5,9 @@ import { Check, FileText, GitPullRequest, Layers, Smartphone, Sparkles } from '@
 defineProps<{ active: boolean, ready: boolean }>()
 
 const skills = [
-  { label: 'Flutter development', icon: Smartphone, color: '#9872fa' },
-  { label: 'Software architecture', icon: Layers, color: '#ffc453' },
-  { label: 'Code review', icon: GitPullRequest, color: '#7db4ff' },
+  { label: 'Flutter development', icon: Smartphone },
+  { label: 'Software architecture', icon: Layers },
+  { label: 'Code review', icon: GitPullRequest },
 ]
 </script>
 
@@ -20,7 +20,7 @@ const skills = [
           <div class="bar"><Sparkles /><b>Agent skills</b></div>
           <div v-for="skill in skills" :key="skill.label" class="row" :class="{ empty: !ready }">
             <template v-if="ready">
-              <span class="icon" :style="{ background: skill.color }"><component :is="skill.icon" /></span>
+              <span class="icon"><component :is="skill.icon" /></span>
               <span class="name">{{ skill.label }}</span>
               <Check class="check" />
             </template>
@@ -64,11 +64,11 @@ const skills = [
   gap: .7em;
   padding: 1.5em;
   border: .4em solid #08080c;
-  background: linear-gradient(170deg, #2b2154, #14121f 50%, #0e0d15);
+  background: #14141d;
   box-shadow: inset 0 0 0 1px #ffffff1c;
 }
 .panel svg { width: 1.6em; height: 1.6em; }
-.bar { display: flex; align-items: center; gap: .7em; padding: 0 .3em .3em; color: #ad9cff; }
+.bar { display: flex; align-items: center; gap: .7em; padding: 0 .3em .3em; color: var(--accent); }
 .bar b { font-size: 1.4em; color: #f4f4f8; letter-spacing: -.02em; }
 .row {
   flex: 1;
@@ -79,10 +79,10 @@ const skills = [
   border-radius: 1.1em;
   background: #ffffff0f;
 }
-.icon { display: grid; place-items: center; width: 2.3em; height: 2.3em; border-radius: .7em; color: #14121f; background: #ffffff1c; }
-.panel .icon svg { width: 1.4em; height: 1.4em; stroke-width: 2.4; }
+.icon { display: grid; place-items: center; width: 2.3em; height: 2.3em; border-radius: .7em; color: var(--accent); background: #1e1938; }
+.panel .icon svg { width: 1.4em; height: 1.4em; }
 .name { flex: 1; font-size: 1.25em; font-weight: 600; white-space: nowrap; }
-.check { color: #50ddb5; }
+.check { color: var(--accent); }
 .line { width: 45%; height: .8em; border-radius: 1em; background: #ffffff1c; }
 .row:nth-child(odd) .line { width: 58%; }
 .file {
@@ -95,8 +95,8 @@ const skills = [
   padding: .9em 1.3em;
   border-radius: 1.3em;
   font-weight: 700;
-  background: linear-gradient(135deg, #8c6bf5, #5a41c8);
-  box-shadow: 0 1.4em 2.6em #05030f80;
+  background: #30303d;
+  box-shadow: 0 1.4em 2.6em #05030f80, inset 0 0 0 1px #ffffff38;
   transform: translateZ(3.4em);
 }
 @media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
