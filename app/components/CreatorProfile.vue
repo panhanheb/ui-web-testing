@@ -4,6 +4,9 @@ import {
   MapPin, Package, PencilRuler, Smartphone, Wrench,
 } from '@lucide/vue'
 import type { BotAvatarType } from 'bot-avatars'
+import MetalInk from './MetalInk.vue'
+import SkillInstaller from './SkillInstaller.vue'
+import { skillRepository } from '~/utils/agentSkills'
 
 const { work, team, services, tools, skills } = creator
 const serviceIcons = [Smartphone, PencilRuler, Package, Bot, Wrench]
@@ -21,10 +24,16 @@ const teamBots = [
 ] as const
 const teamPhotos: Record<string, string> = {
   'Im Vannet': '/img/im-vannet.jpg',
-  'Nheb Panha': '/img/nheb-panha.jpg',
+  [creator.name]: '/img/nheb-panha.jpg',
   'Tha Seyha': '/img/tha-seyha.jpg',
 }
 const teamWithPhotos = team.entries.filter(member => teamPhotos[member.label ?? ''])
+const creatorSocials = team.entries.find(member => member.label === creator.name)?.socials ?? []
+const footerLinks = [
+  { label: 'GitHub', url: creator.github },
+  ...creatorSocials.filter(link => link.label !== 'GitHub'),
+]
+const year = new Date().getUTCFullYear()
 const activeProject = ref<string>()
 const owners = team.entries.filter(member => work.entries.some(project => project.owner === member.label))
 const selectedOwner = ref(work.entries[0]?.owner)
@@ -39,12 +48,12 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
           <p class="location"><MapPin :size="16" aria-hidden="true" /> {{ creator.location }}</p>
           <MetalTitle id="creator-role" :text="creator.role" />
           <p class="bio">{{ creator.bio }}</p>
-          <nav aria-label="Profile actions">
+          <nav class="actions" aria-label="Profile actions">
             <BeamFrame inline theme="dark">
-              <a class="work-link" href="#work">Selected work <ArrowDown :size="16" /></a>
+              <a class="dark-action" href="#work">Selected work <ArrowDown :size="16" /></a>
             </BeamFrame>
             <BeamFrame inline theme="light">
-              <a class="github-link" href="https://github.com/panhanheb" target="_blank" rel="noopener">
+              <a class="github-link" :href="creator.github" target="_blank" rel="noopener">
                 View GitHub <ArrowUpRight :size="16" aria-hidden="true" />
               </a>
             </BeamFrame>
@@ -77,11 +86,10 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
         </div>
         <ul class="projects">
           <li v-for="project in visibleProjects" :key="`${project.owner}-${project.label}`">
-            <component
-              :is="project.url ? 'a' : 'div'" class="project"
-              :href="project.url" :target="project.url && '_blank'" :rel="project.url && 'noopener'"
+            <div
+              class="project"
               @mouseenter="activeProject = project.label" @mouseleave="activeProject = undefined"
-              @focus="activeProject = project.label" @blur="activeProject = undefined"
+              @focusin="activeProject = project.label" @focusout="activeProject = undefined"
             >
               <div class="project-copy">
                 <small v-if="project.url">
@@ -90,12 +98,17 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
                 </small>
                 <h3>{{ project.label }}</h3>
                 <p>{{ project.description }}</p>
-                <BeamFrame v-if="project.url" inline theme="dark" class="project-action-beam">
-                  <span class="project-action">View repository <ArrowUpRight :size="16" aria-hidden="true" /></span>
-                </BeamFrame>
+                <div v-if="project.url" class="project-actions">
+                  <SkillInstaller v-if="project.url === `https://github.com/${skillRepository}`" />
+                  <a class="repository-link" :href="project.url" target="_blank" rel="noopener" :aria-label="`View repository for ${project.label}`">
+                    <BeamFrame inline theme="dark" class="project-action-beam">
+                      <span class="project-action">View repository <ArrowUpRight :size="16" aria-hidden="true" /></span>
+                    </BeamFrame>
+                  </a>
+                </div>
               </div>
               <ProjectArtwork :label="project.label" :active="activeProject === project.label" :ready="!!project.url" />
-            </component>
+            </div>
           </li>
         </ul>
       </section>
@@ -198,10 +211,45 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
           </ul>
         </div>
       </section>
-      <footer>
-        <span>{{ creator.role }}</span>
-      </footer>
     </div>
+
+    <footer id="footer">
+      <div class="profile">
+        <div class="footer-base">
+          <small>© {{ year }} {{ creator.name }}</small>
+          <nav class="social-links" aria-label="Social profiles">
+            <a
+              v-for="link in footerLinks" :key="link.label"
+              :href="link.url" target="_blank" rel="noopener"
+              :aria-label="`${creator.name} on ${link.label}`" :title="link.label"
+            >
+              <MetalSurface variant="circle" theme="dark" :strength="0.9">
+                <span class="social-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" aria-hidden="true">
+                    <path :id="`footer-${link.label}`" :d="socialIcons[link.label]" />
+                    <MetalInk :target="`footer-${link.label}`" />
+                  </svg>
+                </span>
+              </MetalSurface>
+            </a>
+          </nav>
+        </div>
+        <svg class="footer-name" viewBox="0 0 1100 182" role="img" :aria-label="creator.name">
+          <defs>
+            <linearGradient id="name-silver" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#f4f4ff" />
+              <stop offset=".58" stop-color="#b1afca" />
+              <stop offset="1" stop-color="#655d89" />
+            </linearGradient>
+          </defs>
+          <text
+            id="footer-letters" x="-11" y="164" textLength="1104" lengthAdjust="spacingAndGlyphs"
+            font-size="216" font-weight="740" letter-spacing="-.055em" fill="url(#name-silver)"
+          >{{ creator.name }}</text>
+          <MetalInk target="footer-letters" />
+        </svg>
+      </div>
+    </footer>
   </article>
 </template>
 
@@ -249,14 +297,14 @@ h1, h2, strong, th { color: var(--ink); }
   letter-spacing: -.06em;
 }
 .bio { margin-top: 19px; font-size: 17px; max-width: 58ch; text-wrap: pretty; }
-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-nav > *, nav a { border-radius: 10px; }
-nav a { padding: 0 17px; height: 43px; }
-.work-link { color: white; background: #14141d; box-shadow: inset 0 0 0 1px #ffffff38; }
-.work-link:hover { background: #30303d; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.actions > *, .actions a { border-radius: 10px; }
+.actions a { padding: 0 17px; height: 43px; }
+.dark-action { color: white; background: #14141d; box-shadow: inset 0 0 0 1px #ffffff38; }
+.dark-action:hover { background: #30303d; }
 .github-link { color: #14141d; background: #f4f4f8; border: 1px solid #f4f4f8; }
 .github-link:hover { background: #dedfe5; }
-nav .team-link { gap: 0; padding: 0; border-radius: 22px; }
+.actions .team-link { gap: 0; padding: 0; border-radius: 22px; }
 .team-link img { border-radius: 50%; border: 2px solid #f4f4f8; transition: transform .18s; }
 .team-link img + img { margin-left: -12px; }
 .team-link span { margin-left: 10px; color: #dedfe5; }
@@ -267,13 +315,11 @@ h2, h3 { line-height: 1.2; letter-spacing: -.04em; }
 h2 { font-size: clamp(28px, 2.6vw, 36px); font-weight: 710; }
 h3 { margin: 0; font-size: 19px; color: var(--ink); font-weight: 680; letter-spacing: -.025em; }
 ul { list-style: none; padding: 0; margin: 0; }
-.projects .project { white-space: normal; font-weight: inherit; font-size: inherit; }
 .projects small { color: var(--accent); overflow-wrap: anywhere; }
 table { width: 100%; text-align: left; border-spacing: 0; }
 th, td { padding: 0; }
 tbody th { font-weight: 650; }
 .team p, .services p, table { font-size: 15px; }
-footer { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600; padding-block: 28px; }
 
 @media screen {
   .details { padding-top: clamp(40px, 4vw, 64px); }
@@ -299,6 +345,7 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   .owners img { border-radius: 50%; }
   .projects { display: grid; gap: 22px; }
   .projects .project {
+    position: relative;
     display: grid;
     grid-template-columns: 51% 49%;
     align-items: stretch;
@@ -309,18 +356,18 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
     background: var(--card);
     transition: border-color .2s, box-shadow .2s;
   }
-  .projects a:is(:hover, :focus-visible) {
+  .project:has(.repository-link:is(:hover, :focus-visible)) {
     border-color: #6a6a85;
     box-shadow: 0 14px 40px #00000059;
   }
-  .project-copy { position: relative; align-self: center; padding: clamp(28px, 3vw, 44px); padding-right: 0; }
+  .project-copy { align-self: center; min-width: 0; padding: clamp(28px, 3vw, 44px); padding-right: 0; }
   .projects small { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
   .projects h3 { margin: 16px 0 8px; font-size: clamp(25px, 2vw, 30px); letter-spacing: -.04em; }
   .projects p { max-width: 50ch; text-wrap: pretty; }
-  .project-action-beam {
-    margin-top: 24px;
-    border-radius: 10px;
-  }
+  .project-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .repository-link, .project-action-beam { border-radius: 10px; }
+  /* Keep the card clickable without nesting the install button in a link. */
+  .repository-link::after { content: ''; position: absolute; inset: 0; z-index: 1; }
   .project-action {
     display: inline-flex;
     align-items: center;
@@ -334,7 +381,7 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
     font-weight: 620;
     transition: background-color .2s;
   }
-  .projects a:is(:hover, :focus-visible) .project-action { background: #30303d; }
+  .repository-link:is(:hover, :focus-visible) .project-action { background: #30303d; }
 
   .team { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; }
   .team-card {
@@ -402,8 +449,24 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   .skills li + li { margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--line); }
   .workflow-orb { align-self: start; margin-top: 3px; }
   .skills strong { font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
-  footer { border-top: 1px solid var(--line); }
+
+  footer { background: var(--surface); border-top: 1px solid var(--line); font-size: 14px; }
+  .footer-base {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: clamp(14px, 2vw, 28px);
+  }
+  .footer-base small { color: #9c9fb3; font-size: 13px; font-weight: 500; }
+  .social-links { display: flex; gap: clamp(8px, 1vw, 14px); }
+  .social-links a { border-radius: 50%; color: var(--ink); background: var(--card); }
+  .social-links :deep(:is(.metal-surface, .metal-mount, .metal-slot)) { display: inline-flex; }
+  .social-links :deep(.metal-fx-root) { background: var(--card); color: inherit; }
+  .social-icon { display: grid; place-items: center; width: 44px; height: 44px; --ink-opacity: .55; }
+  .social-links a:is(:hover, :focus-visible) { color: var(--accent); }
+  .footer-name { display: block; width: 100%; overflow: visible; padding-bottom: 2%; }
 }
+@media (forced-colors: active) { .footer-name text { fill: CanvasText; } }
 
 /* Three cards a row. A last row of two shares the full width. */
 @media screen and (min-width: 940.02px) {
@@ -443,8 +506,8 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   }
   #creator-role { font-size: clamp(28px, 8.1vw, 46px); }
   .bio { font-size: 16px; margin-top: 15px; }
-  nav { gap: 8px; margin-top: 20px; }
-  nav a { font-size: 13px; padding-inline: 11px; gap: 6px; }
+  .actions { gap: 8px; margin-top: 20px; }
+  .actions a { font-size: 13px; padding-inline: 11px; gap: 6px; }
   section > h2 { margin-bottom: 19px; }
   .projects .project {
     grid-template-columns: 100%;
@@ -453,7 +516,7 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   .project-copy { padding: 6px 22px 24px; }
   .projects small { font-size: 13px; }
   .projects h3 { margin-top: 12px; }
-  .project-action-beam { margin-top: 19px; }
+  .project-actions { margin-top: 19px; }
   .services { grid-template-columns: 100%; gap: 12px; }
   .service-card { align-items: start; gap: 4px 14px; padding: 19px; }
   .service-icon { grid-row: span 2; height: 36px; width: 36px; border-radius: 10px; }
@@ -469,18 +532,24 @@ footer { display: flex; align-items: center; justify-content: space-between; fon
   .skill-avatar { width: 33px; height: 33px; }
   .technologies { margin-top: 10px; gap: 6px; }
   .technologies li { font-size: 13px; padding: 3px 9px; }
+
+  .footer-name { padding-bottom: 5%; }
 }
 @media screen and (max-width: 355px) {
-  nav a { padding-inline: 8px; }
+  .actions a { padding-inline: 8px; }
   section > h2 { font-size: 25px; }
   .team h3 { font-size: 17px; }
   .verified { width: 18px; height: 18px; }
   .project-copy { padding-inline: 17px; }
   .service-card { padding: 16px; column-gap: 10px; }
 }
+@media screen and (max-width: 389px) {
+  .project-actions { gap: 8px; }
+  .project-action { min-height: 43px; padding-inline: 8px; gap: 6px; font-size: 13px; }
+}
 @page { size: A4; margin: 14mm; }
 @media print {
-  nav, footer, .owners, .projects svg, .project-action, .project-action-beam, .agents, .team-avatar, .service-icon, .skill-avatar, .workflow-orb { display: none !important; }
+  nav, footer, .owners, .projects svg, .project-actions, .agents, .team-avatar, .service-icon, .skill-avatar, .workflow-orb { display: none !important; }
   tbody th, td { vertical-align: top; }
   article {
     --accent: #5744c3;
