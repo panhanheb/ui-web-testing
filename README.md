@@ -58,9 +58,13 @@ The **Selected work** and **View GitHub** buttons use
 effect at 70% strength and respect reduced motion. The settings live in
 [`BeamFrame.vue`](app/components/BeamFrame.vue).
 
-The **AI agent skills** card shows a 3D panel in the same style as the phone. Edit
-`skills` in [`ProjectArtwork.vue`](app/components/ProjectArtwork.vue) to change its
-rows. Work entries without a link show empty rows.
+The **AI agent skills** card previews the first three entries in
+[`agentSkills.ts`](app/utils/agentSkills.ts). Work entries without a link show empty rows.
+**Install skill** opens [`SkillInstaller.vue`](app/components/SkillInstaller.vue).
+Visitors can review the selected skill on GitHub and copy a [Skills CLI](https://github.com/vercel-labs/skills)
+command to run in their own terminal. The default targets Codex in the current project.
+To refresh the list, run `npx skills add panhanheb/myskill --list` and update
+the IDs, titles and summaries in `agentSkills.ts`.
 
 The **Technical skills** table uses [`bot-avatars`](https://libraries.dev/bots.html).
 Edit `skillBots` in `CreatorProfile.vue` to change the characters. The avatars
