@@ -4,6 +4,7 @@ import {
   MapPin, Package, PencilRuler, Smartphone, Wrench,
 } from '@lucide/vue'
 import type { BotAvatarType } from 'bot-avatars'
+import MetalInk from './MetalInk.vue'
 import SkillInstaller from './SkillInstaller.vue'
 import { skillRepository } from '~/utils/agentSkills'
 
@@ -222,9 +223,14 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
               :href="link.url" target="_blank" rel="noopener"
               :aria-label="`${creator.name} on ${link.label}`" :title="link.label"
             >
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
-                <path :d="socialIcons[link.label]" />
-              </svg>
+              <MetalSurface variant="circle" theme="dark" :strength="0.9">
+                <span class="social-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" aria-hidden="true">
+                    <path :id="`footer-${link.label}`" :d="socialIcons[link.label]" />
+                    <MetalInk :target="`footer-${link.label}`" />
+                  </svg>
+                </span>
+              </MetalSurface>
             </a>
           </nav>
         </div>
@@ -236,7 +242,11 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
               <stop offset="1" stop-color="#655d89" />
             </linearGradient>
           </defs>
-          <text x="-11" y="164" textLength="1104" lengthAdjust="spacingAndGlyphs" fill="url(#name-silver)">{{ creator.name }}</text>
+          <text
+            id="footer-letters" x="-11" y="164" textLength="1104" lengthAdjust="spacingAndGlyphs"
+            font-size="216" font-weight="740" letter-spacing="-.055em" fill="url(#name-silver)"
+          >{{ creator.name }}</text>
+          <MetalInk target="footer-letters" />
         </svg>
       </div>
     </footer>
@@ -448,11 +458,13 @@ tbody th { font-weight: 650; }
     padding-block: clamp(14px, 2vw, 28px);
   }
   .footer-base small { color: #9c9fb3; font-size: 13px; font-weight: 500; }
-  .social-links { display: flex; margin-right: -12px; }
-  .social-links a { width: 44px; height: 44px; border-radius: 50%; }
-  .social-links a:hover { color: var(--accent); }
+  .social-links { display: flex; gap: clamp(8px, 1vw, 14px); }
+  .social-links a { border-radius: 50%; color: var(--ink); background: var(--card); }
+  .social-links :deep(:is(.metal-surface, .metal-mount, .metal-slot)) { display: inline-flex; }
+  .social-links :deep(.metal-fx-root) { background: var(--card); color: inherit; }
+  .social-icon { display: grid; place-items: center; width: 44px; height: 44px; --ink-opacity: .55; }
+  .social-links a:is(:hover, :focus-visible) { color: var(--accent); }
   .footer-name { display: block; width: 100%; overflow: visible; padding-bottom: 2%; }
-  .footer-name text { font-size: 216px; font-weight: 740; letter-spacing: -.055em; }
 }
 @media (forced-colors: active) { .footer-name text { fill: CanvasText; } }
 

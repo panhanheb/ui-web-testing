@@ -7,6 +7,7 @@ const props = withDefaults(defineProps<{
   variant?: 'button' | 'circle' | 'text' | 'badge'
   label?: string
   radius?: number
+  strength?: number
   theme?: 'light' | 'dark'
   /** Fill the parent instead of shrinking to the content. */
   block?: boolean
@@ -22,9 +23,10 @@ function setContent(element: HTMLSpanElement | null) {
 
 // React owns the shader. Vue keeps the original button, its listeners and its
 // accessible name, moving it into the measured host when the effect is ready.
-function Ring({ circle, radius, theme, block }: {
+function Ring({ circle, radius, strength, theme, block }: {
   circle: boolean
   radius: number
+  strength?: number
   theme: 'light' | 'dark'
   block?: boolean
 }) {
@@ -34,7 +36,7 @@ function Ring({ circle, radius, theme, block }: {
     ref: ring,
     theme,
     preset: 'chromatic',
-    strength: 1,
+    strength,
     variant: circle ? 'circle' : 'button',
     innerShadow: true,
     // The halo is sized for buttons and gets a hard edge on wide cards.
@@ -80,7 +82,7 @@ watch(enabled, (active, _, cleanup) => {
     } else {
       root.render(createElement(Ring, {
         circle: props.variant === 'circle', radius: props.radius ?? 100, theme: props.theme,
-        block: props.block,
+        block: props.block, strength: props.strength,
       }))
     }
   })

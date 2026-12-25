@@ -36,10 +36,12 @@ The buttons above **Selected work** switch between people. End a work entry with
 `_by Name_`, using a name from the **Team** section, to assign it to that person.
 The first entry's owner is selected by default.
 
-The hero title, team cards, service cards and person buttons use [`metal-fx`](https://libraries.dev/metal.html) through
+The hero title, team cards, service cards and person buttons use [`metal-fx`](https://libraries.dev/metal) through
 [`MetalTitle.vue`](app/components/MetalTitle.vue) and
-[`MetalSurface.vue`](app/components/MetalSurface.vue). Visitors with reduced motion
-or without WebGL2 see the plain versions.
+[`MetalSurface.vue`](app/components/MetalSurface.vue). The footer uses circular metal
+rings around the social links. [`MetalInk.vue`](app/components/MetalInk.vue)
+clips the moving reflections to the name and logo shapes. Visitors who prefer
+reduced motion or lack WebGL2 see the static gradient and icons.
 
 The hero uses a [Three.js particle background](docs/particles.md). Its seven
 modes, device limits and motion settings are configurable through Vue props.
