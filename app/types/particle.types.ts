@@ -1,9 +1,10 @@
-export type ParticleMode = 'organic' | 'wave' | 'vortex' | 'nebula' | 'ribbon' | 'fluid' | 'ambient'
+export type ParticleMode = 'organic' | 'wave' | 'vortex' | 'nebula' | 'ribbon' | 'fluid' | 'ambient' | 'orbit'
 
 export interface ParticleOptions {
   mode: ParticleMode
   background: string
   color: string
+  accent: string
   particleCount: number
   particleSize: number
   opacity: number

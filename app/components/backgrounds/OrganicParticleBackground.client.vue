@@ -43,7 +43,7 @@ watch(props, () => scene?.update())
   >
     <canvas ref="canvas" class="block size-full" :class="{ invisible: fallback }" aria-hidden="true" />
     <img
-      v-if="fallback" src="/img/organic-particles.webp" alt=""
+      v-if="fallback" src="/img/orbit-particles.webp" alt=""
       class="absolute inset-0 size-full object-contain"
     >
   </div>

@@ -4,7 +4,7 @@ attribute vec4 aSeed;
 uniform float uTime, uAngle, uMorph, uScale, uSize, uForce;
 uniform int uMode;
 uniform vec3 uPointer;
-varying float vLight;
+varying float vLight, vAccent;
 
 const float TAU = 6.28318530718;
 mat2 turn(float a) {
@@ -70,10 +70,41 @@ vec3 spiral(float t) {
   return p;
 }
 
+// The calm, slowly turning core inside the rings.
+vec3 core(float t) {
+  vec3 p = position;
+  p.xz = turn(uAngle) * p.xz;
+  p.xy = turn(0.36) * p.xy;
+  vLight = 0.35 + 0.7 * smoothstep(-0.65, 0.65, p.z);
+  return p * (0.86 + 0.09 * uMorph * perlin(position * uScale + vec3(0.0, t * 0.4, 0.0)));
+}
+
+vec3 orbit(float t) {
+  // Three tilted rings. Inner rings turn faster and the middle one runs backwards.
+  float pick = (aSeed.x - 0.4) / 0.558 * 3.0;
+  float ring = min(2.0, floor(pick));
+  float way = ring == 1.0 ? -1.0 : 1.0;
+  float angle = way * (aSeed.y * TAU + uAngle * (2.6 - 0.6 * ring)) + ring * 2.1;
+  float spread = aSeed.z * 2.0 - 1.0;
+  float radius = 1.2 + 0.32 * ring + 0.13 * spread * abs(spread);
+  vec3 p = vec3(cos(angle) * radius, 0.05 * spread * sin(aSeed.w * 40.0), sin(angle) * radius);
+  p.yz = turn(0.34 + 0.13 * ring + 0.05 * sin(t)) * p.yz;
+  p.xy = turn(ring == 1.0 ? -0.5 : 0.3 + 0.12 * ring) * p.xy;
+  // Each ring has a bright head with a tail that fades behind it.
+  float tail = pow(aSeed.y, 5.0) * (1.0 - smoothstep(0.985, 1.0, aSeed.y));
+  vLight = (0.5 + 1.5 * tail) * mix(0.5, 1.25, smoothstep(-1.2, 1.2, p.z));
+  vAccent = ring == 1.0 ? 0.85 : 0.6 * tail;
+  return p;
+}
+
 void main() {
   float t = uTime;
   vec3 p;
-  if (uMode == 2 || uMode == 3) {
+  vAccent = 0.0;
+  if (uMode == 7 && aSeed.x <= 0.958) {
+    if (aSeed.x < 0.4) p = core(t);
+    else p = orbit(t);
+  } else if (uMode == 2 || uMode == 3) {
     p = spiral(t);
   } else if (uMode == 1 || uMode == 4) {
     p = stream(t);

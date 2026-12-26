@@ -30,6 +30,7 @@ export function useParticleScene(
     uMode: { value: 0 },
     uSize: { value: 1 },
     uColor: { value: new Color() },
+    uAccent: { value: new Color() },
     uOpacity: { value: 1 },
     uScale: { value: 1 },
     uMorph: { value: 1 },
@@ -67,6 +68,7 @@ export function useParticleScene(
     cloud.geometry.setDrawRange(0, count)
     renderer.setClearColor(options.background)
     uniforms.uColor.value.set(options.color)
+    uniforms.uAccent.value.set(options.accent)
     uniforms.uOpacity.value = clamp(options.opacity, 0, 1)
     uniforms.uSize.value = options.particleSize * ratio * clamp(Math.min(width, height) / 420, 1.04, 1.55)
     uniforms.uScale.value = options.noiseScale

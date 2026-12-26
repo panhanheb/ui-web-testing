@@ -32,7 +32,7 @@ round button on the team card, which uses [`liquid-gooey`](https://libraries.dev
 in [`SocialMenu.vue`](app/components/SocialMenu.vue). `npm run dev` also shows accounts
 without a link; the published site hides them.
 
-The buttons above **Selected work** switch between people. End a work entry with
+The tabs in **Selected work** switch between people and show each person's role and GitHub link. End a work entry with
 `_by Name_`, using a name from the **Team** section, to assign it to that person.
 The first entry's owner is selected by default.
 
@@ -43,7 +43,7 @@ rings around the social links. [`MetalInk.vue`](app/components/MetalInk.vue)
 clips the moving reflections to the name and logo shapes. Visitors who prefer
 reduced motion or lack WebGL2 see the static gradient and icons.
 
-The hero uses a [Three.js particle background](docs/particles.md). Its seven
+The hero uses a [Three.js particle background](docs/particles.md) in `orbit` mode. Its eight
 modes, device limits and motion settings are configurable through Vue props.
 
 The browser tab icon is an animated [`thinking-orbs`](https://libraries.dev/orbs.html)
@@ -60,13 +60,14 @@ The **Selected work** and **View GitHub** buttons use
 effect at 70% strength and respect reduced motion. The settings live in
 [`BeamFrame.vue`](app/components/BeamFrame.vue).
 
-The **AI agent skills** card previews the first three entries in
-[`agentSkills.ts`](app/utils/agentSkills.ts). Work entries without a link show empty rows.
+The **AI agent skills** card shows code from three skills in
+[`CodePreview.vue`](app/components/CodePreview.vue). Edit the excerpts in
+[`skillSamples.ts`](app/utils/skillSamples.ts) when the skills change. Work entries without a link show empty rows.
 **Install skill** opens [`SkillInstaller.vue`](app/components/SkillInstaller.vue).
 Visitors can review the selected skill on GitHub and copy a [Skills CLI](https://github.com/vercel-labs/skills)
 command to run in their own terminal. The default targets Codex in the current project.
 To refresh the list, run `npx skills add panhanheb/myskill --list` and update
-the IDs, titles and summaries in `agentSkills.ts`.
+the IDs, titles and summaries in [`agentSkills.ts`](app/utils/agentSkills.ts).
 
 The **Technical skills** table uses [`bot-avatars`](https://libraries.dev/bots.html).
 Edit `skillBots` in `CreatorProfile.vue` to change the characters. The avatars
