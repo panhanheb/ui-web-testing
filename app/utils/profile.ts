@@ -29,6 +29,8 @@ const [columns, , ...rows] = toolsSection.body.split('\n')
   .map(row => row.slice(1, -1).split('|').map(cell => cell.trim()))
 
 export const creator = {
+  name: 'Nheb Panha',
+  github: 'https://github.com/panhanheb',
   role: role.replace(/^# /, ''),
   location: location.replaceAll('**', ''),
   bio,

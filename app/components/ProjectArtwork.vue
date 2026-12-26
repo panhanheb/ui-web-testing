@@ -1,21 +1,19 @@
 <script setup lang="ts">
-import { Check, FileText, GitPullRequest, House, Layers, LogIn, Smartphone, Sparkles, UserRound } from '@lucide/vue'
+import { Check, FileText, House, Image, LogIn, PanelsTopLeft, Smartphone, Sparkles, UserRound } from '@lucide/vue'
+import { installableSkills } from '~/utils/agentSkills'
 
 // Without `ready`, the panel shows empty rows for skills that are not published yet.
 const props = defineProps<{ label?: string, active: boolean, ready: boolean }>()
 
-const skills = [
-  { label: 'Flutter development', icon: Smartphone },
-  { label: 'Software architecture', icon: Layers },
-  { label: 'Code review', icon: GitPullRequest },
-]
+const skillIcons = [Smartphone, Image, PanelsTopLeft]
+const skills = installableSkills.slice(0, 3).map(({ title }, i) => ({ label: title, icon: skillIcons[i] ?? Sparkles }))
 const screens = [
   { label: 'Login', icon: LogIn },
   { label: 'Home', icon: House },
   { label: 'Profile', icon: UserRound },
 ]
 // Projects show the agent skills panel unless they are listed here by name.
-const panels: Record<string, { title: string, icon: typeof Check, rows: typeof skills, file: string }> = {
+const panels: Record<string, { title: string, icon: typeof Check, rows: typeof screens, file: string }> = {
   'Jetpack Compose app': { title: 'App screens', icon: Smartphone, rows: screens, file: 'MainActivity.kt' },
 }
 const panel = computed(() => panels[props.label ?? '']
