@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowUpRight, Check, ChevronDown, Copy, Download, Terminal, X } from '@lucide/vue'
-import { installableSkills, skillRepository } from '~/utils/agentSkills'
 
+const props = defineProps<{ library: SkillLibrary, selected?: string }>()
 const agents = {
   codex: 'Codex',
   'claude-code': 'Claude Code',
@@ -12,11 +12,14 @@ const agents = {
 }
 const dialog = useTemplateRef('dialog')
 const code = useTemplateRef('code')
-const skill = shallowRef<typeof installableSkills[number]>(installableSkills[0])
+const skillId = ref('')
+// Start from the skill selected on the page.
+watch(() => props.selected, (id) => { skillId.value = id ?? props.library.skills[0]?.id ?? '' }, { immediate: true })
+const skill = computed(() => props.library.skills.find(item => item.id === skillId.value))
 const agent = ref('codex')
 const scope = ref('project')
 const command = computed(() =>
-  `npx skills add ${skillRepository} --skill ${skill.value.id} -a ${agent.value}${scope.value === 'global' ? ' --global' : ''}`,
+  `npx skills add ${props.library.repository} --skill ${skillId.value} -a ${agent.value}${scope.value === 'global' ? ' --global' : ''}`,
 )
 const copyState = ref<'ready' | 'copied' | 'manual'>('ready')
 watch(command, () => { copyState.value = 'ready' })
@@ -54,17 +57,17 @@ async function copyCommand() {
         <div class="skill-heading">
           <label for="install-skill">Skill</label>
           <a
-            :href="`https://github.com/${skillRepository}/blob/main/skills/${skill.id}/SKILL.md`"
+            :href="skillUrl(library, skillId)"
             target="_blank" rel="noopener"
           >Review skill <ArrowUpRight :size="14" aria-hidden="true" /></a>
         </div>
         <div class="picker">
-          <select id="install-skill" v-model="skill" aria-describedby="skill-summary">
-            <option v-for="item in installableSkills" :key="item.id" :value="item">{{ item.title }}</option>
+          <select id="install-skill" v-model="skillId" aria-describedby="skill-summary">
+            <option v-for="item in library.skills" :key="item.id" :value="item.id">{{ item.title }}</option>
           </select>
           <ChevronDown :size="16" aria-hidden="true" />
         </div>
-        <p id="skill-summary">{{ skill.summary }}</p>
+        <p id="skill-summary">{{ skill?.summary }}</p>
       </div>
       <div class="targets">
         <label>

@@ -5,8 +5,6 @@ import {
 } from '@lucide/vue'
 import type { BotAvatarType } from 'bot-avatars'
 import MetalInk from './MetalInk.vue'
-import SkillInstaller from './SkillInstaller.vue'
-import { skillRepository } from '~/utils/agentSkills'
 
 const { work, team, services, tools, skills } = creator
 const serviceIcons = [Smartphone, PencilRuler, Package, Bot, Wrench]
@@ -35,15 +33,13 @@ const footerLinks = [
 ]
 const year = new Date().getUTCFullYear()
 const activeProject = ref<string>()
-const owners = team.entries.filter(member => work.entries.some(project => project.owner === member.label))
-const selectedOwner = ref(work.entries[0]?.owner)
-const profile = computed(() => {
-  const member = team.entries.find(entry => entry.label === selectedOwner.value)
-  const github = member?.socials.find(link => link.label === 'GitHub')?.url
-    ?? (member?.label === creator.name ? creator.github : undefined)
-  return { role: member?.description, github }
+// One card shows everyone's agent skills, in place of a card per person.
+const skillGroups = work.entries.flatMap(({ owner, url, description }) => {
+  const library = findSkillLibrary(url)
+  return library ? [{ owner, photo: teamPhotos[owner ?? ''], description, library }] : []
 })
-const visibleProjects = computed(() => work.entries.filter(project => !project.owner || project.owner === selectedOwner.value))
+const skillsLabel = work.entries.find(project => findSkillLibrary(project.url))?.label
+const projects = work.entries.filter(project => !findSkillLibrary(project.url))
 </script>
 
 <template>
@@ -82,56 +78,33 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
     <div class="profile details">
       <section id="work">
         <h2>{{ work.heading }}</h2>
-        <div v-if="owners.length > 1" class="owners" role="tablist" aria-label="Developers" @keydown="moveTab">
-          <MetalSurface v-for="(owner, i) in owners" :key="owner.label" role="presentation" theme="dark" :radius="22">
-            <button
-              :id="`developer-${i}`" type="button" role="tab" aria-controls="developer-work"
-              :aria-selected="owner.label === selectedOwner" :tabindex="owner.label === selectedOwner ? 0 : -1"
-              @click="selectedOwner = owner.label"
+        <ul class="projects">
+          <li v-if="skillGroups.length"><AgentSkills :groups="skillGroups" :label="skillsLabel" /></li>
+          <li v-for="project in projects" :key="`${project.owner}-${project.label}`">
+            <div
+              class="project"
+              @mouseenter="activeProject = project.label" @mouseleave="activeProject = undefined"
+              @focusin="activeProject = project.label" @focusout="activeProject = undefined"
             >
-              <img v-if="teamPhotos[owner.label ?? '']" :src="teamPhotos[owner.label ?? '']" alt="" width="28" height="28">
-              {{ owner.label }}
-            </button>
-          </MetalSurface>
-        </div>
-        <div
-          id="developer-work" :key="selectedOwner" class="developer"
-          :role="owners.length > 1 ? 'tabpanel' : undefined"
-          :aria-labelledby="owners.length > 1 ? `developer-${owners.findIndex(owner => owner.label === selectedOwner)}` : undefined"
-        >
-          <p v-if="profile.role" class="developer-info">
-            {{ profile.role }}
-            <a v-if="profile.github" :href="profile.github" target="_blank" rel="noopener">{{ profile.github.slice(8) }} <ArrowUpRight :size="14" aria-hidden="true" /></a>
-          </p>
-          <ul class="projects">
-            <li v-for="project in visibleProjects" :key="`${project.owner}-${project.label}`">
-              <div
-                class="project"
-                @mouseenter="activeProject = project.label" @mouseleave="activeProject = undefined"
-                @focusin="activeProject = project.label" @focusout="activeProject = undefined"
-              >
-                <div class="project-copy">
-                  <small v-if="project.url">
-                    <BookMarked :size="16" aria-hidden="true" />
-                    <span>{{ project.url.slice(8) }}</span>
-                  </small>
-                  <h3>{{ project.label }}</h3>
-                  <p>{{ project.description }}</p>
-                  <div v-if="project.url" class="project-actions">
-                    <SkillInstaller v-if="project.url === `https://github.com/${skillRepository}`" />
-                    <a class="repository-link" :href="project.url" target="_blank" rel="noopener" :aria-label="`View repository for ${project.label}`">
-                      <BeamFrame inline theme="dark" class="project-action-beam">
-                        <span class="project-action">View repository <ArrowUpRight :size="16" aria-hidden="true" /></span>
-                      </BeamFrame>
-                    </a>
-                  </div>
+              <div class="project-copy">
+                <small v-if="project.url">
+                  <BookMarked :size="16" aria-hidden="true" />
+                  <span>{{ project.url.slice(8) }}</span>
+                </small>
+                <h3>{{ project.label }}</h3>
+                <p>{{ project.description }}</p>
+                <div v-if="project.url" class="project-actions">
+                  <a class="repository-link" :href="project.url" target="_blank" rel="noopener" :aria-label="`View repository for ${project.label}`">
+                    <BeamFrame inline theme="dark" class="project-action-beam">
+                      <span class="project-action">View repository <ArrowUpRight :size="16" aria-hidden="true" /></span>
+                    </BeamFrame>
+                  </a>
                 </div>
-                <CodePreview v-if="project.url === `https://github.com/${skillRepository}`" :active="activeProject === project.label" />
-                <ProjectArtwork v-else :label="project.label" :active="activeProject === project.label" :ready="!!project.url" />
               </div>
-            </li>
-          </ul>
-        </div>
+              <ProjectArtwork :label="project.label" :active="activeProject === project.label" :ready="!!project.url" />
+            </div>
+          </li>
+        </ul>
       </section>
 
       <section id="team">
@@ -181,7 +154,7 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
 
       <section id="technical-skills">
         <h2 id="tools-title">{{ tools.heading }}</h2>
-        <TechMarquee />
+        <TechHub />
         <BeamFrame as="div" flow theme="dark" class="skills-beam">
           <table aria-labelledby="tools-title">
             <thead>
@@ -256,20 +229,6 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
             </a>
           </nav>
         </div>
-        <svg class="footer-name" viewBox="0 0 1100 182" role="img" :aria-label="creator.name">
-          <defs>
-            <linearGradient id="name-silver" x1="0" y1="0" x2="0" y2="1">
-              <stop stop-color="#f4f4ff" />
-              <stop offset=".58" stop-color="#b1afca" />
-              <stop offset="1" stop-color="#655d89" />
-            </linearGradient>
-          </defs>
-          <text
-            id="footer-letters" x="-11" y="164" textLength="1104" lengthAdjust="spacingAndGlyphs"
-            font-size="216" font-weight="740" letter-spacing="-.055em" fill="url(#name-silver)"
-          >{{ creator.name }}</text>
-          <MetalInk target="footer-letters" />
-        </svg>
       </div>
     </footer>
   </article>
@@ -347,27 +306,6 @@ tbody th { font-weight: 650; }
   .details { padding-top: clamp(40px, 4vw, 64px); }
   section { padding-bottom: clamp(48px, 5vw, 60px); scroll-margin-top: clamp(24px, 3vw, 36px); }
   section > h2 { margin-bottom: 24px; }
-  .owners { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-  .owners button {
-    height: 44px;
-    padding: 0 16px 0 8px;
-    border-radius: 22px;
-    color: #a3a6b8;
-    background: var(--card);
-    box-shadow: inset 0 0 0 1px #6a6a85;
-  }
-  .owners button:hover { color: white; background: #1c1c27; }
-  .owners button[aria-selected='true'] { color: white; background: #30303d; }
-  /* The metal ring sits behind the button, so its host carries the fill. */
-  .owners :deep(:is(.metal-surface, .metal-mount, .metal-slot)) { display: inline-flex; }
-  .owners :deep(.metal-fx-root) { background: var(--card); transition: background-color .18s; }
-  .owners :deep(.metal-fx-root:hover) { background: #1c1c27; }
-  .owners :deep(.metal-fx-root:has([aria-selected='true'])) { background: #30303d; }
-  .owners .metal-slot > button[aria-selected] { background: none; box-shadow: none; }
-  .owners img { border-radius: 50%; }
-  .developer-info { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 16px; font-size: 14px; }
-  .developer-info a { gap: 4px; color: var(--accent); }
-  .developer-info a:hover { color: white; }
   .projects { display: grid; gap: 22px; }
   .projects .project {
     position: relative;
@@ -489,14 +427,7 @@ tbody th { font-weight: 650; }
   .social-links :deep(.metal-fx-root) { background: var(--card); color: inherit; }
   .social-icon { display: grid; place-items: center; width: 44px; height: 44px; --ink-opacity: .55; }
   .social-links a:is(:hover, :focus-visible) { color: var(--accent); }
-  .footer-name { display: block; width: 100%; overflow: visible; padding-bottom: 2%; }
 }
-@media screen and (prefers-reduced-motion: no-preference) {
-  .developer { animation: developer-in .35s ease-out; }
-}
-@keyframes developer-in { from { opacity: 0; transform: translateY(8px); } }
-@media (forced-colors: active) { .footer-name text { fill: CanvasText; } }
-
 /* Three cards a row. A last row of two shares the full width. */
 @media screen and (min-width: 940.02px) {
   .services { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -561,8 +492,6 @@ tbody th { font-weight: 650; }
   .skill-avatar { width: 33px; height: 33px; }
   .technologies { margin-top: 10px; gap: 6px; }
   .technologies li { font-size: 13px; padding: 3px 9px; }
-
-  .footer-name { padding-bottom: 5%; }
 }
 @media screen and (max-width: 355px) {
   .actions a { padding-inline: 8px; }
@@ -578,7 +507,7 @@ tbody th { font-weight: 650; }
 }
 @page { size: A4; margin: 14mm; }
 @media print {
-  nav, footer, .owners, .developer-info, .projects svg, .project-actions, .agents, .team-avatar, .service-icon, .skill-avatar, .workflow-orb { display: none !important; }
+  nav, footer, .projects svg, .project-actions, .agents, .team-avatar, .service-icon, .skill-avatar, .workflow-orb { display: none !important; }
   tbody th, td { vertical-align: top; }
   article {
     --accent: #5744c3;
@@ -608,6 +537,7 @@ tbody th { font-weight: 650; }
   .bio { font-size: 9pt; max-width: none; margin-top: 8px; }
   section { display: grid; padding-block: 10px; grid-template-columns: 20% minmax(0, 1fr); gap: 3%; break-inside: avoid; border-bottom: 1px solid var(--line); }
   section > h2 { font-size: 13pt; margin-top: 4px; }
+  .projects > li + li { margin-top: 8px; }
   .projects .project { display: block; }
   .project-copy { display: grid; gap: 3px; }
   .projects small { order: 1; }

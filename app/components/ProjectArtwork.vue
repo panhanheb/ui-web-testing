@@ -9,7 +9,7 @@ const screens = [
   { label: 'Home', icon: House },
   { label: 'Profile', icon: UserRound },
 ]
-// Published agent skills use CodePreview. Other projects are listed here by name.
+// Published agent skills use AgentSkills. Other projects are listed here by name.
 const panels: Record<string, { title: string, icon: typeof Check, rows: typeof screens, file: string }> = {
   'Jetpack Compose app': { title: 'App screens', icon: Smartphone, rows: screens, file: 'MainActivity.kt' },
 }

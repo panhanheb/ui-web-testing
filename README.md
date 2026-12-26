@@ -32,15 +32,14 @@ round button on the team card, which uses [`liquid-gooey`](https://libraries.dev
 in [`SocialMenu.vue`](app/components/SocialMenu.vue). `npm run dev` also shows accounts
 without a link; the published site hides them.
 
-The tabs in **Selected work** switch between people and show each person's role and GitHub link. End a work entry with
-`_by Name_`, using a name from the **Team** section, to assign it to that person.
-The first entry's owner is selected by default.
+**Selected work** lists everyone's projects. End a work entry with `_by Name_`, using a name from the
+**Team** section, to say whose it is. Agent skill entries share one card; other entries get their own.
 
-The hero title, team cards, service cards and person buttons use [`metal-fx`](https://libraries.dev/metal) through
+The hero title, team cards and service cards use [`metal-fx`](https://libraries.dev/metal) through
 [`MetalTitle.vue`](app/components/MetalTitle.vue) and
 [`MetalSurface.vue`](app/components/MetalSurface.vue). The footer uses circular metal
 rings around the social links. [`MetalInk.vue`](app/components/MetalInk.vue)
-clips the moving reflections to the name and logo shapes. Visitors who prefer
+clips the moving reflections to the logo shapes. Visitors who prefer
 reduced motion or lack WebGL2 see the static gradient and icons.
 
 The hero uses a [Three.js particle background](docs/particles.md) in `orbit` mode. Its eight
@@ -60,24 +59,25 @@ The **Selected work** and **View GitHub** buttons use
 effect at 70% strength and respect reduced motion. The settings live in
 [`BeamFrame.vue`](app/components/BeamFrame.vue).
 
-The **AI agent skills** card shows code from three skills in
-[`CodePreview.vue`](app/components/CodePreview.vue). Edit the excerpts in
+The **AI agent skills** card, [`AgentSkills.vue`](app/components/AgentSkills.vue), shows four
+skills by Nheb Panha beside four topics from Im Vannet's skill. Picking a skill shows the files to expect, an example prompt and a code sample. Edit them in
 [`skillSamples.ts`](app/utils/skillSamples.ts) when the skills change. Work entries without a link show empty rows.
 **Install skill** opens [`SkillInstaller.vue`](app/components/SkillInstaller.vue).
 Visitors can review the selected skill on GitHub and copy a [Skills CLI](https://github.com/vercel-labs/skills)
 command to run in their own terminal. The default targets Codex in the current project.
-To refresh the list, run `npx skills add panhanheb/myskill --list` and update
+To refresh a list, run `npx skills add panhanheb/myskill --list` (or `MrVannet/skills`) and update
 the IDs, titles and summaries in [`agentSkills.ts`](app/utils/agentSkills.ts).
 
 The **Technical skills** table uses [`bot-avatars`](https://libraries.dev/bots.html).
 Edit `skillBots` in `CreatorProfile.vue` to change the characters. The avatars
 respect reduced motion and stay out of the printed profile.
 
-The scrolling logos above that table are in
-[`TechMarquee.vue`](app/components/TechMarquee.vue). To add one, save its SVG in
-`public/img/tech/` and add it to `rows`. The logos come from
-[Devicon](https://devicon.dev) (MIT). They pause on hover and stay still for visitors
-with reduced motion.
+The logo lists above that table are in [`TechHub.vue`](app/components/TechHub.vue). Each
+list turns one step at a time through five visible places. To add a tool, save its SVG in
+`public/img/tech/` and add it to `lists`, keeping both lists the same length. The logos
+come from [Devicon](https://devicon.dev) (MIT). The left list moves up, the right list
+moves down, and light runs from left to right through the phone. The lists pause on hover. Visitors with
+reduced motion see every logo at once.
 
 To refresh the PDF after editing the Markdown, open `/about`, use the browser's
 Print command and save as A4 with browser headers and footers off.

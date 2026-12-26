@@ -1,7 +1,12 @@
-export const skillRepository = 'panhanheb/myskill'
+interface SkillLibrary {
+  repository: string
+  /** Where each skill's folder is on GitHub, after the repository name. */
+  folder: string
+  skills: { id: string, title: string, summary: string }[]
+}
 
-// Keep the command arguments local. Check the list with `npx skills add panhanheb/myskill --list`.
-export const installableSkills = [
+// Keep the command arguments local. Check each list with `npx skills add <repository> --list`.
+const myskill: SkillLibrary = { repository: 'panhanheb/myskill', folder: 'blob/main/skills', skills: [
   {
     id: 'flutter-development', title: 'Flutter development',
     summary: 'Build and test Flutter apps with Riverpod and Material 3.',
@@ -38,4 +43,24 @@ export const installableSkills = [
     id: 'rea-scanner-ui', title: 'REA scanner UI',
     summary: 'Build and test QR scanner screens in the Red Ant Express customer app.',
   },
-] as const
+] }
+
+// This collection has several authors. List only the skills by Im Vannet.
+const vannetSkills: SkillLibrary = { repository: 'MrVannet/skills', folder: 'blob/master/.agents/skills/MrVannet', skills: [
+  {
+    id: 'flutter-project-structure', title: 'Flutter project structure',
+    summary: 'Set up feature-first Flutter apps with BLoC, Dio and GoRouter.',
+  },
+] }
+
+const skillLibraries = [myskill, vannetSkills]
+
+export function findSkillLibrary(url?: string) {
+  return skillLibraries.find(library => url === `https://github.com/${library.repository}`)
+}
+
+export function skillUrl(library: SkillLibrary, id: string) {
+  return `https://github.com/${library.repository}/${library.folder}/${id}/SKILL.md`
+}
+
+export type { SkillLibrary }
