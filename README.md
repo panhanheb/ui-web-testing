@@ -66,6 +66,12 @@ The **Technical skills** table uses [`bot-avatars`](https://libraries.dev/bots.h
 Edit `skillBots` in `CreatorProfile.vue` to change the characters. The avatars
 respect reduced motion and stay out of the printed profile.
 
+The scrolling logos above that table are in
+[`TechMarquee.vue`](app/components/TechMarquee.vue). To add one, save its SVG in
+`public/img/tech/` and add it to `rows`. The logos come from
+[Devicon](https://devicon.dev) (MIT). They pause on hover and stay still for visitors
+with reduced motion.
+
 To refresh the PDF after editing the Markdown, open `/about`, use the browser's
 Print command and save as A4 with browser headers and footers off.
 

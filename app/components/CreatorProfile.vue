@@ -147,6 +147,7 @@ const visibleProjects = computed(() => work.entries.filter(project => !project.o
 
       <section id="technical-skills">
         <h2 id="tools-title">{{ tools.heading }}</h2>
+        <TechMarquee />
         <BeamFrame as="div" flow theme="dark" class="skills-beam">
           <table aria-labelledby="tools-title">
             <thead>

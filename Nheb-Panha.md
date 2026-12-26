@@ -12,7 +12,7 @@ I design and build Flutter apps for Android and iOS. I also create AI tools that
 
 ## Team
 
-- **Im Vannet** — Senior Mobile App Developer
+- **Im Vannet** — Senior Mobile App Developer _[GitHub](https://github.com/MrVannet)_
 - **Nheb Panha** — Mobile App Developer _[Facebook](https://www.facebook.com/share/19F3rpwZVt/) [X](https://x.com/nhebpanhan7nt)_
 - **Tha Seyha** — Senior Mobile App Developer _[GitHub](https://github.com/Seyha121996)_
 
