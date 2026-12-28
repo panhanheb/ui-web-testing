@@ -63,9 +63,9 @@ async function copyPrompt() {
             <div class="person">
               <img v-if="column.photo" :src="column.photo" alt="" width="30" height="30">
               <strong>{{ column.owner }}</strong>
-              <a :href="`https://github.com/${column.library.repository}`" target="_blank" rel="noopener" :aria-label="`${column.library.repository} on GitHub`">
+              <NuxtLink :to="githubPage(`https://github.com/${column.library.repository}`)" :aria-label="`Repository and GitHub activity of ${column.owner}`">
                 Repository <ArrowUpRight :size="13" aria-hidden="true" />
-              </a>
+              </NuxtLink>
             </div>
             <div
               class="skills" role="tablist" :aria-label="`Skills by ${column.owner}`"

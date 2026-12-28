@@ -34,6 +34,12 @@ export function githubPhoto(url: string | undefined, size: number) {
   return user && `https://github.com/${user}.png?size=${size}`
 }
 
+/** The page on this site for the owner of a GitHub link, or the link itself for other accounts. */
+export function githubPage(url: string) {
+  const user = githubUsers.find(name => url === `https://github.com/${name}` || url.startsWith(`https://github.com/${name}/`))
+  return user ? `/github/${user}` : url
+}
+
 export const creator = {
   name: 'Nheb Panha',
   github: 'https://github.com/panhanheb',

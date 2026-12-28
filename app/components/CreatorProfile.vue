@@ -38,9 +38,9 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
           <p class="bio">{{ creator.bio }}</p>
           <nav class="actions" aria-label="Profile actions">
             <a class="primary-action" href="#work">Selected work <ArrowDown :size="16" aria-hidden="true" /></a>
-            <a class="secondary-action" :href="creator.github" target="_blank" rel="noopener">
+            <NuxtLink class="secondary-action" :to="githubPage(creator.github)">
               View GitHub <ArrowUpRight :size="16" aria-hidden="true" />
-            </a>
+            </NuxtLink>
             <a v-if="teamWithPhotos.length" class="team-link" href="#team">
               <img
                 v-for="member in teamWithPhotos" :key="member.label"
@@ -75,9 +75,9 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
                 <h3>{{ project.label }}</h3>
                 <p>{{ project.description }}</p>
                 <div v-if="project.url" class="project-actions">
-                  <a class="repository-link" :href="project.url" target="_blank" rel="noopener" :aria-label="`View repository for ${project.label}`">
+                  <NuxtLink class="repository-link" :to="githubPage(project.url)" :aria-label="`View repository for ${project.label}`">
                     <span class="project-action">View repository <ArrowUpRight :size="16" aria-hidden="true" /></span>
-                  </a>
+                  </NuxtLink>
                 </div>
               </div>
               <ProjectArtwork :label="project.label" :active="activeProject === project.label" :ready="!!project.url" />

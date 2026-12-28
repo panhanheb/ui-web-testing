@@ -42,9 +42,8 @@ The hero title uses [`metal-fx`](https://libraries.dev/metal) through
 [`MetalTitle.vue`](app/components/MetalTitle.vue). Visitors who prefer
 reduced motion or lack WebGL2 see plain white text.
 
-The browser tab icon is an animated [`thinking-orbs`](https://libraries.dev/orbs.html)
-orb in its `composing` state, drawn by [`orb-favicon.client.ts`](app/plugins/orb-favicon.client.ts).
-It pauses while the tab is hidden. Visitors with reduced motion keep the still `favicon.svg`.
+The browser tab icon is [`favicon.svg`](public/favicon.svg). After changing it, raise the `v` number in
+`nuxt.config.ts` so browsers drop the old one.
 
 The 3D phone in the hero, modeled on an iPhone 17 Pro Max in Cosmic Orange, is drawn with CSS in
 [`PhoneMockup.vue`](app/components/PhoneMockup.vue). It shows a made-up
@@ -67,6 +66,13 @@ The **Technical skills** board is [`TechBoard.vue`](app/components/TechBoard.vue
 table from the Markdown, and only that table is printed. One row lifts at a time; pointing at a row holds it.
 Edit `areaIcons`, `logos`, `stack` and `platforms` there to change the icons and the connected cards. To add a
 logo, save its SVG in `public/img/tech/`. The logos come from [Devicon](https://devicon.dev) (MIT).
+
+**View GitHub** and the repository links open a page such as `/github/panhanheb`, drawn by
+[`GithubDashboard.vue`](app/components/GithubDashboard.vue), with links on to GitHub itself.
+[`[user].get.ts`](server/api/github/%5Buser%5D.get.ts) reads the public profile and contribution calendar. With
+`npm run build` the numbers refresh hourly. With `npm run generate` they are saved when the site is built, so
+rebuild to update them. Add new accounts to [`githubUsers.ts`](shared/utils/githubUsers.ts). If GitHub limits
+lookups, set `NUXT_GITHUB_TOKEN` to a token without any permissions.
 
 To refresh the PDF after editing the Markdown, open `/about`, use the browser's
 Print command and save as A4 with browser headers and footers off.

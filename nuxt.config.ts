@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-23',
   devtools: { enabled: false },
+  // Optional: NUXT_GITHUB_TOKEN raises GitHub's limit on profile lookups. It stays on the server.
+  runtimeConfig: { githubToken: '' },
   css: ['@fontsource-variable/dm-sans', '~/assets/css/base.css'],
   // Keep Nuxt's generated and direct unctx imports in the same server bundle.
   vite: {
@@ -22,7 +24,7 @@ export default defineNuxtConfig({
     buildAssetsDir: '/_app/',
     head: {
       htmlAttrs: { lang: 'en' },
-      link: [{ rel: 'icon', href: '/favicon.svg' }],
+      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg?v=3' }],
     },
   },
 })
