@@ -38,10 +38,6 @@ without a link; the published site hides them.
 **Selected work** lists everyone's projects. End a work entry with `_by Name_`, using a name from the
 **Team** section, to say whose it is. Agent skill entries share one card; other entries get their own.
 
-[`SiteBar.vue`](app/components/SiteBar.vue) stays at the top with the name, section links and GitHub.
-It marks the section being read, and on phones the links open from a menu button. Edit `sections` in
-`CreatorProfile.vue` when a section is added or removed.
-
 The hero title uses [`metal-fx`](https://libraries.dev/metal) through
 [`MetalTitle.vue`](app/components/MetalTitle.vue). Visitors who prefer
 reduced motion or lack WebGL2 see plain white text.

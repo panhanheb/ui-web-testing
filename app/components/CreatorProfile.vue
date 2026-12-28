@@ -6,13 +6,6 @@ import {
 
 const { work, team, services, tools, skills } = creator
 const serviceIcons = [Smartphone, PencilRuler, Package, Bot, Wrench]
-const sections = [
-  { id: 'work', label: 'Work' },
-  { id: 'team', label: 'Team' },
-  { id: 'services', label: 'Services' },
-  { id: 'technical-skills', label: 'Skills' },
-  { id: 'workflows', label: 'Workflows' },
-]
 function memberPhoto(name: string | undefined, size: number) {
   const link = team.entries.find(member => member.label === name)?.socials.find(social => social.label === 'GitHub')
   return githubPhoto(link?.url ?? (name === creator.name ? creator.github : undefined), size)
@@ -37,7 +30,6 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
 
 <template>
   <article id="about" aria-labelledby="creator-role">
-    <SiteBar :name="creator.name" :github="creator.github" :sections="sections" />
     <header class="relative isolate overflow-hidden bg-black border-b border-[#1c1c29]">
       <div class="profile intro">
         <div class="relative z-10">
@@ -169,7 +161,6 @@ article {
   color: #b4b7c7;
   --edge: #3a3a4e;
   --radius: 16px;
-  /* Clip, not hidden: hidden would stop the site bar from sticking. */
   overflow-x: clip;
   font-size: 16px;
   line-height: 1.62;
@@ -191,8 +182,6 @@ article {
 @media screen {
   header { color: #bec1ca; }
   header #creator-role { color: white; }
-  /* The site bar already shows the name. Print has no site bar. */
-  .location strong { display: none; }
 }
 h1, h2, p { margin: 0; }
 h1, h2, strong { color: var(--ink); }
@@ -230,8 +219,7 @@ ul { list-style: none; padding: 0; margin: 0; }
 
 @media screen {
   .details { padding-top: clamp(52px, 6vw, 84px); }
-  /* Leave room for the site bar. */
-  section { padding-bottom: clamp(60px, 7vw, 96px); scroll-margin-top: 96px; }
+  section { padding-bottom: clamp(60px, 7vw, 96px); scroll-margin-top: 32px; }
   section > h2 { margin-bottom: 28px; }
   .projects { display: grid; gap: 22px; }
   .projects .project {
@@ -354,7 +342,6 @@ ul { list-style: none; padding: 0; margin: 0; }
   .bio { font-size: 16px; margin-top: 15px; }
   .actions { gap: 8px; margin-top: 20px; }
   .actions a { font-size: 13px; padding-inline: 11px; gap: 6px; }
-  section { scroll-margin-top: 82px; }
   section > h2 { margin-bottom: 20px; }
   .projects .project {
     grid-template-columns: 100%;
