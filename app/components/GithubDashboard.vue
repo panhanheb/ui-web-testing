@@ -28,8 +28,8 @@ const active = computed(() => props.profile.days.filter(day => day.count).length
 const facts = computed(() => [
   { icon: Building2, text: props.profile.company },
   { icon: MapPin, text: props.profile.location },
-  { icon: Users, text: plural(props.profile.followers, 'follower') },
-  { icon: BookMarked, text: props.profile.repositories === 1 ? '1 public repository' : `${props.profile.repositories} public repositories` },
+  { icon: Users, text: props.profile.followers === null ? null : plural(props.profile.followers, 'follower') },
+  { icon: BookMarked, text: props.profile.repositories === null ? null : props.profile.repositories === 1 ? '1 public repository' : `${props.profile.repositories} public repositories` },
   { icon: CalendarDays, text: `Joined ${show(props.profile.joined, 'month')}` },
 ].filter(fact => fact.text))
 /** Repositories from the Selected work section that belong to this account. */

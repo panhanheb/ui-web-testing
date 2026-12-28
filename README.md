@@ -70,9 +70,9 @@ logo, save its SVG in `public/img/tech/`. The logos come from [Devicon](https://
 **View GitHub** and the repository links open a page such as `/github/panhanheb`, drawn by
 [`GithubDashboard.vue`](app/components/GithubDashboard.vue), with links on to GitHub itself.
 [`[user].get.ts`](server/api/github/%5Buser%5D.get.ts) reads the public profile and contribution calendar. With
-`npm run build` the numbers refresh hourly. With `npm run generate` they are saved when the site is built, so
-rebuild to update them. Add new accounts to [`githubUsers.ts`](shared/utils/githubUsers.ts). If GitHub limits
-lookups, set `NUXT_GITHUB_TOKEN` to a token without any permissions.
+`npm run build` the numbers refresh about every ten minutes. With `npm run generate` they are saved when the site is built, so
+rebuild to update them. Add new accounts to [`githubUsers.ts`](shared/utils/githubUsers.ts). If GitHub refuses
+the profile lookup, the page leaves out the bio and follower details. To raise its limit, set `NUXT_GITHUB_TOKEN` to a token without any permissions.
 
 To refresh the PDF after editing the Markdown, open `/about`, use the browser's
 Print command and save as A4 with browser headers and footers off.

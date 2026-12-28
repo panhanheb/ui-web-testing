@@ -16,7 +16,7 @@ const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10)
 /** GitHub's public calendar for one year. It needs no token. */
 async function readYear(user: string, year: number) {
   const html = await $fetch<string>(`https://github.com/users/${user}/contributions`, {
-    query: { from: `${year}-01-01`, to: `${year}-12-31` }, headers, responseType: 'text', timeout: 15_000,
+    query: { from: `${year}-01-01`, to: `${year}-12-31` }, headers, responseType: 'text', timeout: 15_000, retry: 2, retryDelay: 400,
   })
   const counts = new Map(Array.from(
     html.matchAll(/<tool-tip[^>]*\bfor="([^"]+)"[^>]*>\s*(No|[\d,]+) contributions?/g),
@@ -28,6 +28,11 @@ async function readYear(user: string, year: number) {
   }).filter(day => day.date.startsWith(`${year}-`))
 }
 
+/** GitHub allows 60 profile lookups an hour for each network without a token, so keep them longer than the calendar. */
+const readAccount = defineCachedFunction((user: string, token: string) => $fetch<Account>(`https://api.github.com/users/${user}`, {
+  headers: token ? { ...headers, authorization: `Bearer ${token}` } : headers, timeout: 15_000,
+}), { name: 'github-account', maxAge: 3600, getKey: (user: string) => user })
+
 export default defineCachedEventHandler(async (event) => {
   const user = githubUsers.find(name => name === getRouterParam(event, 'user'))
   if (!user) throw createError({ statusCode: 404, statusMessage: 'Unknown account' })
@@ -37,10 +42,13 @@ export default defineCachedEventHandler(async (event) => {
   const today = isoDay(now)
   const thisYear = Number(today.slice(0, 4))
   try {
-    const account = await $fetch<Account>(`https://api.github.com/users/${user}`, {
-      headers: githubToken ? { ...headers, authorization: `Bearer ${githubToken}` } : headers, timeout: 15_000,
+    // The calendar has no such limit, so the page still works without the profile.
+    const account = await readAccount(user, githubToken).catch((error: Error) => {
+      console.warn(`GitHub profile for ${user}:`, error.message)
     })
-    const firstYear = Number(account.created_at.slice(0, 4))
+    const known = githubAccounts[user]!
+    const joined = account?.created_at.slice(0, 10) ?? known.joined
+    const firstYear = Number(joined.slice(0, 4))
     const calendars = await Promise.all(Array.from({ length: thisYear - firstYear + 1 }, (_, i) => readYear(user, firstYear + i)))
     const days = calendars.flat().filter(day => day.date <= today).sort((a, b) => a.date.localeCompare(b.date))
     // An empty calendar means GitHub changed its page, not that nobody worked.
@@ -59,13 +67,13 @@ export default defineCachedEventHandler(async (event) => {
     const yearAgo = isoDay(now - 365 * dayMs)
     return {
       user,
-      name: account.name ?? user,
-      bio: account.bio,
-      company: account.company,
-      location: account.location,
-      followers: account.followers,
-      repositories: account.public_repos,
-      joined: account.created_at.slice(0, 10),
+      name: account?.name ?? known.name,
+      bio: account?.bio ?? null,
+      company: account?.company ?? null,
+      location: account?.location ?? null,
+      followers: account?.followers ?? null,
+      repositories: account?.public_repos ?? null,
+      joined,
       updated: new Date(now).toISOString(),
       day: period(1), week: period(7), month: period(30), year: period(365),
       total: sum(days),
@@ -81,4 +89,4 @@ export default defineCachedEventHandler(async (event) => {
     console.error(`GitHub data for ${user}:`, (error as Error).message)
     throw createError({ statusCode: 502, statusMessage: 'GitHub did not answer' })
   }
-}, { maxAge: 3600, getKey: event => getRouterParam(event, 'user') ?? '' })
+}, { maxAge: 600, getKey: event => getRouterParam(event, 'user') ?? '' })
