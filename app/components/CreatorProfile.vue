@@ -116,6 +116,7 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
 
       <section id="workflows">
         <h2>{{ skills.heading }}</h2>
+        <WorkflowDemo :intro="skills.intro" />
         <div class="workflows">
           <p>{{ skills.intro }}</p>
           <ul class="skills">
@@ -288,10 +289,8 @@ ul { list-style: none; padding: 0; margin: 0; }
   .services h3 { font-size: 18px; }
   .services p { grid-column: 1 / -1; text-wrap: pretty; }
 
-  .workflows p { max-width: 86ch; margin-bottom: 28px; line-height: 1.75; text-wrap: pretty; }
-  .skills { border-bottom: 1px solid var(--line); }
-  .skills li { display: grid; align-items: baseline; grid-template-columns: calc(32% + 26px) 1fr; padding-block: 16px; border-top: 1px solid var(--line); font-size: 15px; }
-  .skills strong { font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+  /* The demo replaces this list on screen. Only the list is printed. */
+  .workflows { display: none; }
 
   footer { background: var(--surface); border-top: 1px solid var(--line); font-size: 14px; }
   .footer-base {
@@ -322,7 +321,6 @@ ul { list-style: none; padding: 0; margin: 0; }
   .services li:nth-child(odd):last-child { grid-column: 1 / -1; }
   .projects .project { grid-template-columns: 55% 45%; }
   .projects p { font-size: 15px; }
-  .skills li { grid-template-columns: 39% 1fr; }
 }
 @media screen and (min-width: 701px) and (max-height: 480px) {
   .intro { padding-block: 24px; }
@@ -338,7 +336,6 @@ ul { list-style: none; padding: 0; margin: 0; }
     left: 50%;
   }
   #creator-role { font-size: clamp(28px, 8.1vw, 46px); }
-  .skills li { grid-template-columns: 100%; row-gap: 2px; padding-block: 14px; }
   .bio { font-size: 16px; margin-top: 15px; }
   .actions { gap: 8px; margin-top: 20px; }
   .actions a { font-size: 13px; padding-inline: 11px; gap: 6px; }

@@ -67,6 +67,13 @@ table from the Markdown, and only that table is printed. One row lifts at a time
 Edit `areaIcons`, `logos`, `stack` and `platforms` there to change the icons and the connected cards. To add a
 logo, save its SVG in `public/img/tech/`. The logos come from [Devicon](https://devicon.dev) (MIT).
 
+The **AI coding workflows** demo is [`WorkflowDemo.vue`](app/components/WorkflowDemo.vue). Visitors pick a workflow and
+switch a sample app screen between loading, success, empty and error. Each workflow has its own made-up screen in
+[`WorkflowScreen.vue`](app/components/WorkflowScreen.vue), drawn in HTML. Its color, bottom menu, lists and messages are in [`workflows.ts`](app/utils/workflows.ts). The names and descriptions come from the Markdown, and only that list is printed.
+The `/skills` page shows the example rules in `app/rules/` in an editor,
+[`RuleEditor.vue`](app/components/RuleEditor.vue). The demo quotes the first rule of each file. To add a workflow, add it to the
+Markdown, save a rule file named after it (`UI/UX design` is `ui-ux-design.md`) and add its sample screen to those two files.
+
 **View GitHub** and the repository links open a page such as `/github/panhanheb`, drawn by
 [`GithubDashboard.vue`](app/components/GithubDashboard.vue), with links on to GitHub itself.
 [`[user].get.ts`](server/api/github/%5Buser%5D.get.ts) reads the public profile and contribution calendar. With
