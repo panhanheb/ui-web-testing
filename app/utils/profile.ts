@@ -28,6 +28,12 @@ const toolsSection = section(tools)
 const [columns, , ...rows] = toolsSection.body.split('\n')
   .map(row => row.slice(1, -1).split('|').map(cell => cell.trim()))
 
+/** The current profile picture of a GitHub account, from its link. */
+export function githubPhoto(url: string | undefined, size: number) {
+  const user = url?.match(/^https:\/\/(?:www\.)?github\.com\/([\w-]+)\/?$/)?.[1]
+  return user && `https://github.com/${user}.png?size=${size}`
+}
+
 export const creator = {
   name: 'Nheb Panha',
   github: 'https://github.com/panhanheb',

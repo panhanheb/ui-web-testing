@@ -34,7 +34,7 @@ watch([enabled, words], ([active], _, cleanup) => {
       font: '720 1em/1.4 "DM Sans Variable", sans-serif',
       // The real heading shows through; this copy only shapes the metal.
       color: 'transparent',
-      metalOpacity: 0.9,
+      metalOpacity: 0.25,
     }), target,
   ))))
   cleanup(() => root.unmount())

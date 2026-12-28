@@ -23,8 +23,11 @@ sections in order and preserve the list and table formats.
 [`CreatorProfile.vue`](app/components/CreatorProfile.vue) renders the profile.
 
 Team members come from the **Team** section of the Markdown; the role after the
-dash is optional. To use a photo instead of a bot avatar, add it to `public/img/`
-and map the name in `teamPhotos` in `CreatorProfile.vue`.
+dash is optional. Pictures come from each person's GitHub link and change when they update their GitHub
+profile. Nheb Panha's comes from `creator.github` in `profile.ts`. Members without a GitHub link get a bot avatar.
+[`TeamCards.vue`](app/components/TeamCards.vue) shows the cards in an arc. One raised card in full color
+moves along the row; pointing at a card holds it there. On phones the row swipes sideways. Visitors with
+reduced motion see no automatic movement.
 
 To add social links, put them after the role:
 `_[Facebook](https://facebook.com/name) [X](https://x.com/name) [Telegram](https://t.me/name) [GitHub](https://github.com/name)_`. They open from the
@@ -35,32 +38,28 @@ without a link; the published site hides them.
 **Selected work** lists everyone's projects. End a work entry with `_by Name_`, using a name from the
 **Team** section, to say whose it is. Agent skill entries share one card; other entries get their own.
 
-The hero title, team cards and service cards use [`metal-fx`](https://libraries.dev/metal) through
-[`MetalTitle.vue`](app/components/MetalTitle.vue) and
-[`MetalSurface.vue`](app/components/MetalSurface.vue). The footer uses circular metal
-rings around the social links. [`MetalInk.vue`](app/components/MetalInk.vue)
-clips the moving reflections to the logo shapes. Visitors who prefer
-reduced motion or lack WebGL2 see the static gradient and icons.
+[`SiteBar.vue`](app/components/SiteBar.vue) stays at the top with the name, section links and GitHub.
+It marks the section being read, and on phones the links open from a menu button. Edit `sections` in
+`CreatorProfile.vue` when a section is added or removed.
 
-The hero uses a [Three.js particle background](docs/particles.md) in `orbit` mode. Its eight
-modes, device limits and motion settings are configurable through Vue props.
+The hero title uses [`metal-fx`](https://libraries.dev/metal) through
+[`MetalTitle.vue`](app/components/MetalTitle.vue). Visitors who prefer
+reduced motion or lack WebGL2 see plain white text.
 
 The browser tab icon is an animated [`thinking-orbs`](https://libraries.dev/orbs.html)
 orb in its `composing` state, drawn by [`orb-favicon.client.ts`](app/plugins/orb-favicon.client.ts).
 It pauses while the tab is hidden. Visitors with reduced motion keep the still `favicon.svg`.
 
-The 3D phone in front of the particles is drawn with CSS in
+The 3D phone in the hero, modeled on an iPhone 17 Pro Max in Cosmic Orange, is drawn with CSS in
 [`PhoneMockup.vue`](app/components/PhoneMockup.vue). It shows a made-up
 delivery app in a frosted glass style, with sample content and public domain
-pictures from Wikimedia Commons (`public/img/phone/`). The page scrolls by itself, follows the mouse, and stays still for visitors with reduced motion.
+pictures from Wikimedia Commons (`public/img/phone/`). In a ten-second loop, the page scrolls to an offer card, which lifts out of the
+screen, reacts to a tap, confirms and docks again. The other cards make small moves in the same loop. The phone follows the mouse. The loop pauses offscreen.
+Visitors with reduced motion see only the first frame.
+The card lines up with its slot through the fixed heights at the top of `.scene`; change them together with the layout.
 
-The **Selected work** and **View GitHub** buttons use
-[`border-beam`](https://libraries.dev/beam.html). Both use the medium colorful
-effect at 70% strength and respect reduced motion. The settings live in
-[`BeamFrame.vue`](app/components/BeamFrame.vue).
-
-The **AI agent skills** card, [`AgentSkills.vue`](app/components/AgentSkills.vue), shows four
-skills by Nheb Panha beside four topics from Im Vannet's skill. Picking a skill shows the files to expect, an example prompt and a code sample. Edit them in
+The **AI agent skills** cards, [`AgentSkills.vue`](app/components/AgentSkills.vue), list four
+skills by Nheb Panha and four topics from Im Vannet's skill. Picking one updates the other cards: a skill, prompt and files workflow, the installer and a code sample. Edit them in
 [`skillSamples.ts`](app/utils/skillSamples.ts) when the skills change. Work entries without a link show empty rows.
 **Install skill** opens [`SkillInstaller.vue`](app/components/SkillInstaller.vue).
 Visitors can review the selected skill on GitHub and copy a [Skills CLI](https://github.com/vercel-labs/skills)
@@ -68,16 +67,10 @@ command to run in their own terminal. The default targets Codex in the current p
 To refresh a list, run `npx skills add panhanheb/myskill --list` (or `MrVannet/skills`) and update
 the IDs, titles and summaries in [`agentSkills.ts`](app/utils/agentSkills.ts).
 
-The **Technical skills** table uses [`bot-avatars`](https://libraries.dev/bots.html).
-Edit `skillBots` in `CreatorProfile.vue` to change the characters. The avatars
-respect reduced motion and stay out of the printed profile.
-
-The logo lists above that table are in [`TechHub.vue`](app/components/TechHub.vue). Each
-list turns one step at a time through five visible places. To add a tool, save its SVG in
-`public/img/tech/` and add it to `lists`, keeping both lists the same length. The logos
-come from [Devicon](https://devicon.dev) (MIT). The left list moves up, the right list
-moves down, and light runs from left to right through the phone. The lists pause on hover. Visitors with
-reduced motion see every logo at once.
+The **Technical skills** board is [`TechBoard.vue`](app/components/TechBoard.vue). Its overview panel is the
+table from the Markdown, and only that table is printed. One row lifts at a time; pointing at a row holds it.
+Edit `areaIcons`, `logos`, `stack` and `platforms` there to change the icons and the connected cards. To add a
+logo, save its SVG in `public/img/tech/`. The logos come from [Devicon](https://devicon.dev) (MIT).
 
 To refresh the PDF after editing the Markdown, open `/about`, use the browser's
 Print command and save as A4 with browser headers and footers off.

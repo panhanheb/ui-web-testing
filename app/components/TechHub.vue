@@ -106,20 +106,20 @@ li {
   gap: 10px;
   height: var(--card);
   padding: 0 18px 0 22px;
-  border-radius: 8px;
-  color: #868686;
-  background: #151515;
+  border-radius: 10px;
+  color: #8f92a8;
+  background: #12121a;
   font-size: 15px;
   font-weight: 500;
   white-space: nowrap;
   transform: translateY(calc(var(--slot) * (var(--card) + var(--gap))));
   transition: transform .7s cubic-bezier(.5, 0, .2, 1), opacity .7s, background-color .7s, color .7s;
 }
-li[data-far='0'] { color: white; background: #3c3c3c; }
-li[data-far='1'] { color: #c4c4c4; background: #262626; }
+li[data-far='0'] { color: white; background: #28283a; }
+li[data-far='1'] { color: #c8cad8; background: #1a1a26; }
 li[data-far='3'] { opacity: 0; }
 /* Each logo sits on a small app tile. */
-i { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; background: #0a0a0a; transition: opacity .7s; }
+i { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; background: #0b0b10; transition: opacity .7s; }
 [data-far='1'] i { opacity: .85; }
 [data-far='2'] i { opacity: .5; }
 img { width: 18px; height: 18px; object-fit: contain; }
@@ -135,7 +135,7 @@ img { width: 18px; height: 18px; object-fit: contain; }
 }
 .wires .light-run path { stroke: var(--accent); stroke-width: 2; }
 
-.core { grid-area: core; display: grid; place-items: center; width: 104px; height: 104px; border-radius: 12px; background: #252525; }
+.core { grid-area: core; display: grid; place-items: center; width: 104px; height: 104px; border-radius: 16px; background: #1c1c2a; }
 .core svg { width: 50px; height: 50px; fill: none; stroke: white; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .core .code { stroke: var(--accent); stroke-width: 2.4; }
 
@@ -166,7 +166,7 @@ img { width: 18px; height: 18px; object-fit: contain; }
 @media (prefers-reduced-motion: reduce) {
   .tech-hub { grid-template: none; gap: 10px; }
   .tech-hub > ul { grid-area: auto; display: flex; flex-wrap: wrap; gap: 8px; height: auto; overflow: visible; }
-  .tech-hub li, .tech-hub li[data-far] { position: static; color: white; background: #262626; opacity: 1; transform: none; transition: none; }
+  .tech-hub li, .tech-hub li[data-far] { position: static; color: white; background: #1a1a26; opacity: 1; transform: none; transition: none; }
   .tech-hub li i { opacity: 1; }
   .tech-hub > .wires, .tech-hub > .core { display: none; }
 }

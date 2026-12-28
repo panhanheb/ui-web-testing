@@ -19,6 +19,8 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
 * { box-sizing: border-box; }
 body, h1, h2 { margin: 0; }
 button, a, input { color: inherit; font: inherit; }
