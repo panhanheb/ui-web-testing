@@ -24,16 +24,17 @@ sections in order and preserve the list and table formats.
 
 Team members come from the **Team** section of the Markdown; the role after the
 dash is optional. Pictures come from each person's GitHub link and change when they update their GitHub
-profile. Nheb Panha's comes from `creator.github` in `profile.ts`. Members without a GitHub link get a bot avatar.
-[`TeamCards.vue`](app/components/TeamCards.vue) shows the cards in an arc. One raised card in full color
-moves along the row; pointing at a card holds it there. On phones the row swipes sideways. Visitors with
-reduced motion see no automatic movement.
+profile. Nheb Panha's comes from `creator.github` in `profile.ts`. Members without a picture get their initials.
+[`TeamProfiles.vue`](app/components/TeamProfiles.vue) shows the cards. Clicking one opens that person's profile, which has
+its own address, such as `/#team/nheb-panha`. The street maps
+behind the cards show six parts of Phnom Penh; the violet points are its markets, museums and monuments.
+[`phnom-penh-map.mjs`](scripts/phnom-penh-map.mjs) draws them from OpenStreetMap into `public/img/phnom-penh`.
+The map license requires the credit line under the cards. `profiles` in `CreatorProfile.vue` fills it with their links and
+their **Selected work**; `about`, `skills` and `location` are optional and shown only for Nheb Panha so far.
 
 To add social links, put them after the role:
-`_[Facebook](https://facebook.com/name) [X](https://x.com/name) [Telegram](https://t.me/name) [GitHub](https://github.com/name)_`. They open from the
-round button on the team card, which uses [`liquid-gooey`](https://libraries.dev/gooey.html)
-in [`SocialMenu.vue`](app/components/SocialMenu.vue). `npm run dev` also shows accounts
-without a link; the published site hides them.
+`_[Facebook](https://facebook.com/name) [X](https://x.com/name) [Telegram](https://t.me/name) [GitHub](https://github.com/name)_`. They show as
+buttons in the profile.
 
 The Telegram and Email buttons in the footer come from `contact` in
 [`profile.ts`](app/utils/profile.ts). Leave one empty to hide its button.

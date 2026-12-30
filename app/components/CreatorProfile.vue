@@ -11,6 +11,23 @@ function memberPhoto(name: string | undefined, size: number) {
   return githubPhoto(link?.url ?? (name === creator.name ? creator.github : undefined), size)
 }
 const members = team.entries.map(member => ({ ...member, photo: memberPhoto(member.label, 460) }))
+/** What each profile shows comes from the rest of the page, so nothing is said twice or made up. */
+const profiles = members.map(({ label: name = '', description: role, photo, socials }) => {
+  const own = name === creator.name
+  const links = own && !socials.some(link => link.label === 'GitHub') ? [{ label: 'GitHub', url: creator.github }, ...socials] : socials
+  const { email } = creator.contact
+  return {
+    id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    name, role, avatar: photo,
+    location: own ? creator.location : undefined,
+    about: own ? creator.bio : undefined,
+    skills: own ? tools.rows.filter(([area]) => area === 'Mobile development' || area === 'State management').flatMap(([, list = '']) => list.split(', ')) : undefined,
+    projects: work.entries.filter(project => project.owner === name)
+      .map(({ label = '', description, url }) => ({ title: label, description, href: url })),
+    links: links.map(({ label, url }) => ({ label, url: githubPage(url) })),
+    contact: email ? { label: own ? 'Contact' : 'Contact the team', href: `mailto:${email}${own ? '' : `?subject=${encodeURIComponent(`For ${name}`)}`}` } : undefined,
+  }
+})
 const teamWithPhotos = members.filter(member => member.photo)
 const creatorSocials = team.entries.find(member => member.label === creator.name)?.socials ?? []
 const footerLinks = [
@@ -88,7 +105,7 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
 
       <section id="team">
         <h2>{{ team.heading }}</h2>
-        <TeamCards :members="members" />
+        <TeamProfiles :members="profiles" />
       </section>
 
       <section id="services">
@@ -263,7 +280,6 @@ ul { list-style: none; padding: 0; margin: 0; }
   }
   .repository-link:is(:hover, :focus-visible) .project-action { background: #1c1c2a; box-shadow: inset 0 0 0 1px #6a6a85; }
 
-  #team h2 { margin-bottom: 14px; text-align: center; }
 
   .services { display: grid; gap: 18px; }
   .service-card {
