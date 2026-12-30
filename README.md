@@ -74,7 +74,7 @@ The `/skills` page shows the example rules in `app/rules/` in an editor,
 [`RuleEditor.vue`](app/components/RuleEditor.vue). The demo quotes the first rule of each file. To add a workflow, add it to the
 Markdown, save a rule file named after it (`UI/UX design` is `ui-ux-design.md`) and add its sample screen to those two files.
 
-**View GitHub** and the repository links open a page such as `/github/panhanheb`, drawn by
+The repository links open a page such as `/github/panhanheb`, drawn by
 [`GithubDashboard.vue`](app/components/GithubDashboard.vue), with links on to GitHub itself.
 [`[user].get.ts`](server/api/github/%5Buser%5D.get.ts) reads the public profile and contribution calendar. With
 `npm run build` the numbers refresh about every ten minutes. With `npm run generate` they are saved when the site is built, so

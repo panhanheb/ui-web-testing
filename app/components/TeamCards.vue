@@ -10,7 +10,9 @@ const bots = [
   { type: 'flower', color: '#50DDB5' },
 ] as const
 
-const middle = (props.members.length - 1) / 2
+/** More than four people wrap into rows of three, so the cards stay wide enough for a face. */
+const columns = props.members.length > 4 ? 3 : props.members.length
+const middle = (columns - 1) / 2
 /** The raised card in full color. It moves along the row until someone points at a card. */
 const active = ref(Math.floor(middle))
 const row = useTemplateRef('row')
@@ -19,7 +21,7 @@ const missing = ref<string[]>([])
 const held = ref(false)
 const swiped = ref(false)
 
-/** On phones the row scrolls sideways, and the card in the center is the active one. */
+/** On phones and tablets the row scrolls sideways, and the card in the center is the active one. */
 function scrolls() {
   return !!row.value && getComputedStyle(row.value).overflowX === 'auto'
 }
@@ -65,11 +67,11 @@ onMounted(() => {
 
 <template>
   <ul
-    ref="row" class="team" @scroll.passive="followScroll" @touchstart.passive="swiped = true" @wheel.passive="swiped = scrolls()"
+    ref="row" class="team" :style="{ '--columns': columns }" @scroll.passive="followScroll" @touchstart.passive="swiped = true" @wheel.passive="swiped = scrolls()"
     @mouseleave="held = false" @focusout="held = false"
   >
     <li
-      v-for="(member, i) in members" :key="member.label" :style="{ '--i': i, '--off': Math.abs(i - middle) }"
+      v-for="(member, i) in members" :key="member.label" :style="{ '--i': i % columns, '--off': Math.abs(i % columns - middle) }"
       @mouseenter="hold(i)" @focusin="hold(i)"
     >
       <div class="team-card" :class="{ active: i === active }">
@@ -99,8 +101,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 h3, p { margin: 0; }
 h3 { color: var(--ink); font-weight: 660; letter-spacing: -.015em; line-height: 1.25; }
 @media screen {
-  .team { display: flex; justify-content: center; gap: clamp(14px, 2vw, 24px); padding-block: 22px 44px; }
-  li { flex: 0 1 256px; min-width: 0; }
+  .team { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 256px)); justify-content: center; gap: 40px clamp(14px, 2vw, 24px); padding-block: 22px 44px; }
+  li { min-width: 0; }
   .team-card {
     position: relative;
     aspect-ratio: 256 / 300;
@@ -120,7 +122,7 @@ h3 { color: var(--ink); font-weight: 660; letter-spacing: -.015em; line-height: 
     padding: 10px 13px 11px;
     border: 1px solid #ffffff3d;
     border-radius: 11px;
-    background: #0b0b1099;
+    background: #0b0b10bd;
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
   }
@@ -131,14 +133,15 @@ h3 { color: var(--ink); font-weight: 660; letter-spacing: -.015em; line-height: 
   .menu { position: absolute; top: 10px; right: 10px; }
 }
 /* The cards rise one after another as the row scrolls into view. */
-@media screen and (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+@media screen and (min-width: 861px) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     li { animation: rise linear both; animation-timeline: view(); animation-range: entry calc(var(--i) * 12%) entry calc(75% + var(--i) * 12%); }
   }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(90px) scale(.92); } }
-@media screen and (max-width: 700px) {
+@media screen and (max-width: 860px) {
   .team {
+    display: flex;
     justify-content: flex-start;
     margin-inline: calc(50% - 50vw);
     /* The first and last cards can reach the center too. */
@@ -158,7 +161,7 @@ h3 { color: var(--ink); font-weight: 660; letter-spacing: -.015em; line-height: 
 @media (prefers-reduced-motion: reduce) { .team-card, .photo img { transition: none !important; } }
 @media print {
   .photo, .menu { display: none; }
-  .team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 18px; }
   h3 { font-size: 10pt; }
   p { font-size: 9pt; }
   .verified { width: 12pt; height: 12pt; vertical-align: -2pt; }

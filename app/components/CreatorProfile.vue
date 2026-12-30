@@ -33,14 +33,11 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
     <header class="relative isolate overflow-hidden bg-black border-b border-[#1c1c29]">
       <div class="profile intro">
         <div class="relative z-10">
-          <p class="location"><strong>{{ creator.name }}</strong> <span><MapPin :size="15" aria-hidden="true" /> {{ creator.location }}</span></p>
+          <p class="location"><strong class="print-name">{{ creator.name }}</strong> <span><MapPin :size="15" aria-hidden="true" /> {{ creator.location }}</span></p>
           <MetalTitle id="creator-role" :text="creator.role" />
           <p class="bio">{{ creator.bio }}</p>
           <nav class="actions" aria-label="Profile actions">
             <a class="primary-action" href="#work">Selected work <ArrowDown :size="16" aria-hidden="true" /></a>
-            <NuxtLink class="secondary-action" :to="githubPage(creator.github)">
-              View GitHub <ArrowUpRight :size="16" aria-hidden="true" />
-            </NuxtLink>
             <a v-if="teamWithPhotos.length" class="team-link" href="#team">
               <img
                 v-for="member in teamWithPhotos" :key="member.label"
@@ -132,10 +129,7 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
     <footer id="footer">
       <div class="profile">
         <div class="footer-base">
-          <div>
-            <strong>{{ creator.name }}</strong>
-            <p>{{ creator.role }} in {{ creator.location }}</p>
-          </div>
+          <p>{{ creator.role }} in {{ creator.location }}</p>
           <nav class="social-links" aria-label="Social profiles">
             <a
               v-for="link in footerLinks" :key="link.label"
@@ -183,6 +177,7 @@ article {
 @media screen {
   header { color: #bec1ca; }
   header #creator-role { color: white; }
+  .print-name { display: none; }
 }
 h1, h2, p { margin: 0; }
 h1, h2, strong { color: var(--ink); }
@@ -202,8 +197,6 @@ h1, h2, strong { color: var(--ink); }
 .actions a { padding: 0 17px; height: 44px; }
 .actions .primary-action { color: #14141d; background: #f4f4f8; }
 .actions .primary-action:hover { background: #dedfe5; }
-.actions .secondary-action { color: white; background: #14141d; border: 1px solid var(--edge); }
-.actions .secondary-action:hover { background: #1c1c2a; border-color: #6a6a85; }
 .actions .team-link { gap: 0; padding: 0; border-radius: 22px; }
 .team-link img { border-radius: 50%; border: 2px solid #f4f4f8; transition: transform .18s; }
 .team-link img + img { margin-left: -12px; }
@@ -300,7 +293,6 @@ ul { list-style: none; padding: 0; margin: 0; }
     gap: 20px;
     padding-block: 36px 24px;
   }
-  footer strong { font-size: 16px; font-weight: 660; }
   footer small { display: block; padding-block: 18px 28px; border-top: 1px solid var(--line); color: #9c9fb3; font-size: 13px; }
   .social-links { display: flex; gap: 8px; }
   .social-links a { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--card); }
