@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {
   ArrowDown, ArrowUpRight, BookMarked, Bot, CodeXml,
-  MapPin, Package, PencilRuler, Smartphone, Wrench,
+  MapPin, MessageCircle, Package, PencilRuler, Smartphone, Wrench,
 } from '@lucide/vue'
 
 const { work, team, services, tools, skills } = creator
@@ -14,8 +14,10 @@ const members = team.entries.map(member => ({ ...member, photo: memberPhoto(memb
 const teamWithPhotos = members.filter(member => member.photo)
 const creatorSocials = team.entries.find(member => member.label === creator.name)?.socials ?? []
 const footerLinks = [
-  { label: 'GitHub', url: creator.github },
-  ...creatorSocials.filter(link => link.label !== 'GitHub'),
+  { label: 'GitHub', url: githubPage(creator.github) },
+  ...creatorSocials.filter(link => link.label === 'Facebook'),
+  ...(creator.contact.telegram ? [{ label: 'Telegram', url: `https://t.me/${creator.contact.telegram}` }] : []),
+  ...(creator.contact.email ? [{ label: 'Email', url: `mailto:${creator.contact.email}` }] : []),
 ]
 const year = new Date().getUTCFullYear()
 const activeProject = ref<string>()
@@ -38,6 +40,7 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
           <p class="bio">{{ creator.bio }}</p>
           <nav class="actions" aria-label="Profile actions">
             <a class="primary-action" href="#work">Selected work <ArrowDown :size="16" aria-hidden="true" /></a>
+            <a class="secondary-action" href="#contact">Contact <MessageCircle :size="16" aria-hidden="true" /></a>
             <a v-if="teamWithPhotos.length" class="team-link" href="#team">
               <img
                 v-for="member in teamWithPhotos" :key="member.label"
@@ -128,21 +131,25 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
 
     <footer id="footer">
       <div class="profile">
-        <div class="footer-base">
-          <p>{{ creator.role }} in {{ creator.location }}</p>
-          <nav class="social-links" aria-label="Social profiles">
-            <a
+        <div id="contact" class="footer-base">
+          <div>
+            <h2>Contact</h2>
+            <p>Have an app in mind? Send me a message.</p>
+          </div>
+          <nav class="social-links" aria-label="Contact links">
+            <NuxtLink
               v-for="link in footerLinks" :key="link.label"
-              :href="link.url" target="_blank" rel="noopener"
-              :aria-label="`${creator.name} on ${link.label}`" :title="link.label"
+              :to="link.url" :target="link.url.startsWith('https:') ? '_blank' : undefined" :rel="link.url.startsWith('https:') ? 'noopener' : undefined"
+              :aria-label="link.label === 'Email' ? `Email ${creator.name}` : `${creator.name} on ${link.label}`"
             >
               <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" aria-hidden="true">
                 <path :d="socialIcons[link.label]" />
               </svg>
-            </a>
+              {{ link.label }}
+            </NuxtLink>
           </nav>
         </div>
-        <small>© {{ year }} {{ creator.name }}</small>
+        <small><span>© {{ year }} {{ creator.name }}</span> <span>{{ creator.role }} in {{ creator.location }}</span></small>
       </div>
     </footer>
   </article>
@@ -197,6 +204,8 @@ h1, h2, strong { color: var(--ink); }
 .actions a { padding: 0 17px; height: 44px; }
 .actions .primary-action { color: #14141d; background: #f4f4f8; }
 .actions .primary-action:hover { background: #dedfe5; }
+.actions .secondary-action { color: white; background: #14141d; border: 1px solid var(--edge); }
+.actions .secondary-action:hover { background: #1c1c2a; border-color: #6a6a85; }
 .actions .team-link { gap: 0; padding: 0; border-radius: 22px; }
 .team-link img { border-radius: 50%; border: 2px solid #f4f4f8; transition: transform .18s; }
 .team-link img + img { margin-left: -12px; }
@@ -290,12 +299,15 @@ ul { list-style: none; padding: 0; margin: 0; }
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
-    padding-block: 36px 24px;
+    flex-wrap: wrap;
+    gap: 24px 40px;
+    padding-block: clamp(44px, 5vw, 64px);
+    scroll-margin-top: 20px;
   }
-  footer small { display: block; padding-block: 18px 28px; border-top: 1px solid var(--line); color: #9c9fb3; font-size: 13px; }
-  .social-links { display: flex; gap: 8px; }
-  .social-links a { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--card); }
+  footer h2 + p { margin-top: 8px; font-size: 16px; }
+  footer small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; padding-block: 18px 28px; border-top: 1px solid var(--line); color: #9c9fb3; font-size: 13px; }
+  .social-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .social-links a { gap: 10px; min-height: 48px; padding-inline: 18px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--card); }
   .social-links a:hover { border-color: #6a6a85; background: #1c1c2a; }
 }
 /* Three cards a row. A last row of two shares the full width. */

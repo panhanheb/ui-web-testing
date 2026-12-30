@@ -35,6 +35,9 @@ round button on the team card, which uses [`liquid-gooey`](https://libraries.dev
 in [`SocialMenu.vue`](app/components/SocialMenu.vue). `npm run dev` also shows accounts
 without a link; the published site hides them.
 
+The Telegram and Email buttons in the footer come from `contact` in
+[`profile.ts`](app/utils/profile.ts). Leave one empty to hide its button.
+
 **Selected work** lists everyone's projects. End a work entry with `_by Name_`, using a name from the
 **Team** section, to say whose it is. Agent skill entries share one card; other entries get their own.
 
@@ -74,7 +77,7 @@ The `/skills` page shows the example rules in `app/rules/` in an editor,
 [`RuleEditor.vue`](app/components/RuleEditor.vue). The demo quotes the first rule of each file. To add a workflow, add it to the
 Markdown, save a rule file named after it (`UI/UX design` is `ui-ux-design.md`) and add its sample screen to those two files.
 
-The repository links open a page such as `/github/panhanheb`, drawn by
+The repository links, the GitHub icons of the team and the footer icon open a page such as `/github/panhanheb`, drawn by
 [`GithubDashboard.vue`](app/components/GithubDashboard.vue), with links on to GitHub itself.
 [`[user].get.ts`](server/api/github/%5Buser%5D.get.ts) reads the public profile and contribution calendar. With
 `npm run build` the numbers refresh about every ten minutes. With `npm run generate` they are saved when the site is built, so

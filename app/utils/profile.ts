@@ -40,9 +40,16 @@ export function githubPage(url: string) {
   return user ? `/github/${user}` : url
 }
 
+/** Public contact details for the footer. An empty one shows no button. */
+const contact = {
+  telegram: 'panhanheb', // username without the @
+  email: 'nhebpanha78@gmail.com',
+}
+
 export const creator = {
   name: 'Nheb Panha',
   github: 'https://github.com/panhanheb',
+  contact,
   role: role.replace(/^# /, ''),
   location: location.replaceAll('**', ''),
   bio,

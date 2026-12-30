@@ -1,6 +1,9 @@
 <script setup lang="ts">
 definePageMeta({ alias: '/about' })
 
+// The team menus load in the browser, so `npm run generate` cannot find their links by itself.
+prerenderRoutes(githubUsers.map(user => `/github/${user}`))
+
 const title = `${creator.role} · ${creator.location}`
 useSeoMeta({
   title,

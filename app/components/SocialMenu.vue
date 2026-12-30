@@ -5,11 +5,22 @@ import { createRoot } from 'react-dom/client'
 
 const props = defineProps<{ name: string, links: { label: string, url: string }[] }>()
 const mount = useTemplateRef('mount')
+const router = useRouter()
 
 // While developing, also show accounts that still need a link. Never publish them.
 const items = computed(() => Object.keys(socialIcons)
-  .map(label => ({ label, url: props.links.find(link => link.label === label)?.url }))
+  .map((label) => {
+    const url = props.links.find(link => link.label === label)?.url
+    return { label, url: url && githubPage(url) }
+  })
   .filter(item => item.url || import.meta.dev))
+
+/** Pages on this site open in the same tab, without a reload. Ctrl-click and the like keep working. */
+function follow(event: { button: number, ctrlKey: boolean, metaKey: boolean, shiftKey: boolean, altKey: boolean, preventDefault: () => void }, url: string) {
+  if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  router.push(url)
+}
 
 function icon(path: string, size: number) {
   return h('svg', { viewBox: '0 0 24 24', width: size, height: size, fill: 'currentColor', fillRule: 'evenodd', 'aria-hidden': true }, h('path', { d: path }))
@@ -62,7 +73,8 @@ function Menu({ name, items }: { name: string, items: { label: string, url?: str
         x: open ? -54 * (items.length - i - (below ? 1 : 0)) : 0, y: open && below ? 54 : 0,
         children: url
           ? h('a', {
-              className: 'social-button', href: url, target: '_blank', rel: 'noopener', inert: !open,
+              className: 'social-button', href: url, inert: !open,
+              ...(url.startsWith('/') ? { onClick: (event: MouseEvent) => follow(event, url) } : { target: '_blank', rel: 'noopener' }),
               'aria-label': `${name} on ${label}`, 'data-open': open,
             }, icon(socialIcons[label]!, 17))
           : h('span', {
