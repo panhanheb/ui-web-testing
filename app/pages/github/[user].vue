@@ -2,7 +2,14 @@
 definePageMeta({ validate: route => githubUsers.includes(String(route.params.user)) })
 const user = String(useRoute().params.user)
 const { data, status, refresh } = await useFetch(`/api/github/${user}`, { key: `github-${user}`, lazy: true })
-useSeoMeta({ title: () => `${data.value?.name ?? user} on GitHub`, description: () => data.value?.bio ?? `GitHub activity of ${user}` })
+const title = () => `${data.value?.name ?? githubAccounts[user]?.name ?? user} on GitHub`
+const description = () => data.value?.bio ?? `GitHub activity of ${user}`
+// A sent link shows this person's own picture.
+useSeoMeta({
+  title, description, ogTitle: title, ogDescription: description,
+  ogImage: githubPhoto(`https://github.com/${user}`, 460), ogImageType: null, ogImageWidth: 460, ogImageHeight: 460,
+  ogImageAlt: title, twitterCard: 'summary',
+})
 </script>
 
 <template>

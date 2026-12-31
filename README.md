@@ -39,8 +39,16 @@ buttons in the profile.
 The Telegram and Email buttons in the footer come from `contact` in
 [`profile.ts`](app/utils/profile.ts). Leave one empty to hide its button.
 
+When someone sends a link to the site, chat apps show `public/img/share.jpg`. [`share-image.html`](scripts/share-image.html)
+is its design and says how to redraw it. The address of the site is set in [`app.vue`](app/app.vue).
+
 **Selected work** lists everyone's projects. End a work entry with `_by Name_`, using a name from the
 **Team** section, to say whose it is. Agent skill entries share one card; other entries get their own.
+The entry that links to pub.dev shows [`ScannerDemo.vue`](app/components/ScannerDemo.vue), a scanner to try in the browser
+with the matching Dart code. 
+**Packages** lists the team's packages on pub.dev from [`packages.ts`](shared/utils/packages.ts). Add a line there to list
+another one. Versions, scores and platforms come from pub.dev and are at most about an hour old; a static build keeps the
+ones from the day it was built.
 
 The hero title uses [`metal-fx`](https://libraries.dev/metal) through
 [`MetalTitle.vue`](app/components/MetalTitle.vue). Visitors who prefer
