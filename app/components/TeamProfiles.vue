@@ -3,7 +3,7 @@ import { BadgeCheck } from '@lucide/vue'
 import { defineComponent, h } from 'vue'
 
 export interface TeamProfile {
-  /** Used in the profile's address: #team/<id>. */
+  /** Used in the profile's address: /team/<id>. */
   id: string
   name: string
   role?: string
@@ -104,10 +104,20 @@ async function follow(hash: string) {
   title.value?.focus({ preventScroll: true })
 }
 
+/**
+ * While a profile is open the address bar shows /team/<id>, which has that person's own link preview. The router
+ * itself keeps using the hash; plugins/team-address.client.ts gives it back for Back and Forward.
+ */
+function showAddress(hash: string) {
+  const member = props.members.find(({ id }) => base + id === hash)
+  if (member) window.history.replaceState(window.history.state, '', `/team/${member.id}${window.location.search}`)
+}
+let stopWatching: (() => void) | undefined
+
 async function copyLink() {
   clearNotice()
   const id = selected.value
-  const link = window.location.origin + route.path + base + id
+  const link = `${window.location.origin}/team/${id}`
   try {
     await navigator.clipboard.writeText(link)
     if (selected.value !== id) return
@@ -126,8 +136,13 @@ onMounted(() => {
   // A picture can fail before Vue is listening.
   list.value?.querySelectorAll('img').forEach((img) => { if (img.complete && !img.naturalWidth) broken.value.push(img.src) })
   watch(() => route.hash, follow, { immediate: true })
+  showAddress(route.hash)
+  stopWatching = router.afterEach(to => showAddress(to.hash))
 })
-onBeforeUnmount(clearNotice)
+onBeforeUnmount(() => {
+  clearNotice()
+  stopWatching?.()
+})
 </script>
 
 <template>

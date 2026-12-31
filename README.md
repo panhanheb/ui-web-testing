@@ -26,7 +26,7 @@ Team members come from the **Team** section of the Markdown; the role after the
 dash is optional. Pictures come from each person's GitHub link and change when they update their GitHub
 profile. Nheb Panha's comes from `creator.github` in `profile.ts`. Members without a picture get their initials.
 [`TeamProfiles.vue`](app/components/TeamProfiles.vue) shows the cards. Clicking one opens that person's profile, which has
-its own address, such as `/#team/nheb-panha`. The street maps
+its own address, such as `/team/nheb-panha`. The street maps
 behind the cards show six parts of Phnom Penh; the brightest gold points are its markets, museums and monuments.
 [`phnom-penh-map.mjs`](scripts/phnom-penh-map.mjs) draws them from OpenStreetMap into `public/img/phnom-penh`.
 The hero uses one of them too. The map license requires the credit lines in the hero and under the cards. `profiles` in `CreatorProfile.vue` fills it with their links and
@@ -41,9 +41,9 @@ The Telegram and Email buttons in the footer come from `contact` in
 
 When someone sends a link to the site, chat apps show `public/img/share.jpg`. [`share-image.html`](scripts/share-image.html)
 is its design and says how to redraw it. The address of the site is set in [`site.ts`](shared/utils/site.ts).
-The GitHub pages have their own pictures with that person's numbers and calendar, such as `/share/panhanheb.png`.
-[`githubCard.ts`](server/utils/githubCard.ts) draws them from the same data as the page. Its fonts are in `server/assets/fonts`,
-and emoji in names come from [Twemoji](https://github.com/jdecked/twemoji) (CC BY 4.0).
+Each GitHub page and team member has their own picture, such as `/share/panhanheb.png` and `/share/team/nheb-panha.png`.
+The code in [`server/pictures`](server/pictures) draws them on every build, so deploy again to update their numbers. Restart the dev server after
+adding a member. If GitHub doesn't answer during a build, that link shows `share.jpg`. Emoji in names come from [Twemoji](https://github.com/jdecked/twemoji) (CC BY 4.0).
 
 **Selected work** lists everyone's projects. End a work entry with `_by Name_`, using a name from the
 **Team** section, to say whose it is. Agent skill entries share one card; other entries get their own.

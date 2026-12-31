@@ -10,7 +10,6 @@ useSeoMeta({
   ogImage: () => `${siteUrl}/share/${user}.png${data.value ? `?v=${data.value.updated.slice(0, 10)}` : ''}`,
   ogImageType: 'image/png', ogImageAlt: description,
 })
-prerenderRoutes(`/share/${user}.png`)
 </script>
 
 <template>

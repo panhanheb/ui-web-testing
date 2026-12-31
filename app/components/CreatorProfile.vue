@@ -17,7 +17,7 @@ const profiles = members.map(({ label: name = '', description: role, photo, soci
   const links = own && !socials.some(link => link.label === 'GitHub') ? [{ label: 'GitHub', url: creator.github }, ...socials] : socials
   const { email } = creator.contact
   return {
-    id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    id: teamId(name),
     name, role, avatar: photo,
     location: own ? creator.location : undefined,
     about: own ? creator.bio : undefined,
@@ -315,22 +315,28 @@ ul { list-style: none; padding: 0; margin: 0; }
     align-items: center;
     gap: 14px 13px;
     padding: clamp(18px, 1.85vw, 24px);
-    background: var(--card);
-    border: 1px solid var(--line);
+    background: #08080b url('/img/service-waves.webp') 50% var(--wave, 34%) / cover;
+    border: 1px solid #332b24;
     border-radius: var(--radius);
   }
+  /* Each card shows a different part of the same picture. */
+  .services li:nth-child(2) { --wave: 58%; }
+  .services li:nth-child(3) { --wave: 5%; }
+  .services li:nth-child(4) { --wave: 82%; }
+  .services li:nth-child(5) { --wave: 46%; }
   .icon-tile {
     flex: none;
     display: grid;
     place-items: center;
     width: 38px;
     height: 38px;
-    color: var(--accent);
-    background: #1e1938;
+    color: #e6bd94;
+    background: #1f1710;
+    border: 1px solid #4d3a29;
     border-radius: 10px;
   }
-  .services h3 { font-size: 18px; }
-  .services p { grid-column: 1 / -1; text-wrap: pretty; }
+  .services h3 { color: #f8efe5; font-size: 18px; }
+  .services p { grid-column: 1 / -1; color: #d3c8bc; text-wrap: pretty; }
 
   /* The demo replaces this list on screen. Only the list is printed. */
   .workflows { display: none; }

@@ -1,13 +1,23 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
+import { githubUsers } from './shared/utils/githubUsers'
+import { readTeam } from './shared/utils/team'
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-23',
   devtools: { enabled: false },
   // Optional: NUXT_GITHUB_TOKEN raises GitHub's limit on profile lookups. It stays on the server.
   runtimeConfig: { githubToken: '' },
-  // githubCard.ts opens this file itself, so the build has to be told to include it.
-  nitro: { externals: { traceInclude: [fileURLToPath(import.meta.resolve('@resvg/resvg-wasm/index_bg.wasm'))] } },
+  // Cloudflare Workers can't draw the link pictures, so every build saves them as files.
+  nitro: {
+    prerender: {
+      routes: [
+        ...githubUsers.map(user => `/share/${user}.png`),
+        ...readTeam(readFileSync(new URL('./Nheb-Panha.md', import.meta.url), 'utf8')).map(({ id }) => `/share/team/${id}.png`),
+      ],
+    },
+  },
   css: ['@fontsource-variable/dm-sans', '~/assets/css/base.css'],
   // Keep Nuxt's generated and direct unctx imports in the same server bundle.
   vite: {
