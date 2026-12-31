@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowUpRight, BookMarked, Building2, CalendarDays, MapPin, Users } from '@lucide/vue'
+import { ArrowLeft, ArrowUpRight, BadgeCheck, BookMarked, Building2, CalendarDays, MapPin, Users } from '@lucide/vue'
 import type { InternalApi } from 'nitropack'
 
 type Profile = InternalApi['/api/github/:user']['get']
@@ -70,7 +70,7 @@ onMounted(() => { if (calendar.value) calendar.value.scrollLeft = calendar.value
     <div class="layout">
       <aside class="card person">
         <img :src="githubPhoto(`https://github.com/${profile.user}`, 240)" alt="" width="112" height="112">
-        <h1>{{ profile.name }}</h1>
+        <h1>{{ profile.name }} <BadgeCheck class="verified" role="img" aria-label="Verified team member" :aria-hidden="false" /></h1>
         <p class="handle">@{{ profile.user }}</p>
         <p v-if="profile.bio" class="bio">{{ profile.bio }}</p>
         <a class="visit" :href="`https://github.com/${profile.user}`" target="_blank" rel="noopener">View on GitHub <ArrowUpRight :size="14" aria-hidden="true" /></a>
@@ -161,6 +161,8 @@ h2 { font-size: 16px; font-weight: 640; letter-spacing: -.01em; }
 .person, .year { background: radial-gradient(120% 90% at 100% 0, #18343a, transparent 60%), radial-gradient(90% 80% at 0 0, #14233a, transparent 65%), var(--card); }
 
 .person img { display: block; border-radius: 50%; object-fit: cover; }
+.verified { display: inline-block; width: .8em; height: .8em; vertical-align: -.08em; fill: #0866ff; stroke: #0866ff; }
+.verified :deep(path:last-child) { fill: none; stroke: white; stroke-width: 2.6; }
 h1 { margin-top: 18px; font-size: 24px; font-weight: 640; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .bio { margin-top: 14px; color: var(--ink); line-height: 1.5; text-wrap: pretty; }
 .visit { display: flex; min-height: 42px; margin-top: 18px; padding-inline: 14px; border-radius: 21px; color: #14141d; background: white; }
