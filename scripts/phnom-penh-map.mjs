@@ -14,6 +14,7 @@ const areas = [
   { name: 'Olympic Stadium', lat: 11.5495, lon: 104.9095 },
   { name: 'Russian Market', lat: 11.5335, lon: 104.9155 },
   { name: 'Koh Pich and Chbar Ampov', lat: 11.5385, lon: 104.9425 },
+  { name: 'Chroy Changvar', lat: 11.5865, lon: 104.9270 },
 ]
 /** City light: brightest around the point of interest, darker toward the edges. */
 const light = (id, center, middle, edge) => `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${size / 2}" cy="${size * .32}" r="${size * .62}">`

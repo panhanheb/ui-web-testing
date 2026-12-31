@@ -27,7 +27,7 @@ dash is optional. Pictures come from each person's GitHub link and change when t
 profile. Nheb Panha's comes from `creator.github` in `profile.ts`. Members without a picture get their initials.
 [`TeamProfiles.vue`](app/components/TeamProfiles.vue) shows the cards. Clicking one opens that person's profile, which has
 its own address, such as `/team/nheb-panha`. The street maps
-behind the cards show six parts of Phnom Penh; the brightest gold points are its markets, museums and monuments.
+behind the cards show seven parts of Phnom Penh; the brightest gold points are its markets, museums and monuments.
 [`phnom-penh-map.mjs`](scripts/phnom-penh-map.mjs) draws them from OpenStreetMap into `public/img/phnom-penh`.
 The hero uses one of them too. The map license requires the credit in the footer. `profiles` in `CreatorProfile.vue` fills it with their links and
 their **Selected work**; `about`, `skills` and `location` are optional and shown only for Nheb Panha so far.

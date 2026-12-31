@@ -10,7 +10,7 @@ export async function drawTeamCard(id: string) {
   const member = team[index]
   if (!member) return
   const [map, photo] = await Promise.all([
-    readFile(`public/img/phnom-penh/${index % 6 + 1}.svg`, 'utf8'),
+    readFile(`public/img/phnom-penh/${index % 7 + 1}.svg`, 'utf8'),
     member.github ? readPhoto(member.github, 460) : null,
   ])
   const initials = member.name.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()

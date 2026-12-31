@@ -401,6 +401,7 @@ ul { list-style: none; padding: 0; margin: 0; }
   .service-card { padding: 16px; column-gap: 10px; }
 }
 @media screen and (max-width: 389px) {
+  .team-link img { width: 36px; height: 36px; }
   .project-actions { gap: 8px; }
   .project-action { min-height: 43px; padding-inline: 8px; gap: 6px; font-size: 13px; }
 }

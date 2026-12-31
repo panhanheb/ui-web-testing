@@ -18,6 +18,7 @@ I design and build Flutter apps for Android and iOS. I also create AI tools that
 - **Krouch Vanyda** — Senior Mobile App Developer _[GitHub](https://github.com/krouchvanyda)_
 - **Sopheak HUN** — DevOps Engineering _[GitHub](https://github.com/Sopheak-HUN)_
 - **MOM PANHA** — Junior Front-End Developer _[GitHub](https://github.com/MOMPANHA1)_
+- **Thy Chanthoeurn** — Software Developer _[GitHub](https://github.com/THYCHANTHOEURN) [Facebook](https://www.facebook.com/t.chanthoeurn/)_
 
 ## Services
 

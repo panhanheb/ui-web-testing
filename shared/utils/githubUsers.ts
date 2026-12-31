@@ -6,5 +6,6 @@ export const githubAccounts: Record<string, { name: string, joined: string }> = 
   krouchvanyda: { name: 'Krouch Vanyda', joined: '2019-01-08' },
   'Sopheak-HUN': { name: 'Sopheak HUN', joined: '2022-08-18' },
   MOMPANHA1: { name: 'MOM PANHA', joined: '2024-01-09' },
+  THYCHANTHOEURN: { name: 'Thy Chanthoeurn', joined: '2023-08-13' },
 }
 export const githubUsers = Object.keys(githubAccounts)

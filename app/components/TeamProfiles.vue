@@ -22,7 +22,7 @@ const route = useRoute()
 const router = useRouter()
 const base = '#team/'
 /** Street maps of Phnom Penh from scripts/phnom-penh-map.mjs. They are decoration and say nothing about where someone lives. */
-const cover = (index: number) => `/img/phnom-penh/${index % 6 + 1}.svg`
+const cover = (index: number) => `/img/phnom-penh/${index % 7 + 1}.svg`
 const paths = {
   next: 'm9 5 7 7-7 7', back: 'm15 5-7 7 7 7',
   close: 'M5 5l14 14M5 19 19 5',
@@ -252,8 +252,18 @@ onBeforeUnmount(() => {
 }
 .tp :is(button,a,input):focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 .tp .tp-icon { display:block; width:20px; height:20px; flex:none }
-.tp-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap:clamp(19px,2vw,26px) }
+.tp-list { display:grid; gap:clamp(19px,2vw,26px) }
 .tp-list li { min-width:0 }
+/* A card alone in the last row sits in the middle. */
+@media screen and (min-width:740px) and (max-width:1149.98px) {
+  .tp-list { grid-template-columns:repeat(4,1fr) }
+  .tp-list li { grid-column:span 2 }
+  .tp-list li:nth-child(odd):last-child { grid-column:2 / span 2 }
+}
+@media screen and (min-width:1150px) {
+  .tp-list { grid-template-columns:repeat(3,1fr) }
+  .tp-list li:nth-child(3n + 1):last-child { grid-column:2 }
+}
 .tp .tp-card {
   width:100%; height:100%; display:flex; flex-direction:column; text-align:left;
   position:relative; isolation:isolate; overflow:hidden; border-radius:26px;
@@ -273,7 +283,7 @@ onBeforeUnmount(() => {
   grid-template:100% / 100%; place-items:center; overflow:hidden; box-shadow:0 0 0 5px var(--panel); border:2px solid #f6f6fa;
 }
 .tp-face img { display:block; width:100%; height:100%; min-width:0; min-height:0; object-fit:cover; border-radius:50% }
-.tp-card strong,.tp-in h2 { font-size:clamp(1.75rem,2.6vw,2.16rem); font-weight:720; line-height:1.12; letter-spacing:-.047em; overflow-wrap:anywhere; max-width:100% }
+.tp-card strong,.tp-in h2 { font-size:clamp(1.65rem,2.4vw,2rem); font-weight:720; line-height:1.12; letter-spacing:-.047em; overflow-wrap:anywhere; max-width:100% }
 .tp .tp-verified { display:inline-block; width:.8em; height:.8em; vertical-align:-.08em; fill:#0866ff; stroke:#0866ff }
 .tp-verified :deep(path:last-child) { fill:none; stroke:white; stroke-width:2.6 }
 .tp .tp-role { margin-top:6px; font-size:clamp(1rem,1.35vw,1.12rem); line-height:1.4; color:var(--muted); letter-spacing:-.015em; overflow-wrap:anywhere }
