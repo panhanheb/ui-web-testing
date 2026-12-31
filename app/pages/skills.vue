@@ -8,7 +8,7 @@ useSeoMeta({ title, description, ogTitle: title, ogDescription: description })
 
 <template>
   <main class="rules">
-    <NuxtLink class="back" to="/#workflows"><ArrowLeft :size="15" aria-hidden="true" /> Back to profile</NuxtLink>
+    <NuxtLink class="back" to="/"><ArrowLeft :size="15" aria-hidden="true" /> Back to profile</NuxtLink>
     <h1>Rules for AI coding agents</h1>
     <p class="intro">An agent reads files like these before it writes code. Open one to see its rules, a prompt to try and an example of the result.</p>
     <RuleEditor />

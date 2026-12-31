@@ -13,6 +13,7 @@ export default defineNuxtConfig({
   nitro: {
     prerender: {
       routes: [
+        '/skills', // no page links to it
         ...githubUsers.map(user => `/share/${user}.png`),
         ...readTeam(readFileSync(new URL('./Nheb-Panha.md', import.meta.url), 'utf8')).map(({ id }) => `/share/team/${id}.png`),
       ],

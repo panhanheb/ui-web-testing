@@ -4,7 +4,7 @@ import {
   MapPin, MessageCircle, Package, PencilRuler, Smartphone, Wrench,
 } from '@lucide/vue'
 
-const { work, team, services, tools, skills } = creator
+const { work, team, services, tools } = creator
 const serviceIcons = [Smartphone, PencilRuler, Package, Bot, Wrench]
 function memberPhoto(name: string | undefined, size: number) {
   const link = team.entries.find(member => member.label === name)?.socials.find(social => social.label === 'GitHub')
@@ -73,7 +73,6 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
           <PhoneMockup />
         </div>
       </div>
-      <a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Map © OpenStreetMap contributors</a>
     </header>
 
     <div class="profile details">
@@ -138,20 +137,6 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
           :columns="tools.columns" :rows="tools.rows"
         />
       </section>
-
-      <section id="workflows">
-        <h2>{{ skills.heading }}</h2>
-        <WorkflowDemo :intro="skills.intro" />
-        <div class="workflows">
-          <p>{{ skills.intro }}</p>
-          <ul class="skills">
-            <li v-for="skill in skills.entries" :key="skill.label">
-              <strong>{{ skill.label }}</strong>
-              <span>{{ skill.description }}</span>
-            </li>
-          </ul>
-        </div>
-      </section>
     </div>
 
     <footer id="footer">
@@ -174,7 +159,7 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
             </NuxtLink>
           </nav>
         </div>
-        <small><span>© {{ year }} {{ creator.name }}</span> <span>{{ creator.role }} in {{ creator.location }}</span></small>
+        <small><span>© {{ year }} {{ creator.name }}</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Maps © OpenStreetMap</a> <span>{{ creator.role }} in {{ creator.location }}</span></small>
       </div>
     </footer>
   </article>
@@ -221,8 +206,6 @@ article {
   opacity: .8;
   mask-image: radial-gradient(ellipse 50% 42% at 50% 38%, black 25%, transparent);
 }
-.map-credit { position: absolute; right: 14px; bottom: 6px; z-index: 10; padding: 4px; color: #aba096; font-size: 12px; font-weight: 450; }
-.map-credit:hover { color: white; }
 @media screen {
   header { color: #bec1ca; }
   header #creator-role { color: white; }
@@ -340,9 +323,6 @@ ul { list-style: none; padding: 0; margin: 0; }
   .services h3 { color: #f8efe5; font-size: 18px; }
   .services p { grid-column: 1 / -1; color: #d3c8bc; text-wrap: pretty; }
 
-  /* The demo replaces this list on screen. Only the list is printed. */
-  .workflows { display: none; }
-
   footer { background: var(--surface); border-top: 1px solid var(--line); font-size: 14px; }
   .footer-base {
     display: flex;
@@ -355,6 +335,8 @@ ul { list-style: none; padding: 0; margin: 0; }
   }
   footer h2 + p { margin-top: 8px; font-size: 16px; }
   footer small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; padding-block: 18px 28px; border-top: 1px solid var(--line); color: #aba096; font-size: 13px; }
+  footer small a { display: inline; font-size: inherit; font-weight: inherit; }
+  footer small a:hover { color: white; text-decoration: underline; text-underline-offset: 3px; }
   .social-links { display: flex; flex-wrap: wrap; gap: 8px; }
   .social-links a { gap: 10px; min-height: 48px; padding-inline: 18px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--card); }
   .social-links a:hover { border-color: #8a7259; background: #1f1a15; }
@@ -386,7 +368,6 @@ ul { list-style: none; padding: 0; margin: 0; }
   .intro { display: block; padding-top: 36px; padding-bottom: 26px; }
   .hero-map { top: auto; left: 50%; bottom: -80px; width: 560px; transform: translateX(-50%); }
   .intro > div:first-child::before { content: none; }
-  .map-credit { right: 0; left: 0; text-align: center; }
   .phone-stage {
     position: relative;
     height: clamp(380px, 112vw, 460px);
@@ -426,7 +407,7 @@ ul { list-style: none; padding: 0; margin: 0; }
 @page { size: A4; margin: 14mm; }
 @media print {
   /* The page has to fit on one sheet. */
-  nav, footer, .hero-map, .map-credit, #packages, .projects svg, .project-actions, .agents, .icon-tile { display: none !important; }
+  nav, footer, .hero-map, #packages, .projects svg, .project-actions, .agents, .icon-tile { display: none !important; }
   article {
     --accent: #5744c3;
     --line: #e4e5ef;
@@ -462,9 +443,5 @@ ul { list-style: none; padding: 0; margin: 0; }
   h3 { font-size: 10pt; }
   .services { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
   .services p { margin-top: 2px; }
-  .skills { margin-top: 8px; padding-left: 15px; list-style: disc; }
-  .skills li { margin-top: 4px; }
-  .skills li::marker { color: var(--accent); }
-  .skills span::before { content: ' — '; }
 }
 </style>

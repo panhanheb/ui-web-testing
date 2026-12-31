@@ -234,7 +234,6 @@ onBeforeUnmount(() => {
         </button>
       </article>
     </dialog>
-    <p class="tp-credit">Maps of Phnom Penh © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p>
   </div>
 </template>
 
@@ -370,12 +369,9 @@ onBeforeUnmount(() => {
   .tp *,.tp .tp-sheet[open] { animation:none!important; transition:none!important }
   .tp .tp-card:hover { transform:none }
 }
-.tp .tp-credit { margin-top:14px; color:#aba096; font-size:.8125rem; text-align:right }
-.tp-credit a { display:inline; text-decoration:underline; text-underline-offset:3px }
-.tp-credit a:hover { color:white }
 @media print {
   .tp { color:inherit; color-scheme:light }
-  .tp-cover,.tp .tp-card .tp-face,.tp .tp-cta,.tp-sheet,.tp .tp-credit { display:none }
+  .tp-cover,.tp .tp-card .tp-face,.tp .tp-cta,.tp-sheet { display:none }
   .tp-list { grid-template-columns:repeat(3,1fr); gap:8px 18px }
   .tp .tp-card { border:0; border-radius:0; background:none; overflow:visible }
   .tp .tp-card-info { padding:0 }

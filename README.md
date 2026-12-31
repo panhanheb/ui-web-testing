@@ -29,7 +29,7 @@ profile. Nheb Panha's comes from `creator.github` in `profile.ts`. Members witho
 its own address, such as `/team/nheb-panha`. The street maps
 behind the cards show six parts of Phnom Penh; the brightest gold points are its markets, museums and monuments.
 [`phnom-penh-map.mjs`](scripts/phnom-penh-map.mjs) draws them from OpenStreetMap into `public/img/phnom-penh`.
-The hero uses one of them too. The map license requires the credit lines in the hero and under the cards. `profiles` in `CreatorProfile.vue` fills it with their links and
+The hero uses one of them too. The map license requires the credit in the footer. `profiles` in `CreatorProfile.vue` fills it with their links and
 their **Selected work**; `about`, `skills` and `location` are optional and shown only for Nheb Panha so far.
 
 To add social links, put them after the role:
@@ -83,12 +83,9 @@ until someone points at a row or picks a layer. Edit `areaIcons`, `logos`, `stac
 icons, main tools and platform cards. To add a
 logo, save its SVG in `public/img/tech/`. The logos come from [Devicon](https://devicon.dev) (MIT).
 
-The **AI coding workflows** demo is [`WorkflowDemo.vue`](app/components/WorkflowDemo.vue). Visitors pick a workflow and
-switch a sample app screen between loading, success, empty and error. Each workflow has its own made-up screen in
-[`WorkflowScreen.vue`](app/components/WorkflowScreen.vue), drawn in HTML. Its color, bottom menu, lists and messages are in [`workflows.ts`](app/utils/workflows.ts). The names and descriptions come from the Markdown, and only that list is printed.
 The `/skills` page shows the example rules in `app/rules/` in an editor,
-[`RuleEditor.vue`](app/components/RuleEditor.vue). The demo quotes the first rule of each file. To add a workflow, add it to the
-Markdown, save a rule file named after it (`UI/UX design` is `ui-ux-design.md`) and add its sample screen to those two files.
+[`RuleEditor.vue`](app/components/RuleEditor.vue). No page links to it. To add a file, add its name to the **AI coding workflows** list
+in the Markdown, which only this page uses, and save a rule file named after it (`UI/UX design` is `ui-ux-design.md`).
 
 The repository links, the GitHub icons of the team and the footer icon open a page such as `/github/panhanheb`, drawn by
 [`GithubDashboard.vue`](app/components/GithubDashboard.vue), with links on to GitHub itself.
