@@ -51,6 +51,7 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
 <template>
   <article id="about" aria-labelledby="creator-role">
     <header class="relative isolate overflow-hidden bg-black border-b border-[#1c1c29]">
+      <img class="hero-map" src="/img/phnom-penh/2.svg" alt="" width="1040" height="1040">
       <div class="profile intro">
         <div class="relative z-10">
           <p class="location"><strong class="print-name">{{ creator.name }}</strong> <span><MapPin :size="15" aria-hidden="true" /> {{ creator.location }}</span></p>
@@ -72,6 +73,7 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
           <PhoneMockup />
         </div>
       </div>
+      <a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Map © OpenStreetMap contributors</a>
     </header>
 
     <div class="profile details">
@@ -204,10 +206,27 @@ article {
   width: min(68%, 1100px);
   transform: translateX(-50%);
 }
+/* Phnom Penh at night behind the phone, faded out before the text. */
+.hero-map {
+  position: absolute;
+  z-index: -1;
+  top: 46%;
+  left: calc(50% + min(23.5vw, 310px));
+  width: 800px;
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, -36%);
+  opacity: .8;
+  mask-image: radial-gradient(ellipse 50% 42% at 50% 38%, black 25%, transparent);
+}
+.map-credit { position: absolute; right: 14px; bottom: 6px; z-index: 10; padding: 4px; color: #9c9fb3; font-size: 12px; font-weight: 450; }
+.map-credit:hover { color: white; }
 @media screen {
   header { color: #bec1ca; }
   header #creator-role { color: white; }
   .print-name { display: none; }
+  /* Keeps the text clear of the map. */
+  .intro > div:first-child::before { position: absolute; z-index: -1; inset: -200px -50px -200px -100vw; background: linear-gradient(90deg, black calc(100% - 420px), #000c calc(100% - 150px), transparent); content: ''; pointer-events: none; }
 }
 h1, h2, p { margin: 0; }
 h1, h2, strong { color: var(--ink); }
@@ -343,6 +362,8 @@ ul { list-style: none; padding: 0; margin: 0; }
   .profile { width: min(90%, 760px); }
   .intro { grid-template-columns: 55% 45%; padding-block: 56px; }
   .phone-stage { width: 52%; left: 76%; }
+  .hero-map { left: 74%; }
+  .intro > div:first-child::before { right: -16px; background: linear-gradient(90deg, black calc(100% - 260px), #000c calc(100% - 70px), transparent); }
   .services { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .services li:nth-child(odd):last-child { grid-column: 1 / -1; }
   .projects .project { grid-template-columns: 55% 45%; }
@@ -354,7 +375,10 @@ ul { list-style: none; padding: 0; margin: 0; }
   nav { margin-top: 18px; }
 }
 @media screen and (max-width: 700px) {
-  .intro { display: block; padding-top: 36px; padding-bottom: 0; }
+  .intro { display: block; padding-top: 36px; padding-bottom: 26px; }
+  .hero-map { top: auto; left: 50%; bottom: -80px; width: 560px; transform: translateX(-50%); }
+  .intro > div:first-child::before { content: none; }
+  .map-credit { right: 0; left: 0; text-align: center; }
   .phone-stage {
     position: relative;
     height: clamp(380px, 112vw, 460px);
@@ -394,7 +418,7 @@ ul { list-style: none; padding: 0; margin: 0; }
 @page { size: A4; margin: 14mm; }
 @media print {
   /* The page has to fit on one sheet. */
-  nav, footer, #packages, .projects svg, .project-actions, .agents, .icon-tile { display: none !important; }
+  nav, footer, .hero-map, .map-credit, #packages, .projects svg, .project-actions, .agents, .icon-tile { display: none !important; }
   article {
     --accent: #5744c3;
     --line: #e4e5ef;

@@ -29,7 +29,7 @@ profile. Nheb Panha's comes from `creator.github` in `profile.ts`. Members witho
 its own address, such as `/#team/nheb-panha`. The street maps
 behind the cards show six parts of Phnom Penh; the brightest gold points are its markets, museums and monuments.
 [`phnom-penh-map.mjs`](scripts/phnom-penh-map.mjs) draws them from OpenStreetMap into `public/img/phnom-penh`.
-The map license requires the credit line under the cards. `profiles` in `CreatorProfile.vue` fills it with their links and
+The hero uses one of them too. The map license requires the credit lines in the hero and under the cards. `profiles` in `CreatorProfile.vue` fills it with their links and
 their **Selected work**; `about`, `skills` and `location` are optional and shown only for Nheb Panha so far.
 
 To add social links, put them after the role:
