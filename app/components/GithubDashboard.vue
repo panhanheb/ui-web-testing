@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowUpRight, BadgeCheck, BookMarked, Building2, CalendarDays, MapPin, Users } from '@lucide/vue'
+import { ArrowLeft, ArrowUpRight, BadgeCheck, BookMarked, Building2, CalendarDays, MapPin, Trophy, Users } from '@lucide/vue'
 import type { InternalApi } from 'nitropack'
 
 type Profile = InternalApi['/api/github/:user']['get']
@@ -16,12 +16,22 @@ function show(date: string, form: 'day' | 'full' | 'month' = 'day') {
 const plural = (count: number, word: string) => `${count.toLocaleString('en-US')} ${word}${count === 1 ? '' : 's'}`
 
 const today = computed(() => props.profile.updated.slice(0, 10))
+const ranking = computed(() => props.profile.ranking)
+const rankingPage = `https://topcontributor.dev/users/${props.profile.user}`
+const homeRank = computed(() => {
+  const country = ranking.value?.country
+  if (country) return `Rank ${country.rank} of ${country.people} in ${country.name}`
+  return ranking.value?.year ? `Rank ${ranking.value.year} of ${ranking.value.people}` : ''
+})
+/** A rank when the person has one, otherwise the dates the number covers. */
+const rankOr = (period: 'day' | 'week' | 'month' | 'year' | 'total', dates: string) =>
+  ranking.value?.[period] ? `Rank ${ranking.value[period]} of ${ranking.value.people}` : dates
 const stats = computed(() => [
-  { label: '24h', value: props.profile.day.count.toLocaleString('en-US'), note: `${show(props.profile.day.from)} – ${show(today.value)}` },
-  { label: '7 days', value: props.profile.week.count.toLocaleString('en-US'), note: `Since ${show(props.profile.week.from)}` },
-  { label: '1 month', value: props.profile.month.count.toLocaleString('en-US'), note: `Since ${show(props.profile.month.from)}` },
-  { label: '1 year', value: props.profile.year.count.toLocaleString('en-US'), note: `Since ${show(props.profile.year.from, 'full')}` },
-  { label: 'Total', value: props.profile.total.toLocaleString('en-US'), note: `Since ${show(props.profile.joined, 'month')}` },
+  { label: '24h', value: props.profile.day.count.toLocaleString('en-US'), note: rankOr('day', `${show(props.profile.day.from)} – ${show(today.value)}`) },
+  { label: '7 days', value: props.profile.week.count.toLocaleString('en-US'), note: rankOr('week', `Since ${show(props.profile.week.from)}`) },
+  { label: '1 month', value: props.profile.month.count.toLocaleString('en-US'), note: rankOr('month', `Since ${show(props.profile.month.from)}`) },
+  { label: '1 year', value: props.profile.year.count.toLocaleString('en-US'), note: rankOr('year', `Since ${show(props.profile.year.from, 'full')}`) },
+  { label: 'Total', value: props.profile.total.toLocaleString('en-US'), note: rankOr('total', `Since ${show(props.profile.joined, 'month')}`) },
   { label: 'Current streak', value: plural(props.profile.streak, 'day'), note: 'Days in a row' },
 ])
 const active = computed(() => props.profile.days.filter(day => day.count).length)
@@ -78,6 +88,7 @@ onMounted(() => { if (calendar.value) calendar.value.scrollLeft = calendar.value
           <BookMarked :size="14" aria-hidden="true" /> {{ repository.name }} <ArrowUpRight :size="14" aria-hidden="true" />
         </a>
         <ul class="facts">
+          <li v-if="homeRank"><Trophy :size="15" class="trophy" aria-hidden="true" /> <a :href="rankingPage" target="_blank" rel="noopener">{{ homeRank }}</a></li>
           <li v-for="fact in facts" :key="fact.text!"><component :is="fact.icon" :size="15" aria-hidden="true" /> {{ fact.text }}</li>
           <li><i class="dot" :class="{ idle: !active }" aria-hidden="true" /> Active {{ active }} of the last {{ profile.days.length }} days</li>
         </ul>
@@ -90,6 +101,16 @@ onMounted(() => { if (calendar.value) calendar.value.scrollLeft = calendar.value
             <dd><strong>{{ stat.value }}</strong> <span>{{ stat.note }}</span></dd>
           </div>
         </dl>
+
+        <section v-if="profile.achievements.length" class="card">
+          <h2>Achievements</h2>
+          <ul class="achievements">
+            <li v-for="item in profile.achievements" :key="item.name">
+              <span class="badge"><img :src="item.image" alt="" width="72" height="72" loading="lazy"><b v-if="item.times > 1"><span class="sr-only">Earned at level </span>x{{ item.times }}</b></span>
+              {{ item.name }}
+            </li>
+          </ul>
+        </section>
 
         <section class="card year">
           <h2>{{ plural(profile.year.count, 'contribution') }} in the past year</h2>
@@ -107,6 +128,21 @@ onMounted(() => { if (calendar.value) calendar.value.scrollLeft = calendar.value
             <p><strong>{{ shownDay.count }}</strong> {{ shownDay.count === 1 ? 'contribution' : 'contributions' }} on {{ weekdays[weekday(shownDay.date)] }}, {{ show(shownDay.date, 'full') }}</p>
             <p class="scale" aria-hidden="true">Less <i v-for="level in 5" :key="level" :data-level="level - 1" /> More</p>
           </div>
+        </section>
+
+        <section v-if="ranking?.nearby.length" class="card">
+          <div class="chart-head">
+            <h2>Ranked near {{ profile.name }}{{ ranking.country ? ` in ${ranking.country.name}` : '' }}</h2>
+            <p>Contributions in the past year</p>
+          </div>
+          <ol class="nearby">
+            <li v-for="person in ranking.nearby" :key="person.login">
+              <a :href="`https://topcontributor.dev/users/${person.login}`" target="_blank" rel="noopener">
+                <img :src="person.photo" alt="" width="40" height="40" loading="lazy">
+                <span><strong>{{ person.name }}</strong> Rank {{ person.rank }} · {{ person.count.toLocaleString('en-US') }}<span class="sr-only"> contributions</span></span>
+              </a>
+            </li>
+          </ol>
         </section>
 
         <div class="charts">
@@ -130,7 +166,7 @@ onMounted(() => { if (calendar.value) calendar.value.scrollLeft = calendar.value
             </ol>
           </section>
         </div>
-        <p class="note">Updated {{ show(today, 'full') }}, {{ profile.updated.slice(11, 16) }} UTC. Counts come from GitHub. Each period is today so far plus the days before it.</p>
+        <p class="note">Updated {{ show(today, 'full') }}, {{ profile.updated.slice(11, 16) }} UTC. Counts come from GitHub. Each period is today so far plus the days before it.<template v-if="ranking"> Ranks are among the {{ ranking.people }} people listed on <a :href="rankingPage" target="_blank" rel="noopener">TopContributor</a>.</template></p>
       </div>
     </div>
   </div>
@@ -164,7 +200,7 @@ h2 { font-size: 16px; font-weight: 640; letter-spacing: -.01em; }
 .verified { display: inline-block; width: .8em; height: .8em; vertical-align: -.08em; fill: #0866ff; stroke: #0866ff; }
 .verified :deep(path:last-child) { fill: none; stroke: white; stroke-width: 2.6; }
 h1 { margin-top: 18px; font-size: 24px; font-weight: 640; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.bio { margin-top: 14px; color: var(--ink); line-height: 1.5; text-wrap: pretty; }
+.bio { margin-top: 14px; color: var(--ink); line-height: 1.5; text-wrap: pretty; white-space: pre-line; overflow-wrap: anywhere; }
 .visit { display: flex; min-height: 42px; margin-top: 18px; padding-inline: 14px; border-radius: 21px; color: #14141d; background: white; }
 .visit:hover { background: #dedfe5; }
 .visit.repository { margin-top: 8px; border: 1px solid #3a3a46; color: white; background: #1f1f26; }
@@ -173,6 +209,15 @@ h1 { margin-top: 18px; font-size: 24px; font-weight: 640; line-height: 1.2; lett
 .facts li { display: flex; align-items: center; gap: 10px; }
 .dot { flex: none; width: 7px; height: 7px; margin-inline: 4px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; }
 .dot.idle { background: #6b6e80; box-shadow: none; }
+
+.trophy { color: #ffc84a; }
+.facts a, .note a { display: inline; color: var(--ink); text-decoration: underline; text-decoration-color: #ffffff50; text-underline-offset: 3px; }
+.facts a:hover, .note a:hover { text-decoration-color: currentColor; }
+.achievements { display: flex; flex-wrap: wrap; gap: 16px 24px; margin-top: 16px; }
+.achievements li { display: grid; justify-items: center; gap: 8px; width: 96px; color: var(--ink); font-size: 13px; line-height: 1.35; text-align: center; align-content: start; }
+.badge { position: relative; }
+.badge img { display: block; width: 72px; height: 72px; }
+.badge b { position: absolute; right: -6px; bottom: 0; padding: 1px 8px; border-radius: 10px; color: #2a1505; background: #f0b48a; font-size: 12px; font-weight: 680; }
 
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; overflow: hidden; padding: 0; background: var(--line); }
 .stats > div { padding: 18px 20px; background: #18181e; }
@@ -198,7 +243,8 @@ h1 { margin-top: 18px; font-size: 24px; font-weight: 640; line-height: 1.2; lett
 .scale i:first-of-type { margin-left: 5px; }
 .scale i:last-of-type { margin-right: 5px; }
 
-.chart-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.chart-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; }
+.chart-head h2 { overflow-wrap: anywhere; }
 .chart-head p { font-size: 13px; text-align: right; }
 .chart-head strong { margin-left: 4px; font-size: 15px; }
 .bars { display: flex; margin-top: 18px; }
@@ -208,6 +254,12 @@ h1 { margin-top: 18px; font-size: 24px; font-weight: 640; line-height: 1.2; lett
 .top .track i { background: var(--bar); }
 .bars li:hover .track i { background: #9be2ff; }
 .tick { display: flex; justify-content: center; height: 18px; margin-top: 8px; font-size: 12px; line-height: 18px; white-space: nowrap; }
+.nearby { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; margin: 12px -8px -8px; }
+.nearby a { display: flex; align-items: center; justify-content: flex-start; gap: 12px; min-height: 56px; padding: 8px; border-radius: 14px; color: var(--quiet); font-size: 13px; line-height: 1.4; text-align: left; white-space: normal; }
+.nearby a:hover { background: #1f1f26; }
+.nearby img { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.nearby a > span { min-width: 0; font-variant-numeric: tabular-nums; }
+.nearby strong { display: block; font-size: 15px; font-weight: 620; overflow-wrap: anywhere; }
 .note { font-size: 13px; text-align: center; text-wrap: balance; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -216,9 +268,16 @@ h1 { margin-top: 18px; font-size: 24px; font-weight: 640; line-height: 1.2; lett
   .dashboard { padding-top: 24px; }
 }
 @media (max-width: 560px) {
+  .nearby { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .nearby a { gap: 10px; }
+  .nearby img { width: 36px; height: 36px; }
+  .nearby strong { font-size: 14px; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stats > div { padding: 15px 16px; }
   .charts { grid-template-columns: minmax(0, 1fr); }
   .card:not(.stats) { padding: 18px; }
+}
+@media (max-width: 360px) {
+  .nearby { grid-template-columns: minmax(0, 1fr); }
 }
 </style>

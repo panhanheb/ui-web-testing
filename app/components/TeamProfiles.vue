@@ -281,10 +281,12 @@ onBeforeUnmount(clearNotice)
   font:inherit; color:inherit; margin:auto; padding:0; border:1px solid var(--rule);
   border-radius:28px; width:min(94%,33.5rem); max-width:100%;
   max-height:92vh; max-height:92dvh; background:var(--panel); overflow:auto;
-  box-shadow:0 28px 130px #0009; scrollbar-width:thin; overscroll-behavior:contain; scroll-padding-top:76px;
+  box-shadow:0 28px 130px #0009; scrollbar-width:none; overscroll-behavior:contain; scroll-padding-top:76px;
 }
 .tp-sheet::backdrop { background:#030305bd; backdrop-filter:blur(9px) }
 .tp-sheet[open] { animation:tp-enter .26s cubic-bezier(.18,.8,.3,1) }
+/* A system scrollbar would cut off the rounded corners. */
+.tp-sheet::-webkit-scrollbar { display:none }
 .tp-sheet article { position:relative; overflow-wrap:anywhere }
 .tp-tools { display:flex; align-items:center; gap:9px; padding:13px 18px; position:sticky; top:0; z-index:4; background:linear-gradient(#0c0c11ba,transparent) }
 .tp-tools.tp-scrolled { background:#111119f7; box-shadow:0 1px #ffffff14; backdrop-filter:blur(10px) }

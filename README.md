@@ -92,7 +92,8 @@ The repository links, the GitHub icons of the team and the footer icon open a pa
 [`[user].get.ts`](server/api/github/%5Buser%5D.get.ts) reads the public profile and contribution calendar. With
 `npm run build` the numbers refresh about every ten minutes. With `npm run generate` they are saved when the site is built, so
 rebuild to update them. Add new accounts to [`githubUsers.ts`](shared/utils/githubUsers.ts). If GitHub refuses
-the profile lookup, the page leaves out the bio and follower details. To raise its limit, set `NUXT_GITHUB_TOKEN` to a token without any permissions.
+the profile lookup, the page leaves out the bio and follower details. People without a GitHub bio get the first paragraph of their profile README instead.
+Achievements come from the person's GitHub page. Ranks and the people ranked nearby come from [TopContributor](https://topcontributor.dev), a public leaderboard; people who aren't on it have no rank. To raise its limit, set `NUXT_GITHUB_TOKEN` to a token without any permissions.
 
 To refresh the PDF after editing the Markdown, open `/about`, use the browser's
 Print command and save as A4 with browser headers and footers off.
