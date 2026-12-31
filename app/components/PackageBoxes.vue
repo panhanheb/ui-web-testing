@@ -101,37 +101,37 @@ const view = computed(() => {
 
 <style scoped>
 .boxes { display: block; width: 100%; height: auto; fill: none; stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; }
-.floor { fill: #0c0c13; stroke: #262634; }
-.box { --edge: #56566f; --draw: #9a98b4; --name: #c9cad6; cursor: pointer; }
+.floor { fill: #0b0a09; stroke: #2e2620; }
+.box { --edge: #6b5b4c; --draw: #ab9a88; --name: #d3c8bc; cursor: pointer; }
 .body { transition: transform .38s cubic-bezier(.2, .8, .25, 1); }
 .body path, .body rect, .body circle, .body text { transition: fill .2s, stroke .2s; }
-.seat { fill: #08080d; stroke: #232330; }
-.top { fill: #1d1d2a; stroke: var(--edge); }
-.left { fill: #161621; stroke: var(--edge); }
-.right { fill: #101018; stroke: var(--edge); }
+.seat { fill: #080706; stroke: #2a231d; }
+.top { fill: #1f1a16; stroke: var(--edge); }
+.left { fill: #171310; stroke: var(--edge); }
+.right { fill: #100d0b; stroke: var(--edge); }
 .art { stroke: var(--draw); }
 .art .bold { stroke-width: 2.4; }
 .art .solid { fill: var(--draw); stroke: none; }
-.art .plate { fill: #29293a; }
-.art .spot { fill: #cfcde0; stroke: none; }
-.art .bright { stroke: #cfcde0; stroke-width: 2.4; }
-.art .cut { fill: #1d1d2a; stroke: none; }
-.art .cut-line { stroke: #1d1d2a; stroke-width: 3; }
+.art .plate { fill: #302720; }
+.art .spot { fill: #dccfc0; stroke: none; }
+.art .bright { stroke: #dccfc0; stroke-width: 2.4; }
+.art .cut { fill: #1f1a16; stroke: none; }
+.art .cut-line { stroke: #1f1a16; stroke-width: 3; }
 text { fill: var(--name); stroke: none; font-weight: 640; }
 .name { font-size: 13px; letter-spacing: .01em; }
 .art text { fill: var(--draw); font-size: 10px; }
-.box:is(:hover, .hover) { --edge: #8d8aa8; --draw: #c4c1dc; --name: white; }
+.box:is(:hover, .hover) { --edge: #a68c72; --draw: #dccab6; --name: white; }
 .box:is(:hover, .hover) .body { transform: translateY(-6px); }
-.box.on { --edge: #a896ff; --draw: #cbbfff; --name: white; }
+.box.on { --edge: #e6bd94; --draw: #f0d3b2; --name: white; }
 .box.on .body { transform: translateY(-24px); }
-.box.on .seat { fill: #a896ff30; stroke: #a896ff; }
-.box.on .top { fill: #37306a; }
-.box.on .left { fill: #2a2452; }
-.box.on .right { fill: #1c1936; }
-.box.on .art .plate { fill: #4b4190; }
+.box.on .seat { fill: #e6bd9430; stroke: #e6bd94; }
+.box.on .top { fill: #49341f; }
+.box.on .left { fill: #372716; }
+.box.on .right { fill: #261a0f; }
+.box.on .art .plate { fill: #6e4f33; }
 .box.on .art .spot { fill: white; }
 .box.on .art .bright { stroke: white; }
-.box.on .art .cut { fill: #37306a; }
-.box.on .art .cut-line { stroke: #37306a; }
+.box.on .art .cut { fill: #49341f; }
+.box.on .art .cut-line { stroke: #49341f; }
 @media (prefers-reduced-motion: reduce) { .body, .body * { transition: none; } }
 </style>

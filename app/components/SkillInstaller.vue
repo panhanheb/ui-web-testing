@@ -127,7 +127,7 @@ async function copyCommand() {
   padding: 0;
   background: var(--card);
   color: var(--ink);
-  border: 1px solid #36364b;
+  border: 1px solid var(--edge, #36364b);
   border-radius: 18px;
   box-shadow: 0 24px 80px #0009;
   font-size: 14px;
@@ -138,7 +138,7 @@ async function copyCommand() {
 .install-panel { display: grid; gap: 22px; padding: clamp(18px, 5vw, 28px); }
 .install-heading, .skill-heading { display: flex; align-items: center; gap: 12px; }
 .terminal, .close { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; }
-.terminal { background: #1e1938; color: var(--accent); }
+.terminal { background: var(--tile, #1e1938); color: var(--accent); }
 h2 { font-size: 24px; line-height: 1.2; letter-spacing: -.04em; }
 .close { margin-left: auto; color: #b4b7c7; }
 .close:hover { background: var(--line); color: white; }
@@ -154,9 +154,9 @@ select {
   width: 100%;
   height: 44px;
   padding: 0 32px 0 12px;
-  border: 1px solid #39394d;
+  border: 1px solid var(--edge, #39394d);
   border-radius: 10px;
-  background: #1a1a26;
+  background: var(--tile, #1a1a26);
   color: inherit;
   font: 520 14px 'DM Sans Variable', system-ui, sans-serif;
   cursor: pointer;
@@ -170,7 +170,7 @@ code {
   border-radius: 10px;
   background: var(--surface);
   border: 1px solid var(--line);
-  color: #c9bcff;
+  color: var(--code, #c9bcff);
   font: 13px/1.65 ui-monospace, monospace;
   overflow-wrap: anywhere;
   text-wrap: balance;

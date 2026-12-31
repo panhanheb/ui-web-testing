@@ -61,16 +61,16 @@ const panel = computed(() => panels[props.label ?? '']
 }
 .panel.active { transform: rotateX(5deg) rotateY(-12deg) rotateZ(1deg); }
 .edge, .face { position: absolute; inset: 0; border-radius: 2em; }
-.edge { background: #4b4b5c; transform: translateZ(calc(var(--layer) * -.2em)); }
-.edge:first-child { background: #9a9aae; }
-.edge:nth-child(5) { background: #22222c; }
+.edge { background: #5c4c3e; transform: translateZ(calc(var(--layer) * -.2em)); }
+.edge:first-child { background: #b89a7c; }
+.edge:nth-child(5) { background: #261f19; }
 .face {
   display: flex;
   flex-direction: column;
   gap: .7em;
   padding: 1.5em;
-  border: .4em solid #08080c;
-  background: #14141d;
+  border: .4em solid #080706;
+  background: #12100e;
   box-shadow: inset 0 0 0 1px #ffffff1c;
 }
 .panel svg { width: 1.6em; height: 1.6em; }
@@ -85,7 +85,7 @@ const panel = computed(() => panels[props.label ?? '']
   border-radius: 1.1em;
   background: #ffffff0f;
 }
-.icon { display: grid; place-items: center; width: 2.3em; height: 2.3em; border-radius: .7em; color: var(--accent); background: #1e1938; }
+.icon { display: grid; place-items: center; width: 2.3em; height: 2.3em; border-radius: .7em; color: var(--accent); background: #1f1710; }
 .panel .icon svg { width: 1.4em; height: 1.4em; }
 .name { flex: 1; font-size: 1.25em; font-weight: 600; white-space: nowrap; }
 .check { color: var(--accent); }
@@ -101,7 +101,7 @@ const panel = computed(() => panels[props.label ?? '']
   padding: .9em 1.3em;
   border-radius: 1.3em;
   font-weight: 700;
-  background: #30303d;
+  background: #3a2f26;
   box-shadow: 0 1.4em 2.6em #05030f80, inset 0 0 0 1px #ffffff38;
   transform: translateZ(3.4em);
 }

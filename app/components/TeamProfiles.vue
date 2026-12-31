@@ -240,7 +240,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .tp {
-  --panel:#111119; --rule:#232333; --glow:168,150,255; --ink:#c9bcff; --ink2:#6d5bd0; --muted:#b4b7c7; --accent:#a896ff;
+  --panel:#100e0c; --rule:#332b24; --glow:230,189,148; --ink:#f0d3b2; --ink2:#8a6440; --muted:#bfb5aa; --accent:#e6bd94;
   --pad:clamp(22px,2.6vw,32px);
   color:#fbfbfd; color-scheme:dark; line-height:1.45; font-family:inherit; text-align:left;
 }
@@ -265,7 +265,7 @@ onBeforeUnmount(() => {
 .tp-cover { display:block; position:absolute; inset:0; overflow:hidden; border-radius:inherit }
 .tp-cover img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .65s cubic-bezier(.2,.7,.25,1) }
 .tp-cover::after { content:''; position:absolute; inset:-1px; background:
-  linear-gradient(transparent 18%,#111119d9 54%,#111119f5 74%,#111119) }
+  linear-gradient(transparent 18%,#100e0cd9 54%,#100e0cf5 74%,#100e0c) }
 .tp .tp-card-info { position:relative; z-index:1; width:100%; display:flex; flex-direction:column; flex:1; align-items:flex-start; padding:clamp(142px,13.4vw,172px) var(--pad) 0 }
 .tp-face {
   position:relative; --size:clamp(94px,8.65vw,114px); width:var(--size); height:var(--size);
@@ -303,14 +303,14 @@ onBeforeUnmount(() => {
 /* A system scrollbar would cut off the rounded corners. */
 .tp-sheet::-webkit-scrollbar { display:none }
 .tp-sheet article { position:relative; overflow-wrap:anywhere }
-.tp-tools { display:flex; align-items:center; gap:9px; padding:13px 18px; position:sticky; top:0; z-index:4; background:linear-gradient(#0c0c11ba,transparent) }
-.tp-tools.tp-scrolled { background:#111119f7; box-shadow:0 1px #ffffff14; backdrop-filter:blur(10px) }
+.tp-tools { display:flex; align-items:center; gap:9px; padding:13px 18px; position:sticky; top:0; z-index:4; background:linear-gradient(#0b0a09ba,transparent) }
+.tp-tools.tp-scrolled { background:#100e0cf7; box-shadow:0 1px #ffffff14; backdrop-filter:blur(10px) }
 .tp-tools button {
-  height:44px; border:1px solid #ffffff25; background:#101014c9; backdrop-filter:blur(14px);
+  height:44px; border:1px solid #ffffff25; background:#100d0bc9; backdrop-filter:blur(14px);
   border-radius:50px; display:inline-flex; justify-content:center; align-items:center;
   gap:8px; font-size:.93rem; font-weight:600;
 }
-.tp-tools button:hover { background:#313139 }
+.tp-tools button:hover { background:#352c23 }
 .tp-tools .tp-back { padding:0 16px; margin-right:auto }
 .tp-tools .tp-round { width:44px }
 .tp-tools .tp-icon { width:18px; height:18px }
@@ -326,16 +326,16 @@ onBeforeUnmount(() => {
 .tp-location .tp-icon { width:16px; height:16px }
 .tp-actions { display:flex; flex-wrap:wrap; align-items:stretch; gap:10px; margin-top:20px }
 .tp-actions :is(button,a) {
-  background:#1c1c2a; border:1px solid #3a3a4e; border-radius:13px; display:flex; justify-content:center;
+  background:#1f1a15; border:1px solid #44382d; border-radius:13px; display:flex; justify-content:center;
   align-items:center; flex:1 1 40%; min-height:46px; font-size:.98rem; padding:9px 12px; gap:9px; font-weight:650;
 }
 .tp-actions .tp-primary { background:#fafafa; color:#111115; border-color:transparent }
 .tp-actions :is(a,button):hover { color:#0a0a0f; background:var(--ink); border-color:transparent }
 .tp-block { margin-top:22px }
 .tp-block h3 { font-size:1.08rem; font-weight:690; letter-spacing:-.026em; margin:0 0 8px }
-.tp-block p { font-size:.99rem; line-height:1.55; color:#c3c3cd }
+.tp-block p { font-size:.99rem; line-height:1.55; color:#cbc2b8 }
 .tp-tags { display:flex; flex-wrap:wrap; gap:7px }
-.tp-tags li { padding:5px 13px; font-size:.88rem; font-weight:510; border-radius:24px; background:#1c1c2a; border:1px solid #3a3a4e }
+.tp-tags li { padding:5px 13px; font-size:.88rem; font-weight:510; border-radius:24px; background:#1f1a15; border:1px solid #44382d }
 .tp .tp-project {
   display:flex; align-items:center; gap:13px; min-height:50px; font-weight:640;
   font-size:.99rem; line-height:1.32; padding:4px 0;
@@ -354,7 +354,7 @@ onBeforeUnmount(() => {
 .tp .tp-next:focus-visible { outline-offset:-5px }
 .tp-notice:not(:empty) { position:fixed; z-index:6; top:12px; left:50%; transform:translateX(-50%); color:#16171d; font-weight:650; font-size:.87rem; background:#fff; border-radius:22px; padding:9px 15px; box-shadow:0 4px 18px #0004 }
 .tp-manual { position:relative; z-index:2; display:block; padding:10px var(--pad) 24px; font-size:.87rem; background:var(--panel) }
-.tp-manual input { display:block; width:100%; margin-top:8px; border:1px solid #62626c; color:white; background:#070709; font-size:1rem; padding:11px; border-radius:9px }
+.tp-manual input { display:block; width:100%; margin-top:8px; border:1px solid #6b5f53; color:white; background:#070709; font-size:1rem; padding:11px; border-radius:9px }
 .tp-manual + .tp-details { margin-top:0 }
 :global(html:has(.tp-sheet[open])) { overflow:hidden; scrollbar-gutter:stable }
 @media(max-width:640px) {
@@ -370,7 +370,7 @@ onBeforeUnmount(() => {
   .tp *,.tp .tp-sheet[open] { animation:none!important; transition:none!important }
   .tp .tp-card:hover { transform:none }
 }
-.tp .tp-credit { margin-top:14px; color:#9c9fb3; font-size:.8125rem; text-align:right }
+.tp .tp-credit { margin-top:14px; color:#aba096; font-size:.8125rem; text-align:right }
 .tp-credit a { display:inline; text-decoration:underline; text-underline-offset:3px }
 .tp-credit a:hover { color:white }
 @media print {

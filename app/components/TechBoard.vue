@@ -166,57 +166,57 @@ h3 { color: var(--ink); font-size: 16px; font-weight: 620; line-height: 1.3; }
 table { width: 100%; border-spacing: 0; text-align: left; font-size: 15px; }
 th, td { padding: 0; }
 tbody th { color: var(--ink); font-weight: 620; }
-/* The same panel as the packages above. */
+/* The same panel as the packages, in the gold of the service cards. */
 @media screen {
-  .board { --muted: #9c9fb3; padding: 4px; border: 1px solid var(--line); border-radius: 20px; background: #14141d; font-size: 14px; line-height: 1.45; }
+  .board { --ink: #f8efe5; --muted: #aba096; --line: #332b24; --edge: #44382d; padding: 4px; border: 1px solid var(--line); border-radius: 20px; background: #12100e; font-size: 14px; line-height: 1.45; }
   .bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 13px; padding: 12px 16px; }
   .bar p, .platforms p { color: var(--muted); }
   .photo { border-radius: 50%; object-fit: cover; }
   .who { flex: 1; min-width: 0; }
   .count { display: flex; gap: 8px; }
-  .count span { padding: 7px 13px; border: 1px solid var(--edge); border-radius: 10px; background: #1c1c28; }
+  .count span { padding: 7px 13px; border: 1px solid var(--edge); border-radius: 10px; background: #1f1a15; }
   .count strong { font-weight: 620; }
   .foot { justify-content: space-between; }
-  .tile { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border: 1px solid var(--edge); border-radius: 10px; color: #cfc6ff; background: #1c1c28; }
+  .tile { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border: 1px solid var(--edge); border-radius: 10px; color: #e6bd94; background: #1f1a15; }
   .light { filter: brightness(0) invert(1); }
 
   .main { display: grid; grid-template: 1fr auto / minmax(0, 420px) minmax(0, 1fr); gap: 4px; }
-  .stage, table, .platforms > div { border: 1px solid var(--line); border-radius: 14px; background: #0e0e16; }
-  .stage { grid-row: 1 / 3; display: flex; flex-direction: column; padding: 14px 16px; background: radial-gradient(ellipse 75% 60% at 50% 45%, #1b1930, #0e0e16); }
+  .stage, table, .platforms > div { border: 1px solid var(--line); border-radius: 14px; background: #0a0909; }
+  .stage { grid-row: 1 / 3; display: flex; flex-direction: column; padding: 14px 16px; background: radial-gradient(ellipse 75% 60% at 50% 45%, #211913, #0a0909); }
   .stage svg { display: block; width: min(100%, 390px); height: auto; margin: auto; fill: none; stroke-width: 1.2; stroke-linejoin: round; }
   .stage p { color: var(--muted); font-size: 13px; }
   .layer { cursor: pointer; transition: transform .5s cubic-bezier(.2, .8, .25, 1); }
-  .layer path { stroke: #56566f; transition: fill .3s, stroke .3s, fill-opacity .3s; }
-  .layer .top { fill: #1d1d2a; }
-  .layer .left { fill: #161621; }
-  .layer .right { fill: #101018; }
-  .layer text { fill: #c9cad6; font-weight: 640; }
+  .layer path { stroke: #6b5b4c; transition: fill .3s, stroke .3s, fill-opacity .3s; }
+  .layer .top { fill: #1f1a16; }
+  .layer .left { fill: #171310; }
+  .layer .right { fill: #100d0b; }
+  .layer text { fill: #d3c8bc; font-weight: 640; }
   .layer .name { font-size: 12.5px; }
-  .layer:hover path { stroke: #8d8aa8; }
+  .layer:hover path { stroke: #a68c72; }
   .lid { opacity: 0; pointer-events: none; transition: transform .5s cubic-bezier(.2, .8, .25, 1), opacity .3s; }
   .lid.on { opacity: 1; }
-  .lid rect { fill: #4b4190; stroke: #8f7ff0; }
+  .lid rect { fill: #6e4f33; stroke: #d3a478; }
   .lid text { fill: white; font-size: 15px; font-weight: 640; }
   /* The stack opens at the picked layer. The ones above it turn to glass, so its lid can be read. */
   .layer.above { transform: translateY(-32px); }
   .low { transform: translateY(32px); }
-  .layer.above path { stroke: #3b3b50; fill-opacity: .06; }
-  .layer.above .name { fill: #85889c; }
-  .layer.on path { stroke: #a896ff; }
-  .layer.on .top { fill: #37306a; }
-  .layer.on .left { fill: #2a2452; }
-  .layer.on .right { fill: #1c1936; }
+  .layer.above path { stroke: #4a3e33; fill-opacity: .06; }
+  .layer.above .name { fill: #968a7e; }
+  .layer.on path { stroke: #e6bd94; }
+  .layer.on .top { fill: #49341f; }
+  .layer.on .left { fill: #372716; }
+  .layer.on .right { fill: #261a0f; }
   .layer.on .name { fill: white; }
 
   table { display: block; padding: 12px; }
   tbody { display: grid; grid-auto-rows: 1fr; gap: 6px; height: 100%; }
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  tbody tr { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 8px 14px 8px 9px; border: 1px solid var(--line); border-radius: 12px; background: #12121b; transition: background-color .3s, border-color .3s; }
-  tbody tr.active { border-color: #6d62a8; background: #211e36; }
+  tbody tr { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 8px 14px 8px 9px; border: 1px solid var(--line); border-radius: 12px; background: #100e0c; transition: background-color .3s, border-color .3s; }
+  tbody tr.active { border-color: #92704f; background: #251b12; }
   tbody th { display: flex; flex: none; align-items: center; gap: 12px; width: 212px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chips li { display: flex; align-items: center; gap: 7px; min-height: 30px; padding: 3px 11px; border: 1px solid var(--edge); border-radius: 9px; color: #dedfe5; background: #1c1c28; font-size: 13.5px; font-weight: 560; transition: background-color .3s, border-color .3s; }
-  .active .chips li { border-color: #5a4f96; color: white; background: #2f2a52; }
+  .chips li { display: flex; align-items: center; gap: 7px; min-height: 30px; padding: 3px 11px; border: 1px solid var(--edge); border-radius: 9px; color: #e6ddd3; background: #1f1a15; font-size: 13.5px; font-weight: 560; transition: background-color .3s, border-color .3s; }
+  .active .chips li { border-color: #745638; color: white; background: #3a2a1b; }
 
   .platforms { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
   .platforms > div { display: grid; grid-template-columns: auto 1fr; align-content: start; align-items: center; gap: 12px; padding: 14px; }

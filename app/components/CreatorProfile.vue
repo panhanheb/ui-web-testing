@@ -182,11 +182,13 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
 
 <style scoped>
 article {
-  --accent: #a896ff;
-  --line: #232333;
-  --card: #111119;
-  color: #b4b7c7;
-  --edge: #3a3a4e;
+  --accent: #e6bd94;
+  --tile: #1f1710;
+  --code: #f0d3b2;
+  --line: #332b24;
+  --card: #100e0c;
+  color: #bfb5aa;
+  --edge: #44382d;
   --radius: 16px;
   overflow-x: clip;
   font-size: 16px;
@@ -219,7 +221,7 @@ article {
   opacity: .8;
   mask-image: radial-gradient(ellipse 50% 42% at 50% 38%, black 25%, transparent);
 }
-.map-credit { position: absolute; right: 14px; bottom: 6px; z-index: 10; padding: 4px; color: #9c9fb3; font-size: 12px; font-weight: 450; }
+.map-credit { position: absolute; right: 14px; bottom: 6px; z-index: 10; padding: 4px; color: #aba096; font-size: 12px; font-weight: 450; }
 .map-credit:hover { color: white; }
 @media screen {
   header { color: #bec1ca; }
@@ -244,14 +246,14 @@ h1, h2, strong { color: var(--ink); }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .actions > *, .actions a { border-radius: 10px; }
 .actions a { padding: 0 17px; height: 44px; }
-.actions .primary-action { color: #14141d; background: #f4f4f8; }
-.actions .primary-action:hover { background: #dedfe5; }
-.actions .secondary-action { color: white; background: #14141d; border: 1px solid var(--edge); }
-.actions .secondary-action:hover { background: #1c1c2a; border-color: #6a6a85; }
+.actions .primary-action { color: #12100e; background: #f4f4f8; }
+.actions .primary-action:hover { background: #e6ddd3; }
+.actions .secondary-action { color: white; background: #12100e; border: 1px solid var(--edge); }
+.actions .secondary-action:hover { background: #1f1a15; border-color: #8a7259; }
 .actions .team-link { gap: 0; padding: 0; border-radius: 22px; }
 .team-link img { border-radius: 50%; border: 2px solid #f4f4f8; transition: transform .18s; }
 .team-link img + img { margin-left: -12px; }
-.team-link span { margin-left: 10px; color: #dedfe5; }
+.team-link span { margin-left: 10px; color: #e6ddd3; }
 .team-link:hover span { color: white; text-decoration: underline; text-underline-offset: 4px; }
 .team-link:hover img { transform: translateY(-2px); }
 
@@ -280,7 +282,7 @@ ul { list-style: none; padding: 0; margin: 0; }
     transition: border-color .2s;
   }
   .project:has(.repository-link:is(:hover, :focus-visible)) {
-    border-color: #6a6a85;
+    border-color: #8a7259;
   }
   .project-copy { align-self: center; min-width: 0; padding: clamp(28px, 3vw, 44px); padding-right: 0; }
   .projects small { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
@@ -296,14 +298,14 @@ ul { list-style: none; padding: 0; margin: 0; }
     gap: 10px;
     padding: 10px 16px;
     border-radius: 10px;
-    background: #14141d;
+    background: #12100e;
     color: white;
     box-shadow: inset 0 0 0 1px var(--edge);
     font-size: 14px;
     font-weight: 620;
     transition: background-color .2s;
   }
-  .repository-link:is(:hover, :focus-visible) .project-action { background: #1c1c2a; box-shadow: inset 0 0 0 1px #6a6a85; }
+  .repository-link:is(:hover, :focus-visible) .project-action { background: #1f1a15; box-shadow: inset 0 0 0 1px #8a7259; }
 
 
   .services { display: grid; gap: 18px; }
@@ -352,10 +354,10 @@ ul { list-style: none; padding: 0; margin: 0; }
     scroll-margin-top: 20px;
   }
   footer h2 + p { margin-top: 8px; font-size: 16px; }
-  footer small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; padding-block: 18px 28px; border-top: 1px solid var(--line); color: #9c9fb3; font-size: 13px; }
+  footer small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; padding-block: 18px 28px; border-top: 1px solid var(--line); color: #aba096; font-size: 13px; }
   .social-links { display: flex; flex-wrap: wrap; gap: 8px; }
   .social-links a { gap: 10px; min-height: 48px; padding-inline: 18px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--card); }
-  .social-links a:hover { border-color: #6a6a85; background: #1c1c2a; }
+  .social-links a:hover { border-color: #8a7259; background: #1f1a15; }
 }
 /* Three cards a row. A last row of two shares the full width. */
 @media screen and (min-width: 940.02px) {
