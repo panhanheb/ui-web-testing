@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight, Bell, Boxes, CalendarClock, Check, Copy, Layers, MessageSquare, Package, ScanLine, TextCursorInput } from '@lucide/vue'
+import { ArrowUpRight, Bell, Boxes, CalendarClock, Check, Copy, FileCode, Layers, MessageSquare, Package, ScanLine, Terminal, TextCursorInput } from '@lucide/vue'
 
 defineProps<{ photos: Record<string, string | undefined> }>()
 
@@ -21,10 +21,16 @@ const active = computed(() => items.value.find(item => item.name === selected.va
 const published = computed(() => active.value.published
   && new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(active.value.published)))
 
-const steps = computed(() => [
-  { id: 'command', label: 'Run this in your project', code: `flutter pub add ${active.value.install ?? active.value.name}` },
-  { id: 'import', label: 'Import it in your Dart code', code: `import 'package:${active.value.name}/${active.value.name}.dart';` },
-])
+const count = (value: number) => value.toLocaleString('en-US')
+
+/** The code to add a package, in colored parts. Lines break between parts, not inside a name. */
+const steps = computed(() => {
+  const { name, install = name } = active.value
+  return [
+    { id: 'command', label: 'Terminal', icon: Terminal, parts: [['flutter pub add', 'word'], [` ${install}`]] },
+    { id: 'import', label: 'Dart', icon: FileCode, parts: [['import', 'word'], [' '], ['\'package:', 'text'], [`${name}/`, 'text'], [`${name}.dart'`, 'text'], [';']] },
+  ]
+})
 const notice = ref<{ id: string, text: 'Copied' | 'Selected' }>()
 let timer: ReturnType<typeof setTimeout> | undefined
 async function copy(id: string, code: string) {
@@ -67,6 +73,7 @@ onBeforeUnmount(() => clearTimeout(timer))
           >
             <span class="tile" aria-hidden="true"><component :is="icons[item.name] ?? Package" :size="18" /></span>
             <span class="row-text"><strong><template v-for="(part, i) in item.name.split('_')" :key="i"><template v-if="i">_<wbr></template>{{ part }}</template></strong> <span>{{ item.owner }}<template v-if="item.version"> <i aria-hidden="true" /> Version {{ item.version }}</template></span></span>
+            <span v-if="item.downloads !== undefined" class="row-downloads"><strong>{{ count(item.downloads) }}</strong> downloads</span>
             <span v-if="item.points && item.maxPoints" class="row-score">{{ item.points }} points <span class="meter" aria-hidden="true"><span :style="{ width: `${item.points / item.maxPoints * 100}%` }" /></span></span>
           </button>
         </li>
@@ -76,7 +83,7 @@ onBeforeUnmount(() => clearTimeout(timer))
         <div class="title">
           <span class="tile" aria-hidden="true"><component :is="icons[active.name] ?? Package" :size="19" /></span>
           <div>
-            <h3>{{ active.name }}</h3>
+            <h3><template v-for="(part, i) in active.name.split('_')" :key="i"><template v-if="i">_<wbr></template>{{ part }}</template></h3>
             <p v-if="active.version">Version {{ active.version }}<template v-if="active.license"> <i aria-hidden="true" /> {{ active.license }} license</template></p>
           </div>
         </div>
@@ -84,20 +91,23 @@ onBeforeUnmount(() => clearTimeout(timer))
 
         <div>
           <h4>Install</h4>
-          <ol class="steps">
-            <li v-for="(step, i) in steps" :key="step.id">
-              <div class="step">
-                <p><span aria-hidden="true">{{ i + 1 }}</span> {{ step.label }}</p>
-                <button type="button" :aria-label="`Copy step ${i + 1}`" @click="copy(step.id, step.code)"><component :is="notice?.id === step.id && notice.text === 'Copied' ? Check : Copy" :size="14" aria-hidden="true" /> {{ notice?.id === step.id ? notice.text : 'Copy' }}</button>
+          <div class="install">
+            <div v-for="step in steps" :key="step.id" class="step">
+              <div class="step-head">
+                <p><component :is="step.icon" :size="14" aria-hidden="true" /> {{ step.label }}</p>
+                <button type="button" :aria-label="`Copy ${step.label} code`" @click="copy(step.id, step.parts.map(([text]) => text).join(''))"><component :is="notice?.id === step.id && notice.text === 'Copied' ? Check : Copy" :size="14" aria-hidden="true" /> {{ notice?.id === step.id ? notice.text : 'Copy' }}</button>
               </div>
-              <code :id="`package-${step.id}`">{{ step.code }}</code>
-            </li>
-          </ol>
+              <code :id="`package-${step.id}`" :class="step.id"><template v-for="([text, kind], i) in step.parts" :key="i"><span :class="kind">{{ text }}</span><wbr v-if="step.parts[i + 1]?.[0] !== ';'"></template></code>
+            </div>
+          </div>
           <p class="sr-only" role="status">{{ notice?.text === 'Copied' ? 'Code copied.' : notice ? 'Clipboard access is blocked. The code is selected, so you can copy it.' : '' }}</p>
         </div>
 
         <div v-if="active.points && active.maxPoints">
-          <p class="score"><strong>{{ active.points }}</strong> <span>of {{ active.maxPoints }} pub points</span></p>
+          <div class="stats">
+            <p><strong>{{ active.points }}</strong> of {{ active.maxPoints }} pub points</p>
+            <p v-if="active.downloads !== undefined" class="downloads"><strong>{{ count(active.downloads) }}</strong> downloads in 30 days</p>
+          </div>
           <template v-if="active.checks?.length">
             <div class="checks" aria-hidden="true"><span v-for="check in active.checks" :key="check.id" :style="{ flexGrow: check.max }"><span :style="{ width: `${check.points / check.max * 100}%` }" /></span></div>
             <dl><div v-for="check in active.checks" :key="check.id"><dt>{{ checkLabels[check.id] ?? check.id }}</dt><dd>{{ check.points }}/{{ check.max }}</dd></div></dl>
@@ -129,7 +139,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 <style scoped>
 .panel { --muted: #9c9fb3; padding: 4px; border: 1px solid var(--line); border-radius: 20px; background: #14141d; font-size: 14px; line-height: 1.45; }
-ul, ol, dl, dd, h3, h4, p { margin: 0; padding: 0; list-style: none; }
+ul, dl, dd, h3, h4, p { margin: 0; padding: 0; list-style: none; }
 strong, h3, h4 { color: var(--ink); font-weight: 620; }
 button, a { font-size: 14px; }
 button { padding: 0; color: inherit; background: none; box-shadow: none; }
@@ -165,6 +175,8 @@ i { display: inline-block; width: 3px; height: 3px; margin-inline: 5px; border-r
 .row-text { flex: 1; min-width: 0; color: var(--muted); font-size: 13px; font-weight: 450; }
 .row-text strong { display: block; font-size: 15px; overflow-wrap: anywhere; }
 .row-score { flex: none; width: 82px; color: var(--ink); font-size: 13px; font-weight: 560; text-align: right; }
+.row-downloads { flex: none; width: 104px; padding-right: 18px; border-right: 1px solid var(--edge); color: var(--muted); font-size: 13px; font-weight: 450; line-height: 1.3; text-align: right; }
+.row-downloads strong { display: block; color: var(--accent); font-size: 17px; font-variant-numeric: tabular-nums; }
 .meter { display: block; height: 4px; margin-top: 5px; overflow: hidden; border-radius: 4px; background: #34344a; }
 .meter span { display: block; height: 100%; border-radius: inherit; background: #d9d5f2; }
 [aria-pressed=true] .meter span { background: var(--accent); }
@@ -176,8 +188,10 @@ i { display: inline-block; width: 3px; height: 3px; margin-inline: 5px; border-r
 h3 { font-size: 16.5px; line-height: 1.3; overflow-wrap: anywhere; }
 h4 { margin-bottom: 9px; font-size: 14px; }
 .summary { margin-top: -8px; font-size: 15px; line-height: 1.5; text-wrap: pretty; }
-.score { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: var(--muted); }
-.score strong { font-size: 32px; font-weight: 680; line-height: 1.1; letter-spacing: -.03em; }
+.stats { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; color: var(--muted); font-size: 13px; }
+.stats .downloads { padding-left: 16px; border-left: 1px solid var(--edge); }
+.stats .downloads strong { color: var(--accent); }
+.stats strong { display: block; margin-bottom: 3px; font-size: 32px; font-weight: 680; line-height: 1.1; letter-spacing: -.03em; }
 .checks { display: flex; gap: 3px; height: 6px; margin-block: 10px 12px; }
 .checks > span { flex-basis: 0; overflow: hidden; border-radius: 3px; background: #3a3a4e; }
 .checks > span > span { display: block; height: 100%; background: var(--accent); transition: width .3s; }
@@ -189,14 +203,16 @@ dd { color: var(--ink); font-variant-numeric: tabular-nums; }
 .platforms svg { color: var(--accent); }
 .platforms .off { border-style: dashed; color: #85889c; background: none; text-decoration: line-through; }
 .note { margin-top: 9px; }
-.steps { display: grid; gap: 8px; }
-.steps li { padding: 6px 6px 12px 12px; border: 1px solid var(--line); border-radius: 12px; background: #08080d; }
-.step { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.step p { color: var(--muted); font-size: 13px; }
-.step p span { margin-right: 4px; color: var(--accent); font-weight: 680; }
-.step button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; min-width: 88px; min-height: 40px; padding-inline: 10px; border: 1px solid var(--edge); border-radius: 9px; color: var(--ink); background: #1c1c28; font-size: 13px; font-weight: 620; }
-.step button:hover { border-color: #6a6a85; background: #262636; }
-.steps code { display: block; margin-top: 8px; padding-right: 6px; color: #dedfe5; font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.install { overflow: hidden; border: 1px solid var(--edge); border-radius: 12px; background: #08080d; }
+.step + .step { border-top: 1px solid var(--line); }
+.step-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 0 14px; color: var(--muted); }
+.step-head p { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 540; }
+.step button { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; min-height: 40px; padding-inline: 10px; border-radius: 8px; color: var(--muted); font-size: 12.5px; font-weight: 560; }
+.step button:hover { color: var(--ink); }
+.step code { display: block; padding: 0 12px 14px calc(14px + 2ch); color: var(--ink); font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 12px; line-height: 1.7; text-indent: -2ch; white-space: pre-wrap; overflow-wrap: break-word; }
+.step .command::before { color: #85889c; content: '$ '; }
+.step .word { color: #b3a4ff; }
+.step .text { color: #c9e3c4; }
 
 @media (max-width: 900px) {
   .main { grid-template: none / minmax(0, 1fr); }
@@ -210,9 +226,13 @@ dd { color: var(--ink); font-variant-numeric: tabular-nums; }
   .stage { padding: 8px 12px 12px; }
   .list { padding: 8px; }
   .list button { gap: 10px; padding-right: 10px; }
+  .row-downloads { display: none; }
   .row-score { width: 70px; }
   .details { padding: 16px 14px; }
 }
-@media (max-width: 360px) { .row-score { display: none; } }
+@media (max-width: 360px) {
+  .row-score { display: none; }
+  .step code { padding-right: 4px; }
+}
 @media (prefers-reduced-motion: reduce) { .checks span, .list button { transition: none; } }
 </style>

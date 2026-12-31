@@ -1,6 +1,6 @@
 interface Release { latest: { version: string, published: string, pubspec: { repository?: string, environment?: { flutter?: string } } } }
 interface Metrics {
-  score?: { grantedPoints: number | null, maxPoints: number | null, tags?: string[] }
+  score?: { grantedPoints: number | null, maxPoints: number | null, downloadCount30Days?: number | null, tags?: string[] }
   scorecard?: { panaReport?: { report?: { sections?: { id: string, grantedPoints: number, maxPoints: number }[] } } }
 }
 
@@ -22,8 +22,9 @@ export default defineCachedEventHandler(async () => Object.fromEntries(await Pro
     flutter: release?.latest.pubspec.environment?.flutter?.match(/\d+\.\d+/)?.[0],
     points: score?.grantedPoints ?? undefined,
     maxPoints: score?.maxPoints ?? undefined,
+    downloads: score?.downloadCount30Days ?? undefined,
     checks: metrics?.scorecard?.panaReport?.report?.sections?.map(({ id, grantedPoints, maxPoints }) => ({ id, points: grantedPoints, max: maxPoints })) ?? [],
     license: score?.tags?.find(tag => /^license:(?!fsf|osi)/.test(tag))?.slice(8).toUpperCase(),
     platforms: Object.entries(platforms).filter(([id]) => score?.tags?.includes(`platform:${id}`)).map(([, label]) => label),
   }] as const
-}))), { name: 'team-packages', getKey: () => 'v2', maxAge: 3600, swr: true })
+}))), { name: 'team-packages', getKey: () => 'v3', maxAge: 3600, swr: true })

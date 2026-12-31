@@ -47,7 +47,7 @@ is its design and says how to redraw it. The address of the site is set in [`app
 
 **Packages** lists the team's packages on pub.dev from [`packages.ts`](shared/utils/packages.ts). Add a line there to list
 another one. [`PackageBoxes.vue`](app/components/PackageBoxes.vue) draws one box per package, and picking a box or a row shows
-its details. Versions, scores, platforms and dates come from pub.dev and are at most about an hour old; a static build keeps the
+its details. Versions, scores, downloads, platforms and dates come from pub.dev and are at most about an hour old; a static build keeps the
 ones from the day it was built.
 
 The hero title uses [`metal-fx`](https://libraries.dev/metal) through
