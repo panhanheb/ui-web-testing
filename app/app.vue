@@ -1,11 +1,10 @@
 <script setup lang="ts">
-// What chat apps and social networks show when someone sends a link. They need full addresses.
-const site = 'https://ui.nhebpanha.cyou'
+// What chat apps and social networks show when someone sends a link.
 const route = useRoute()
 useSeoMeta({
   ogSiteName: creator.name,
-  ogUrl: () => site + (route.path === '/about' ? '/' : route.path),
-  ogImage: `${site}/img/share.jpg?v=3`,
+  ogUrl: () => siteUrl + (route.path === '/about' ? '/' : route.path),
+  ogImage: `${siteUrl}/img/share.jpg?v=3`,
   ogImageType: 'image/jpeg',
   ogImageWidth: 1200,
   ogImageHeight: 630,

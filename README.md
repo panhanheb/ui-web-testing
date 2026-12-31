@@ -40,7 +40,10 @@ The Telegram and Email buttons in the footer come from `contact` in
 [`profile.ts`](app/utils/profile.ts). Leave one empty to hide its button.
 
 When someone sends a link to the site, chat apps show `public/img/share.jpg`. [`share-image.html`](scripts/share-image.html)
-is its design and says how to redraw it. The address of the site is set in [`app.vue`](app/app.vue).
+is its design and says how to redraw it. The address of the site is set in [`site.ts`](shared/utils/site.ts).
+The GitHub pages have their own pictures with that person's numbers and calendar, such as `/share/panhanheb.png`.
+[`githubCard.ts`](server/utils/githubCard.ts) draws them from the same data as the page. Its fonts are in `server/assets/fonts`,
+and emoji in names come from [Twemoji](https://github.com/jdecked/twemoji) (CC BY 4.0).
 
 **Selected work** lists everyone's projects. End a work entry with `_by Name_`, using a name from the
 **Team** section, to say whose it is. Agent skill entries share one card; other entries get their own.

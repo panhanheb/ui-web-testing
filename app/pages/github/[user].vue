@@ -2,14 +2,15 @@
 definePageMeta({ validate: route => githubUsers.includes(String(route.params.user)) })
 const user = String(useRoute().params.user)
 const { data, status, refresh } = await useFetch(`/api/github/${user}`, { key: `github-${user}`, lazy: true })
-const title = () => `${data.value?.name ?? githubAccounts[user]?.name ?? user} on GitHub`
-const description = () => data.value?.bio ?? `GitHub activity of ${user}`
-// A sent link shows this person's own picture.
+const title = () => `${data.value?.name ?? githubAccounts[user]?.name ?? user} (@${user}) · GitHub contributions${data.value?.ranking ? ' & rank' : ''}`
+const description = () => data.value ? githubSummary(data.value) : `GitHub activity of ${user}`
+// A sent link shows a picture of this page. The date makes chat apps fetch a new one each day.
 useSeoMeta({
   title, description, ogTitle: title, ogDescription: description,
-  ogImage: githubPhoto(`https://github.com/${user}`, 460), ogImageType: null, ogImageWidth: 460, ogImageHeight: 460,
-  ogImageAlt: title, twitterCard: 'summary',
+  ogImage: () => `${siteUrl}/share/${user}.png${data.value ? `?v=${data.value.updated.slice(0, 10)}` : ''}`,
+  ogImageType: 'image/png', ogImageAlt: description,
 })
+prerenderRoutes(`/share/${user}.png`)
 </script>
 
 <template>

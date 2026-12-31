@@ -5,64 +5,33 @@ import type { InternalApi } from 'nitropack'
 type Profile = InternalApi['/api/github/:user']['get']
 const props = defineProps<{ profile: Profile }>()
 
-// Written out, because servers and browsers can shorten month names differently.
-const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-function show(date: string, form: 'day' | 'full' | 'month' = 'day') {
-  const [year, month, day] = date.split('-')
-  const name = months[Number(month) - 1]
-  return form === 'month' ? `${name} ${year}` : form === 'day' ? `${Number(day)} ${name}` : `${Number(day)} ${name} ${year}`
-}
-const plural = (count: number, word: string) => `${count.toLocaleString('en-US')} ${word}${count === 1 ? '' : 's'}`
 
 const today = computed(() => props.profile.updated.slice(0, 10))
 const ranking = computed(() => props.profile.ranking)
 const rankingPage = `https://topcontributor.dev/users/${props.profile.user}`
-const homeRank = computed(() => {
-  const country = ranking.value?.country
-  if (country) return `Rank ${country.rank} of ${country.people} in ${country.name}`
-  return ranking.value?.year ? `Rank ${ranking.value.year} of ${ranking.value.people}` : ''
-})
-/** A rank when the person has one, otherwise the dates the number covers. */
-const rankOr = (period: 'day' | 'week' | 'month' | 'year' | 'total', dates: string) =>
-  ranking.value?.[period] ? `Rank ${ranking.value[period]} of ${ranking.value.people}` : dates
-const stats = computed(() => [
-  { label: '24h', value: props.profile.day.count.toLocaleString('en-US'), note: rankOr('day', `${show(props.profile.day.from)} – ${show(today.value)}`) },
-  { label: '7 days', value: props.profile.week.count.toLocaleString('en-US'), note: rankOr('week', `Since ${show(props.profile.week.from)}`) },
-  { label: '1 month', value: props.profile.month.count.toLocaleString('en-US'), note: rankOr('month', `Since ${show(props.profile.month.from)}`) },
-  { label: '1 year', value: props.profile.year.count.toLocaleString('en-US'), note: rankOr('year', `Since ${show(props.profile.year.from, 'full')}`) },
-  { label: 'Total', value: props.profile.total.toLocaleString('en-US'), note: rankOr('total', `Since ${show(props.profile.joined, 'month')}`) },
-  { label: 'Current streak', value: plural(props.profile.streak, 'day'), note: 'Days in a row' },
-])
+const homeRank = computed(() => githubRank(props.profile))
+const stats = computed(() => githubStats(props.profile))
 const active = computed(() => props.profile.days.filter(day => day.count).length)
 const facts = computed(() => [
   { icon: Building2, text: props.profile.company },
   { icon: MapPin, text: props.profile.location },
   { icon: Users, text: props.profile.followers === null ? null : plural(props.profile.followers, 'follower') },
   { icon: BookMarked, text: props.profile.repositories === null ? null : props.profile.repositories === 1 ? '1 public repository' : `${props.profile.repositories} public repositories` },
-  { icon: CalendarDays, text: `Joined ${show(props.profile.joined, 'month')}` },
+  { icon: CalendarDays, text: `Joined ${showDate(props.profile.joined, 'month')}` },
 ].filter(fact => fact.text))
 /** Repositories from the Selected work section that belong to this account. */
 const repositories = creator.work.entries.flatMap(({ url }) =>
   url?.startsWith(`https://github.com/${props.profile.user}/`) ? [{ url, name: url.split('/').at(-1) }] : [])
 
-// The calendar: one column a week, starting on Sunday.
 const weekday = (date: string) => new Date(`${date}T00:00Z`).getUTCDay()
-const cells = computed(() => {
-  const offset = weekday(props.profile.days[0]!.date)
-  return props.profile.days.map((day, i) => ({ ...day, row: (offset + i) % 7 + 2, column: Math.floor((offset + i) / 7) + 2 }))
-})
-const monthLabels = computed(() => {
-  const starts = cells.value.filter((cell, i) => !i || cell.date.endsWith('-01')).map(({ date, column }) => ({ name: months[Number(date.slice(5, 7)) - 1], column }))
-  const last = cells.value.at(-1)!.column
-  return starts.filter(({ column }, i) => (starts[i + 1]?.column ?? last + 2) - column > 2)
-})
+const grid = computed(() => githubCalendar(props.profile.days))
 const day = ref<{ date: string, count: number }>()
 const shownDay = computed(() => day.value ?? props.profile.days.at(-1)!)
 
 const charts = computed(() => [
   { title: 'By year', bars: props.profile.years.map(bar => ({ ...bar, name: bar.label, tick: bar.label })), every: Math.ceil(props.profile.years.length / 6) },
-  { title: 'By month', bars: props.profile.months.map(bar => ({ ...bar, name: show(bar.label, 'month'), tick: show(bar.label, 'month').slice(0, 3) })), every: 2 },
+  { title: 'By month', bars: props.profile.months.map(bar => ({ ...bar, name: showDate(bar.label, 'month'), tick: showDate(bar.label, 'month').slice(0, 3) })), every: 2 },
 ].map((chart) => {
   const top = chart.bars.reduce((best, bar) => bar.count >= best.count ? bar : best)
   return { ...chart, top, scale: Math.max(top.count, 1) }
@@ -116,16 +85,16 @@ onMounted(() => { if (calendar.value) calendar.value.scrollLeft = calendar.value
           <h2>{{ plural(profile.year.count, 'contribution') }} in the past year</h2>
           <div ref="calendar" class="scroll" tabindex="0" role="img" :aria-label="`Calendar of contributions. Active on ${active} of ${profile.days.length} days. The totals by month are listed below.`">
             <div class="calendar" @mouseleave="day = undefined">
-              <span v-for="label in monthLabels" :key="label.column" class="month" :style="{ gridColumn: `${label.column} / span 3` }">{{ label.name }}</span>
+              <span v-for="label in grid.months" :key="label.column" class="month" :style="{ gridColumn: `${label.column + 2} / span 3` }">{{ label.name }}</span>
               <span v-for="row in [1, 3, 5]" :key="row" class="weekday" :style="{ gridRow: row + 2 }">{{ weekdays[row] }}</span>
               <i
-                v-for="cell in cells" :key="cell.date" :data-level="cell.level" :style="{ gridRow: cell.row, gridColumn: cell.column }"
+                v-for="cell in grid.cells" :key="cell.date" :data-level="cell.level" :style="{ gridRow: cell.row + 2, gridColumn: cell.column + 2 }"
                 @mouseenter="day = cell" @click="day = cell"
               />
             </div>
           </div>
           <div class="legend">
-            <p><strong>{{ shownDay.count }}</strong> {{ shownDay.count === 1 ? 'contribution' : 'contributions' }} on {{ weekdays[weekday(shownDay.date)] }}, {{ show(shownDay.date, 'full') }}</p>
+            <p><strong>{{ shownDay.count }}</strong> {{ shownDay.count === 1 ? 'contribution' : 'contributions' }} on {{ weekdays[weekday(shownDay.date)] }}, {{ showDate(shownDay.date, 'full') }}</p>
             <p class="scale" aria-hidden="true">Less <i v-for="level in 5" :key="level" :data-level="level - 1" /> More</p>
           </div>
         </section>
@@ -166,7 +135,7 @@ onMounted(() => { if (calendar.value) calendar.value.scrollLeft = calendar.value
             </ol>
           </section>
         </div>
-        <p class="note">Updated {{ show(today, 'full') }}, {{ profile.updated.slice(11, 16) }} UTC. Counts come from GitHub. Each period is today so far plus the days before it.<template v-if="ranking"> Ranks are among the {{ ranking.people }} people listed on <a :href="rankingPage" target="_blank" rel="noopener">TopContributor</a>.</template></p>
+        <p class="note">Updated {{ showDate(today, 'full') }}, {{ profile.updated.slice(11, 16) }} UTC. Counts come from GitHub. Each period is today so far plus the days before it.<template v-if="ranking"> Ranks are among the {{ ranking.people }} people listed on <a :href="rankingPage" target="_blank" rel="noopener">TopContributor</a>.</template></p>
       </div>
     </div>
   </div>

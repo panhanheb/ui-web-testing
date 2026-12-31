@@ -6,6 +6,8 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   // Optional: NUXT_GITHUB_TOKEN raises GitHub's limit on profile lookups. It stays on the server.
   runtimeConfig: { githubToken: '' },
+  // githubCard.ts opens this file itself, so the build has to be told to include it.
+  nitro: { externals: { traceInclude: [fileURLToPath(import.meta.resolve('@resvg/resvg-wasm/index_bg.wasm'))] } },
   css: ['@fontsource-variable/dm-sans', '~/assets/css/base.css'],
   // Keep Nuxt's generated and direct unctx imports in the same server bundle.
   vite: {
