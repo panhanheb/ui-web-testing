@@ -246,12 +246,11 @@ onBeforeUnmount(clearNotice)
   background:var(--panel); border:1px solid var(--rule);
   transition:transform .28s ease,border-color .28s ease;
 }
-/* The map fills the whole card. It takes the page's violet accent and fades to the card color behind the text. */
+/* The map fills the whole card. City lights in gold, fading to the card color behind the text. */
 .tp-cover { display:block; position:absolute; inset:0; overflow:hidden; border-radius:inherit }
 .tp-cover img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .65s cubic-bezier(.2,.7,.25,1) }
 .tp-cover::after { content:''; position:absolute; inset:-1px; background:
-  linear-gradient(transparent 18%,#111119d9 54%,#111119f5 74%,#111119),
-  radial-gradient(ellipse 95% 70% at 100% 0,#a896ff2e,transparent) }
+  linear-gradient(transparent 18%,#111119d9 54%,#111119f5 74%,#111119) }
 .tp .tp-card-info { position:relative; z-index:1; width:100%; display:flex; flex-direction:column; flex:1; align-items:flex-start; padding:clamp(142px,13.4vw,172px) var(--pad) 0 }
 .tp-face {
   position:relative; --size:clamp(94px,8.65vw,114px); width:var(--size); height:var(--size);
@@ -301,8 +300,7 @@ onBeforeUnmount(clearNotice)
 .tp-details { margin-top:-70px; animation:tp-fade .24s ease }
 .tp-sheet .tp-cover { position:relative; inset:auto; height:172px }
 .tp-sheet .tp-cover::after { background:
-  linear-gradient(transparent 40%,var(--panel)),
-  radial-gradient(ellipse 75% 100% at 100% 0,#a896ff2e,transparent) }
+  linear-gradient(transparent 40%,var(--panel)) }
 .tp-in { padding:0 var(--pad) 26px }
 .tp-in .tp-face { --size:94px; margin-top:-56px; margin-bottom:14px }
 .tp-in h2 { font-size:clamp(1.9rem,5vw,2.17rem); outline:none }

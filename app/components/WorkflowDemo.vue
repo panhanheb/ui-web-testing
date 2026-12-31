@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, CircleAlert, Inbox, RotateCw } from '@lucide/vue'
+import { ArrowRight, Bot, CircleAlert, Inbox, RotateCw } from '@lucide/vue'
 
 defineProps<{ intro?: string }>()
 
@@ -54,73 +54,98 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 <template>
   <div class="demo">
-    <div class="choose">
-      <p>{{ intro }}</p>
-      <div class="tabs" role="tablist" aria-label="Workflows" aria-orientation="vertical" @keydown="moveTab">
-        <button
-          v-for="(item, i) in workflows" :id="`${id}-${i}`" :key="item.id" type="button" role="tab"
-          :aria-selected="i === selected" :aria-controls="`${id}-panel`" :tabindex="i === selected ? 0 : -1" @click="pick(i)"
-        >
-          <span class="tile"><component :is="item.icon" :size="17" aria-hidden="true" /></span>
-          {{ item.label }}
-        </button>
+    <p class="intro">{{ intro }}</p>
+    <div class="panel">
+      <div class="bar">
+        <span class="tile" aria-hidden="true"><Bot :size="19" /></span>
+        <p><strong>Agent workflows</strong> <span>Pick one to try its sample app</span></p>
+        <span class="count"><strong>{{ workflows.length }}</strong> workflows</span>
       </div>
-    </div>
 
-    <div :id="`${id}-panel`" class="stage" role="tabpanel" :aria-labelledby="`${id}-${selected}`" :style="{ '--tone': tone }">
-      <div class="phone">
-        <div class="screen">
-          <div class="status-bar" aria-hidden="true"><span>9:41</span><i /><span class="battery" /></div>
-          <div class="app-bar">
-            <h3>{{ workflow.screen }}</h3>
-            <button ref="refresh" type="button" aria-label="Reload the sample screen" @click="load">
-              <RotateCw :size="18" :class="{ spin: state === 'Loading' }" aria-hidden="true" />
-            </button>
+      <div class="main">
+        <div class="tabs" role="tablist" aria-label="Workflows" aria-orientation="vertical" @keydown="moveTab">
+          <button
+            v-for="(item, i) in workflows" :id="`${id}-${i}`" :key="item.id" type="button" role="tab"
+            :aria-selected="i === selected" :aria-controls="`${id}-panel`" :tabindex="i === selected ? 0 : -1" @click="pick(i)"
+          >
+            <span class="tile"><component :is="item.icon" :size="18" aria-hidden="true" /></span>
+            <span class="tab-text"><strong>{{ item.label }}</strong> <span>{{ item.description }}</span></span>
+          </button>
+        </div>
+
+        <div :id="`${id}-panel`" class="result" role="tabpanel" :aria-labelledby="`${id}-${selected}`" :style="{ '--tone': tone }">
+          <div class="stage">
+            <div class="phone">
+              <div class="screen">
+                <div class="status-bar" aria-hidden="true"><span>9:41</span><i /><span class="battery" /></div>
+                <div class="app-bar">
+                  <h3>{{ workflow.screen }}</h3>
+                  <button ref="refresh" type="button" aria-label="Reload the sample screen" @click="load">
+                    <RotateCw :size="18" :class="{ spin: state === 'Loading' }" aria-hidden="true" />
+                  </button>
+                </div>
+                <div class="body">
+                  <Transition name="swap" mode="out-in">
+                    <div v-if="state === 'Loading'" key="loading" class="rows" aria-hidden="true">
+                      <div v-for="n in 3" :key="n" class="row ghost"><i /><div><b /><b /></div></div>
+                    </div>
+                    <ul v-else-if="state === 'Success' && list?.rows" :key="`${workflow.id}-${tab}`" class="rows">
+                      <li v-for="row in list.rows" :key="row.title + row.detail" class="row">
+                        <i><component :is="list.icon" :size="17" aria-hidden="true" /></i>
+                        <div><strong>{{ row.title }}</strong><span>{{ row.detail }}</span><em>{{ row.status }}</em></div>
+                      </li>
+                    </ul>
+                    <WorkflowScreen v-else-if="state === 'Success'" :id="workflow.id" :key="workflow.id" v-model:tone="tone" />
+                    <div v-else-if="state === 'Empty'" key="empty" class="message">
+                      <i><Inbox :size="26" aria-hidden="true" /></i>
+                      <strong>Nothing here yet</strong>
+                      <p>{{ workflow.empty }}</p>
+                    </div>
+                    <div v-else key="error" class="message failed">
+                      <i><CircleAlert :size="26" aria-hidden="true" /></i>
+                      <strong>Something went wrong</strong>
+                      <p>{{ workflow.error }}</p>
+                      <button type="button" @click="retry">Try again</button>
+                    </div>
+                  </Transition>
+                </div>
+                <div class="menu" role="group" :aria-label="`Menu of the ${workflow.screen} app`">
+                  <button v-for="(item, i) in workflow.tabs" :key="item.label" type="button" :aria-pressed="i === tab" @click="openTab(i)">
+                    <span><component :is="item.icon" :size="19" aria-hidden="true" /></span>{{ item.label }}
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="body">
-            <Transition name="swap" mode="out-in">
-              <div v-if="state === 'Loading'" key="loading" class="rows" aria-hidden="true">
-                <div v-for="n in 3" :key="n" class="row ghost"><i /><div><b /><b /></div></div>
+
+          <div class="about">
+            <div class="title">
+              <span class="tile" aria-hidden="true"><component :is="workflow.icon" :size="19" /></span>
+              <div><h3>{{ workflow.label }}</h3><p>Sample app: {{ workflow.screen }}</p></div>
+            </div>
+            <p class="description">{{ workflow.description }}</p>
+            <div>
+              <h4 :id="`${id}-states`">State of the app</h4>
+              <div class="states" role="group" :aria-labelledby="`${id}-states`">
+                <button v-for="item in states" :key="item" type="button" :aria-pressed="item === state" @click="show(item)">{{ item }}</button>
               </div>
-              <ul v-else-if="state === 'Success' && list?.rows" :key="`${workflow.id}-${tab}`" class="rows">
-                <li v-for="row in list.rows" :key="row.title + row.detail" class="row">
-                  <i><component :is="list.icon" :size="17" aria-hidden="true" /></i>
-                  <div><strong>{{ row.title }}</strong><span>{{ row.detail }}</span><em>{{ row.status }}</em></div>
-                </li>
-              </ul>
-              <WorkflowScreen v-else-if="state === 'Success'" :id="workflow.id" :key="workflow.id" v-model:tone="tone" />
-              <div v-else-if="state === 'Empty'" key="empty" class="message">
-                <i><Inbox :size="26" aria-hidden="true" /></i>
-                <strong>Nothing here yet</strong>
-                <p>{{ workflow.empty }}</p>
-              </div>
-              <div v-else key="error" class="message failed">
-                <i><CircleAlert :size="26" aria-hidden="true" /></i>
-                <strong>Something went wrong</strong>
-                <p>{{ workflow.error }}</p>
-                <button type="button" @click="retry">Try again</button>
-              </div>
-            </Transition>
-          </div>
-          <div class="menu" role="group" :aria-label="`Menu of the ${workflow.screen} app`">
-            <button v-for="(item, i) in workflow.tabs" :key="item.label" type="button" :aria-pressed="i === tab" @click="openTab(i)">
-              <span><component :is="item.icon" :size="19" aria-hidden="true" /></span>{{ item.label }}
-            </button>
+            </div>
+            <div>
+              <h4>The code for this state</h4>
+              <p class="code"><code><span v-for="(token, i) in code" :key="i" :class="token.kind">{{ token.text }}</span></code></p>
+            </div>
+            <div>
+              <h4>A rule the agent follows</h4>
+              <p class="rule">{{ workflow.rule }}</p>
+            </div>
+            <p class="sr-only" role="status">{{ workflow.screen }}: {{ state }}</p>
           </div>
         </div>
       </div>
 
-      <div class="about">
-        <h3>{{ workflow.label }}</h3>
-        <p>{{ workflow.description }}</p>
-        <div class="states" role="group" aria-label="State of the sample screen">
-          <button v-for="item in states" :key="item" type="button" :aria-pressed="item === state" @click="show(item)">{{ item }}</button>
-        </div>
-        <p class="code"><code><span v-for="(token, i) in code" :key="i" :class="token.kind">{{ token.text }}</span></code></p>
-        <h4>A rule the agent follows</h4>
-        <p class="rule">{{ workflow.rule }}</p>
+      <div class="bar foot">
+        <p>Each workflow comes with rules an agent can read</p>
         <NuxtLink class="more" :to="`/skills#${workflow.id}`">Read the example rules <ArrowRight :size="16" aria-hidden="true" /></NuxtLink>
-        <p class="sr-only" role="status">{{ workflow.screen }}: {{ state }}</p>
       </div>
     </div>
   </div>
@@ -129,30 +154,27 @@ onBeforeUnmount(() => clearTimeout(timer))
 <style scoped>
 h3, h4, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
-.demo { display: grid; grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); gap: clamp(24px, 3.4vw, 44px); }
-.choose { display: flex; flex-direction: column; justify-content: space-between; gap: 26px; }
-.choose > p { line-height: 1.7; text-wrap: pretty; }
-.tabs { display: grid; gap: 4px; }
-.tabs button { justify-content: flex-start; gap: 13px; min-height: 52px; padding: 7px 14px 7px 8px; border-radius: 14px; color: #b4b7c7; font-size: 15.5px; line-height: 1.25; text-align: left; white-space: normal; }
-.tabs button:hover { color: white; background: #14141d; }
-.tile { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #1a1a24; transition: background-color .18s, color .18s; }
-.tabs [aria-selected='true'] { color: white; background: #1c1930; }
-[aria-selected='true'] .tile { color: #17122e; background: var(--accent); }
-
-.stage {
-  --soft: color-mix(in srgb, var(--tone) 15%, white);
-  display: grid;
-  grid-template-columns: 288px minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(22px, 2.8vw, 38px);
-  min-width: 0;
-  padding: 34px clamp(20px, 2.6vw, 34px);
-  border-radius: 26px;
-  background:
-    radial-gradient(80% 80% at 6% 4%, color-mix(in srgb, var(--tone) 75%, #1b1830), transparent),
-    radial-gradient(70% 80% at 100% 100%, color-mix(in srgb, var(--tone) 45%, #2a2138), transparent),
-    #1b1830;
-}
+strong { color: var(--ink); font-weight: 620; }
+.intro { max-width: 74ch; margin-bottom: 26px; line-height: 1.7; text-wrap: pretty; }
+/* The same panel as the packages and technical skills. */
+.panel { --muted: #9c9fb3; padding: 4px; border: 1px solid var(--line); border-radius: 20px; background: #14141d; font-size: 14px; line-height: 1.45; }
+.bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 13px; padding: 12px 16px; }
+.bar p { flex: 1; min-width: 0; color: var(--muted); }
+.bar p > * { display: block; }
+.bar p strong { font-size: 16px; }
+.count { padding: 7px 13px; border: 1px solid var(--edge); border-radius: 10px; color: var(--muted); background: #1c1c28; }
+.tile { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border: 1px solid var(--edge); border-radius: 10px; color: #cfc6ff; background: #1c1c28; }
+.main { display: grid; grid-template-columns: 318px minmax(0, 1fr); gap: 4px; }
+.result { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 4px; min-width: 0; }
+.tabs, .stage, .about { min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: #0e0e16; }
+.tabs { display: grid; grid-auto-rows: 1fr; gap: 6px; padding: 12px; }
+.tabs button { justify-content: flex-start; gap: 12px; min-height: 58px; padding: 8px 12px 8px 9px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); background: #12121b; box-shadow: none; text-align: left; white-space: normal; transition: background-color .18s, border-color .18s; }
+.tabs button:hover { border-color: var(--edge); background: #181824; }
+.tabs [aria-selected='true'], .tabs [aria-selected='true']:hover { border-color: #6d62a8; background: #211e36; }
+.tab-text { min-width: 0; font-size: 13px; font-weight: 450; line-height: 1.4; }
+.tab-text > * { display: block; }
+.tab-text strong { font-size: 15px; }
+.stage { --soft: color-mix(in srgb, var(--tone) 15%, white); display: grid; place-items: center; padding: 26px 14px; background: radial-gradient(ellipse 80% 60% at 50% 45%, #262145, #0e0e16); }
 .phone { width: 288px; margin-inline: auto; padding: 8px; border-radius: 44px; background: #0a0a0e; box-shadow: 0 0 0 1.5px #55506e, 0 28px 50px -14px #0009; }
 .screen { display: flex; flex-direction: column; height: 584px; overflow: hidden; border-radius: 36px; color: #1d1a2b; background: linear-gradient(color-mix(in srgb, var(--tone) 13%, white), #fbfaff 45%); }
 .status-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 11px 24px 0; font-size: 12.5px; font-weight: 660; }
@@ -191,39 +213,49 @@ ul { padding: 0; list-style: none; }
 .swap-enter-active, .swap-leave-active { transition: opacity .16s; }
 .swap-enter-from, .swap-leave-to { opacity: 0; }
 
-.about { min-width: 0; color: #d3cfe4; }
-.about h3 { color: white; font-size: 24px; font-weight: 670; line-height: 1.2; letter-spacing: -.025em; }
-.about h3 + p { min-height: 3.1em; margin-top: 8px; font-size: 15px; line-height: 1.55; text-wrap: pretty; }
-.states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 20px; padding: 4px; border-radius: 15px; background: #0f0c1f80; }
-.states button { min-height: 44px; border-radius: 11px; color: #d3cfe4; }
-.states button:hover { color: white; background: #ffffff14; }
-.states [aria-pressed='true'], .states [aria-pressed='true']:hover { color: #1d1735; background: white; }
-.code { margin-top: 8px; padding: 11px 13px; border-radius: 12px; background: #0f0c1fb0; font-size: 12px; font-weight: 400; line-height: 1.5; }
+.about { display: flex; flex-direction: column; gap: 22px; padding: 18px; }
+.title { display: flex; align-items: center; gap: 12px; }
+.title p { color: var(--muted); font-size: 13px; }
+.about h3 { color: var(--ink); font-size: 16.5px; font-weight: 620; line-height: 1.3; }
+.about h4 { margin-bottom: 9px; color: var(--ink); font-size: 14px; font-weight: 620; }
+.description { display: none; }
+.states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; padding: 3px; border: 1px solid var(--edge); border-radius: 12px; }
+.states button { min-height: 42px; border-radius: 8px; color: var(--muted); background: none; box-shadow: none; font-size: 14px; font-weight: 560; }
+.states button:hover { color: var(--ink); }
+.states [aria-pressed='true'] { color: var(--ink); background: #2b2745; }
+.code { min-height: 62px; padding: 12px; border-radius: 11px; color: #dedfe5; background: #08080d; font-size: 12.5px; font-weight: 400; line-height: 1.5; }
 .code code { font-family: ui-monospace, 'Cascadia Code', Consolas, Menlo, monospace; overflow-wrap: anywhere; }
+.rule { min-height: 5.9em; padding: 12px 14px; border: 1px solid #3d3660; border-radius: 11px; color: #dedfe5; background: #191628; font-size: 15px; line-height: 1.5; text-wrap: pretty; }
 .keyword { color: #c0b2ff; }
 .type { color: #9fd3ff; }
 .call { color: #f3d9ff; }
-.about h4 { margin-top: 24px; color: white; font-size: 14px; font-weight: 640; }
-.rule { min-height: 4.65em; margin-top: 5px; font-size: 15px; line-height: 1.55; text-wrap: pretty; }
-.more { min-height: 44px; margin-top: 8px; color: white; text-decoration: underline; text-decoration-color: #ffffff66; text-underline-offset: 5px; }
-.more:hover { text-decoration-color: white; }
+.more { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 15px; border-radius: 10px; color: #111119; background: #f4f2ff; font-size: 14px; font-weight: 620; }
+.more:hover { background: #d9d0ff; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @keyframes spin { to { rotate: 1turn; } }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
-@media (max-width: 1040px) {
-  .demo { grid-template-columns: minmax(0, 1fr); }
-  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1180px) {
+  .main { grid-template-columns: minmax(0, 1fr); }
+  .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tab-text > span { display: none; }
+  .description { display: block; margin-top: -8px; font-size: 15px; line-height: 1.5; }
 }
+@media (max-width: 800px) { .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) {
-  .tabs button { gap: 9px; padding: 6px; font-size: 14px; }
-  .stage { grid-template-columns: minmax(0, 1fr); padding: 26px 18px; }
+  .result { grid-template-columns: minmax(0, 1fr); }
   .phone { width: min(288px, 100%); }
+  .bar { padding-inline: 12px; }
+  .foot p { flex-basis: 100%; }
+  .more { flex: 1; }
+  .tabs { padding: 8px; }
+  .tabs button { gap: 9px; padding: 6px; }
+  .tab-text strong { font-size: 14px; }
+  .about { padding: 16px 14px; }
 }
-@media (max-width: 355px) {
-  .tile { display: none; }
-  .tabs button { padding-inline: 12px; }
-  .stage { padding-inline: 12px; }
+@media (max-width: 380px) {
+  .tabs { grid-template-columns: minmax(0, 1fr); }
+  .stage { padding-inline: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .spin, .ghost > i, .ghost b { animation: none; }

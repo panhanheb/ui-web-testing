@@ -15,6 +15,9 @@ const areas = [
   { name: 'Russian Market', lat: 11.5335, lon: 104.9155 },
   { name: 'Koh Pich and Chbar Ampov', lat: 11.5385, lon: 104.9425 },
 ]
+/** City light: brightest around the point of interest, darker toward the edges. */
+const light = (id, center, middle, edge) => `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${size / 2}" cy="${size * .32}" r="${size * .62}">`
+  + `<stop stop-color="${center}"/><stop offset=".5" stop-color="${middle}"/><stop offset="1" stop-color="${edge}"/></radialGradient>`
 const cache = 'node_modules/.cache/phnom-penh.json'
 
 async function download() {
@@ -121,9 +124,14 @@ areas.forEach(({ name, lat, lon }, index) => {
   }
   const dots = places.map(([x, y]) => `M${x} ${y}h0`).join('')
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" fill="none" stroke-linecap="round" stroke-linejoin="round">`
-    + `<path fill="#1b1a2c" fill-rule="evenodd" d="${water}"/>`
-    + `<path stroke="#4d4c66" stroke-width="1" d="${roads.small}"/><path stroke="#8583a3" stroke-width="1.7" d="${roads.middle}"/><path stroke="#d9d5f2" stroke-width="3" d="${roads.large}"/>`
-    + `<path stroke="#a896ff" stroke-opacity=".25" stroke-width="18" d="${dots}"/><path stroke="#a896ff" stroke-width="7.5" d="${dots}"/></svg>\n`
+    + `<defs>${light('main', '#ffe9a6', '#e9b765', '#8a6638')}${light('side', '#e2b866', '#6f6555', '#3d3e44')}${light('spark', '#ffdf8c', '#e0ad5500', '#e0ad5500')}`
+    + `<path id="s" d="${roads.small}"/><path id="l" d="${roads.large}"/></defs>`
+    + `<path fill="#070708" d="M0 0h${size}v${size}H0z"/><path fill="#1a1917" fill-rule="evenodd" d="${water}"/>`
+    + `<use href="#s" stroke="#3d3e44"/><path stroke="url(#side)" stroke-width="1.7" d="${roads.middle}"/>`
+    // Lit windows: short gold dashes along the small streets around the center.
+    + `<use href="#s" stroke="url(#spark)" stroke-width="2.6" stroke-dasharray="1 8 3 13 0 6"/>`
+    + `<g stroke="url(#main)"><use href="#l" stroke-opacity=".1" stroke-width="16"/><use href="#l" stroke-opacity=".22" stroke-width="8"/><use href="#l" stroke-width="3.6"/></g>`
+    + `<path stroke="#ffd97f" stroke-opacity=".22" stroke-width="18" d="${dots}"/><path stroke="#ffe7ad" stroke-width="7.5" d="${dots}"/></svg>\n`
   writeFileSync(`public/img/phnom-penh/${index + 1}.svg`, svg)
   console.log(index + 1, name, `${Math.round(svg.length / 1024)} KB, ${places.length} places`)
 })

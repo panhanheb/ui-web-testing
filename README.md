@@ -27,7 +27,7 @@ dash is optional. Pictures come from each person's GitHub link and change when t
 profile. Nheb Panha's comes from `creator.github` in `profile.ts`. Members without a picture get their initials.
 [`TeamProfiles.vue`](app/components/TeamProfiles.vue) shows the cards. Clicking one opens that person's profile, which has
 its own address, such as `/#team/nheb-panha`. The street maps
-behind the cards show six parts of Phnom Penh; the violet points are its markets, museums and monuments.
+behind the cards show six parts of Phnom Penh; the brightest gold points are its markets, museums and monuments.
 [`phnom-penh-map.mjs`](scripts/phnom-penh-map.mjs) draws them from OpenStreetMap into `public/img/phnom-penh`.
 The map license requires the credit line under the cards. `profiles` in `CreatorProfile.vue` fills it with their links and
 their **Selected work**; `about`, `skills` and `location` are optional and shown only for Nheb Panha so far.
@@ -44,10 +44,10 @@ is its design and says how to redraw it. The address of the site is set in [`app
 
 **Selected work** lists everyone's projects. End a work entry with `_by Name_`, using a name from the
 **Team** section, to say whose it is. Agent skill entries share one card; other entries get their own.
-The entry that links to pub.dev shows [`ScannerDemo.vue`](app/components/ScannerDemo.vue), a scanner to try in the browser
-with the matching Dart code. 
+
 **Packages** lists the team's packages on pub.dev from [`packages.ts`](shared/utils/packages.ts). Add a line there to list
-another one. Versions, scores and platforms come from pub.dev and are at most about an hour old; a static build keeps the
+another one. [`PackageBoxes.vue`](app/components/PackageBoxes.vue) draws one box per package, and picking a box or a row shows
+its details. Versions, scores, platforms and dates come from pub.dev and are at most about an hour old; a static build keeps the
 ones from the day it was built.
 
 The hero title uses [`metal-fx`](https://libraries.dev/metal) through
@@ -74,9 +74,10 @@ command to run in their own terminal. The default targets Codex in the current p
 To refresh a list, run `npx skills add panhanheb/myskill --list` (or `MrVannet/skills`) and update
 the IDs, titles and summaries in [`agentSkills.ts`](app/utils/agentSkills.ts).
 
-The **Technical skills** board is [`TechBoard.vue`](app/components/TechBoard.vue). Its overview panel is the
-table from the Markdown, and only that table is printed. One row lifts at a time; pointing at a row holds it.
-Edit `areaIcons`, `logos`, `stack` and `platforms` there to change the icons and the connected cards. To add a
+The **Technical skills** board is [`TechBoard.vue`](app/components/TechBoard.vue). The stack of layers
+and the rows beside it both come from the table in the Markdown, and only that table is printed. The layers open in turn
+until someone points at a row or picks a layer. Edit `areaIcons`, `logos`, `stack` and `platforms` there to change the
+icons, main tools and platform cards. To add a
 logo, save its SVG in `public/img/tech/`. The logos come from [Devicon](https://devicon.dev) (MIT).
 
 The **AI coding workflows** demo is [`WorkflowDemo.vue`](app/components/WorkflowDemo.vue). Visitors pick a workflow and

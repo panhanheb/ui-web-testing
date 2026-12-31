@@ -80,9 +80,8 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
         <ul class="projects">
           <li v-if="skillGroups.length"><AgentSkills :groups="skillGroups" :label="skillsLabel" /></li>
           <li v-for="project in projects" :key="`${project.owner}-${project.label}`">
-            <ScannerDemo v-if="project.url?.startsWith('https://pub.dev/')" :label="project.label" :description="project.description" :url="project.url" />
             <div
-              v-else class="project"
+              class="project"
               @mouseenter="activeProject = project.label" @mouseleave="activeProject = undefined"
               @focusin="activeProject = project.label" @focusout="activeProject = undefined"
             >
@@ -392,9 +391,9 @@ ul { list-style: none; padding: 0; margin: 0; }
   .project-actions { gap: 8px; }
   .project-action { min-height: 43px; padding-inline: 8px; gap: 6px; font-size: 13px; }
 }
-@page { size: A4; margin: 11mm 14mm; }
+@page { size: A4; margin: 14mm; }
 @media print {
-  /* The selected work above already names the main package, and the page has to fit on one sheet. */
+  /* The page has to fit on one sheet. */
   nav, footer, #packages, .projects svg, .project-actions, .agents, .icon-tile { display: none !important; }
   article {
     --accent: #5744c3;
@@ -421,9 +420,9 @@ ul { list-style: none; padding: 0; margin: 0; }
   #creator-role { font-size: 30pt; margin-top: 5px; }
   .location { font-size: 9pt; }
   .bio { font-size: 9pt; max-width: none; margin-top: 8px; }
-  section { display: grid; padding-block: 6px; grid-template-columns: 20% minmax(0, 1fr); gap: 3%; break-inside: avoid; border-bottom: 1px solid var(--line); }
+  section { display: grid; padding-block: 10px; grid-template-columns: 20% minmax(0, 1fr); gap: 3%; break-inside: avoid; border-bottom: 1px solid var(--line); }
   section > h2 { font-size: 13pt; margin-top: 4px; }
-  .projects > li + li { margin-top: 6px; }
+  .projects > li + li { margin-top: 8px; }
   .projects .project { display: block; }
   .project-copy { display: grid; gap: 3px; }
   .projects small { order: 1; }

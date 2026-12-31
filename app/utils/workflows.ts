@@ -21,7 +21,7 @@ interface WorkflowScreen {
 // The sample app, by rule file. The loaded screens are in WorkflowScreen.vue and the rules in app/rules.
 const screens: Record<string, WorkflowScreen> = {
   'requirements-analysis': {
-    icon: ClipboardList, tone: '#8a4b00', screen: 'Stories',
+    icon: ClipboardList, tone: '#93307f', screen: 'Stories',
     tabs: [
       { label: 'Story', icon: BookOpen },
       { label: 'Backlog', icon: ListTodo, rows: [

@@ -5,7 +5,7 @@ const route = useRoute()
 useSeoMeta({
   ogSiteName: creator.name,
   ogUrl: () => site + (route.path === '/about' ? '/' : route.path),
-  ogImage: `${site}/img/share.jpg?v=1`,
+  ogImage: `${site}/img/share.jpg?v=2`,
   ogImageType: 'image/jpeg',
   ogImageWidth: 1200,
   ogImageHeight: 630,

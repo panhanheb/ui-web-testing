@@ -18,7 +18,7 @@ function list(text?: string) {
       links.matchAll(/\[(Facebook|X|Telegram|GitHub)\]\((https:\/\/(?:www\.)?(?:(?:facebook|x|twitter|github)\.com|t\.me)\/[^)\s]+)\)/g),
       ([, label = '', url = '']) => ({ label, url }),
     )
-    const link = title?.match(/^\[(.+?)\]\((https:\/\/(?:github\.com|pub\.dev)\/[^)]+)\)$/)
+    const link = title?.match(/^\[(.+?)\]\((https:\/\/github\.com\/[^)]+)\)$/)
     return { label: link?.[1] ?? title, url: link?.[2], description, owner, socials }
   })
   return { heading, entries, intro: body.startsWith('- ') ? '' : body.split('\n\n')[0] }
