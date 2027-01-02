@@ -42,8 +42,8 @@ updated there too.
 Visitors send an agent skill from GitHub or a package from pub.dev with **Send a skill** and **Send a package** in the footer. It waits under **Requests** in `/admin`
 and shows under **From the community** only after **Approve**. That section is hidden while it is empty. **Remove** takes it off again. Only the admin sees the sender's name and message.
 
-**Verify a package** and **Verify a profile** ask for the blue tick in the same way. An approved profile gets a card under **From the community**. An approved package gets
-the tick wherever it is listed, or its own card when it is not listed yet. Members of the team always have the tick. To show that something is theirs, people put `ui.nhebpanha.cyou` in the bio or website of their GitHub
+**Verify a package** and **Verify a profile** ask for the blue tick in the same way. Nobody is verified by default, team members included. An approved team member gets the tick on their card and profile, and anyone else gets a card under **From the community**. An approved package gets
+the tick wherever it is listed, or its own card when it is not listed yet. Link pictures never show the tick, because a build draws them. To show that something is theirs, people put `ui.nhebpanha.cyou` in the bio or website of their GitHub
 profile. For a package that is the profile that owns its repository, as checked by pub.dev. Each request says **Owner confirmed** or **Owner not confirmed**; the admin decides.
 Sending it again while it waits checks the profile again.
 

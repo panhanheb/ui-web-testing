@@ -16,7 +16,8 @@ export interface TeamProfile {
   links: { label: string, url: string }[]
   contact?: { label: string, href: string }
 }
-const props = defineProps<{ members: TeamProfile[] }>()
+/** `verified` has the ids of members with the blue tick. */
+const props = defineProps<{ members: TeamProfile[], verified: string[] }>()
 
 const route = useRoute()
 const router = useRouter()
@@ -151,7 +152,7 @@ onBeforeUnmount(() => {
       <li v-for="(member, i) in members" :key="member.id">
         <button
           type="button" class="tp-card" aria-haspopup="dialog"
-          :aria-label="`View profile for ${member.name}, verified${member.role ? `, ${member.role}` : ''}`" @click="open(member.id)"
+          :aria-label="`View profile for ${member.name}${verified.includes(member.id) ? ', verified' : ''}${member.role ? `, ${member.role}` : ''}`" @click="open(member.id)"
         >
           <span class="tp-cover"><img :src="cover(i)" alt="" width="520" height="520" loading="lazy"></span>
           <span class="tp-card-info">
@@ -162,7 +163,7 @@ onBeforeUnmount(() => {
               >
               <span v-else>{{ initials(member.name) }}</span>
             </span>
-            <strong>{{ member.name }} <BadgeCheck class="tp-verified" aria-hidden="true" /></strong>
+            <strong>{{ member.name }} <BadgeCheck v-if="verified.includes(member.id)" class="tp-verified" aria-hidden="true" /></strong>
             <span class="tp-role">{{ member.role }}</span>
             <span class="tp-cta">View profile <Icon name="next" /></span>
           </span>
@@ -194,7 +195,7 @@ onBeforeUnmount(() => {
               <img v-if="active.avatar && !broken.includes(active.avatar)" :src="active.avatar" alt="" width="94" height="94" @error="broken.push(active.avatar)">
               <span v-else>{{ initials(active.name) }}</span>
             </div>
-            <h2 id="team-profile-name" ref="title" tabindex="-1">{{ active.name }} <BadgeCheck class="tp-verified" role="img" aria-label="Verified" :aria-hidden="false" /></h2>
+            <h2 id="team-profile-name" ref="title" tabindex="-1">{{ active.name }} <BadgeCheck v-if="verified.includes(active.id)" class="tp-verified" role="img" aria-label="Verified" :aria-hidden="false" /></h2>
             <p class="tp-role">{{ active.role }}</p>
             <p v-if="active.location" class="tp-location"><Icon name="pin" /> {{ active.location }}</p>
             <div v-if="active.contact || active.links.length" class="tp-actions">

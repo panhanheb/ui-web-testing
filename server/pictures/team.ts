@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { siteUrl } from '#shared/utils/site'
 import { readTeam } from '#shared/utils/team'
-import { box, draw, ink, picture, readPhoto, svg, verified } from './draw'
+import { box, draw, ink, picture, readPhoto, svg } from './draw'
 
 /** The link picture of a team member: the map behind their card, their photo, name and role. */
 export async function drawTeamCard(id: string) {
@@ -23,8 +23,7 @@ export async function drawTeamCard(id: string) {
       photo
         ? picture(photo, 248, face)
         : box({ ...face, alignItems: 'center', justifyContent: 'center', color: '#c9bcff', background: '#232333', fontSize: 92, fontWeight: 600 }, initials),
-      box({ alignItems: 'center', marginTop: 30, color: ink, fontSize: 80, fontWeight: 600, lineHeight: 1.1, letterSpacing: -2.6 },
-        box({ marginRight: 20 }, member.name), picture(verified, 62)),
+      box({ alignItems: 'center', marginTop: 30, color: ink, fontSize: 80, fontWeight: 600, lineHeight: 1.1, letterSpacing: -2.6 }, member.name),
       box({ marginTop: 10, color: '#c9ccda', fontSize: 38 }, member.role),
       box({ alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto' },
         box({ color: ink, fontSize: 27, fontWeight: 600 }, new URL(siteUrl).host),

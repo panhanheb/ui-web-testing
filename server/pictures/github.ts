@@ -1,6 +1,6 @@
 import { githubCalendar, githubRank, githubStats, plural, showDate } from '#shared/utils/githubStats'
 import { siteUrl } from '#shared/utils/site'
-import { box, draw, ink, picture, readPhoto, verified } from './draw'
+import { box, draw, ink, picture, readPhoto } from './draw'
 
 // The same colors as GithubDashboard.vue.
 const levels = ['#24252c', '#17406f', '#1f77a8', '#48b5e4', '#b4efff']
@@ -21,7 +21,7 @@ export async function drawGithubCard(profile: Profile) {
   const person = box({ ...glow, flexDirection: 'column', width: 316, padding: '28px 24px' },
     photo && picture(photo, 128, { borderRadius: 64 }),
     box({ alignItems: 'center', flexWrap: 'wrap', marginTop: 22, color: ink, fontSize: 30, fontWeight: 600, lineHeight: 1.2, letterSpacing: -0.6 },
-      box({ marginRight: 8, maxWidth: 264, wordBreak: 'break-word' }, profile.name), picture(verified, 26)),
+      box({ maxWidth: 264, wordBreak: 'break-word' }, profile.name)),
     box({ marginTop: 6, fontSize: 21 }, `@${profile.user}`),
     box({ flexDirection: 'column', gap: 10, marginTop: 22, paddingTop: 22, borderTop: `1px solid ${line}`, fontSize: 20 },
       rank && box({ color: '#ffc84a' }, rank),

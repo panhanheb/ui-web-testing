@@ -14,7 +14,6 @@ export const svg = (markup: string) => `data:image/svg+xml;base64,${Buffer.from(
 
 export const ink = '#f4f4f8'
 export const quiet = '#a3a6b8'
-export const verified = svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path fill="#0866ff" stroke="#0866ff" stroke-width="2" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path stroke="#fff" stroke-width="2.6" d="m9 12 2 2 4-4"/></svg>')
 
 let tools: ReturnType<typeof prepare> | undefined
 async function prepare() {

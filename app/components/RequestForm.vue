@@ -138,8 +138,8 @@ function closed() {
 
 <template>
   <div class="open">
-    <button v-for="item in kinds" :key="item" class="main" type="button" aria-haspopup="dialog" @click="open(item)">
-      <component :is="item === 'profile' || item === 'verify-package' ? BadgeCheck : Plus" :size="17" aria-hidden="true" /> {{ forms[item].title }}
+    <button v-for="item in kinds" :key="item" type="button" aria-haspopup="dialog" @click="open(item)">
+      <component :is="item === 'profile' || item === 'verify-package' ? BadgeCheck : Plus" :size="19" aria-hidden="true" /> {{ forms[item].title }}
     </button>
   </div>
   <dialog ref="dialog" class="request-dialog" :aria-labelledby="`${id}-title`" @click.self="dialog?.close()" @close="closed">
@@ -198,7 +198,7 @@ function closed() {
           <div>
             <label :for="`${id}-note`">Message <small>optional</small></label>
             <textarea :id="`${id}-note`" v-model="note" rows="3" maxlength="300" />
-            <p class="hint">Only the admin sees your name and message.</p>
+            <p class="hint">It shows on the website after an admin approves it. Only the admin sees your name and message.</p>
           </div>
         </template>
 
@@ -213,7 +213,10 @@ function closed() {
 </template>
 
 <style scoped>
-.open { display: flex; flex-wrap: wrap; gap: 10px; }
+/* The same look as the contact links next to them. */
+.open { display: flex; flex-wrap: wrap; gap: 8px; }
+.open button { gap: 10px; min-height: 48px; padding-inline: 18px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--card); }
+.open button:hover { border-color: #8a7259; background: #1f1a15; }
 .main { flex: none; min-height: 46px; padding-inline: 18px; border-radius: 10px; color: #14110d; background: var(--accent); }
 .main:hover:not(:disabled) { background: #f2d6b7; }
 button:disabled { opacity: .55; cursor: default; }
@@ -265,6 +268,8 @@ input::placeholder { color: #94897e; }
 .missing strong { color: var(--ink); font-weight: 620; overflow-wrap: anywhere; }
 .done .buttons { justify-content: center; }
 .done .main { margin: 0; }
+/* Two even columns on phones, as in the contact links. */
+@media (min-width: 390px) and (max-width: 560px) { .open { display: grid; grid-template-columns: 1fr 1fr; } .open button { justify-content: flex-start; gap: 8px; padding-inline: 12px; } }
 @media (max-width: 420px) { .row { flex-direction: column; } .row input { flex: none; } .buttons .main { flex: 1; } }
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] { animation: rise .3s cubic-bezier(.3, .8, .3, 1); }

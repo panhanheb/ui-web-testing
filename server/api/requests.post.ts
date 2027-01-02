@@ -10,9 +10,6 @@ export default defineEventHandler(async (event) => {
     const user = typeof body.name === 'string' ? parseProfile(body.name) : undefined
     if (!user) throw reject('Enter a GitHub username, or the link of a profile.')
     if (!sender) throw reject('Enter your name.')
-    const saved = await readSavedContent(event)
-    const team = saved ? Object.keys(githubNames(saved)) : githubUsers
-    if (team.some(name => name.toLowerCase() === user.toLowerCase())) return { status: 'approved' as const, confirmed: true }
     await countAttempt(event, 'request ')
     const item = await readSharedProfile(user)
     return { status: await addRequest(event, { ...person, kind: 'profile', ...item, repository: '' }) ?? 'sent' as const, confirmed: item.confirmed }

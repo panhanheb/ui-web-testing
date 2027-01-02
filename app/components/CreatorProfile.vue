@@ -33,12 +33,18 @@ const footerLinks = [
   ...(creator.telegram ? [{ label: 'Telegram', url: `https://t.me/${creator.telegram}` }] : []),
   ...(creator.email ? [{ label: 'Email', url: `mailto:${creator.email}` }] : []),
 ]
-/** What visitors sent and an admin approved. */
-const { data: shared } = useFetch('/api/requests', { key: 'community', default: () => [] as SharedItem[] })
-const verifiedPackages = computed(() => shared.value.filter(item => item.kind === 'verify-package').map(item => item.name))
-/** A verified package gets a card of its own only when nothing else on the page shows it. */
-const community = computed(() => shared.value.filter(item => item.kind !== 'verify-package'
-  || !(packages.some(own => own.name === item.name) || shared.value.some(other => other.kind === 'package' && other.name === item.name))))
+const { approved, verifiedUsers, verifiedPackages } = useApproved()
+/** Member names by GitHub username, in small letters. */
+const teamUsers = Object.fromEntries(team.entries.flatMap(({ label, socials }) => {
+  const url = socials.find(link => link.label === 'GitHub')?.url ?? (label === creator.name ? creator.github : undefined)
+  const user = url && parseProfile(url)
+  return user ? [[user.toLowerCase(), label]] : []
+}))
+/** The ids of team members with the blue tick. */
+const verifiedMembers = computed(() => verifiedUsers.value.flatMap(user => teamUsers[user] ? [teamId(teamUsers[user])] : []))
+/** Something verified gets a card of its own only when nothing else on the page shows it. */
+const community = computed(() => approved.value.filter(item => item.kind === 'profile' ? !teamUsers[item.folder.toLowerCase()]
+  : item.kind !== 'verify-package' || !(packages.some(own => own.name === item.name) || approved.value.some(other => other.kind === 'package' && other.name === item.name))))
 const year = new Date().getUTCFullYear()
 const packagePhotos = Object.fromEntries(packages.map(({ owner }) => [owner, memberPhoto(owner, 96)]))
 const activeProject = ref<string>()
@@ -121,7 +127,7 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
 
       <section id="team">
         <h2>{{ team.heading }}</h2>
-        <TeamProfiles :members="profiles" />
+        <TeamProfiles :members="profiles" :verified="verifiedMembers" />
       </section>
 
       <section id="services">
@@ -153,34 +159,23 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
         <div id="contact" class="footer-base">
           <div>
             <h2>Contact</h2>
-            <p>Have an app in mind? Send me a message.</p>
+            <p>Have an app in mind? Send me a message. You can also add your skill or package here, or ask for the blue tick.</p>
           </div>
-          <nav class="social-links" aria-label="Contact links">
-            <NuxtLink
-              v-for="link in footerLinks" :key="link.label"
-              :to="link.url" :target="link.url.startsWith('https:') ? '_blank' : undefined" :rel="link.url.startsWith('https:') ? 'noopener' : undefined"
-              :aria-label="link.label === 'Email' ? `Email ${creator.name}` : `${creator.name} on ${link.label}`"
-            >
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" aria-hidden="true">
-                <path :d="socialIcons[link.label]" />
-              </svg>
-              {{ link.label }}
-            </NuxtLink>
-          </nav>
-        </div>
-        <div id="add-yours" class="footer-base requests">
-          <div>
-            <h2>Add your skill or package</h2>
-            <p>Made an AI agent skill or a Flutter package? Send it here. It shows on this page after an admin approves it.</p>
+          <div class="footer-buttons">
+            <nav class="social-links" aria-label="Contact links">
+              <NuxtLink
+                v-for="link in footerLinks" :key="link.label"
+                :to="link.url" :target="link.url.startsWith('https:') ? '_blank' : undefined" :rel="link.url.startsWith('https:') ? 'noopener' : undefined"
+                :aria-label="link.label === 'Email' ? `Email ${creator.name}` : `${creator.name} on ${link.label}`"
+              >
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" aria-hidden="true">
+                  <path :d="socialIcons[link.label]" />
+                </svg>
+                {{ link.label }}
+              </NuxtLink>
+            </nav>
+            <RequestForm :kinds="['skill', 'package', 'verify-package', 'profile']" />
           </div>
-          <RequestForm :kinds="['skill', 'package']" />
-        </div>
-        <div id="get-verified" class="footer-base requests">
-          <div>
-            <h2>Get verified</h2>
-            <p>Ask for the blue tick on your Flutter package or GitHub profile. It shows on this page after an admin approves it.</p>
-          </div>
-          <RequestForm :kinds="['verify-package', 'profile']" />
         </div>
         <small><span>© {{ year }} {{ creator.name }}</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Maps © OpenStreetMap</a> <span>{{ creator.role }} in {{ creator.location }}</span></small>
       </div>
@@ -356,8 +351,8 @@ ul { list-style: none; padding: 0; margin: 0; }
     padding-block: clamp(44px, 5vw, 64px);
     scroll-margin-top: 20px;
   }
-  .footer-base + .footer-base { border-top: 1px solid var(--line); }
-  .requests > div:first-child { flex: 1 1 300px; }
+  #contact > div:first-child { flex: 1 1 280px; }
+  .footer-buttons { display: grid; gap: 8px; }
   footer h2 + p { max-width: 60ch; margin-top: 8px; font-size: 16px; text-wrap: pretty; }
   footer small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; padding-block: 18px 28px; border-top: 1px solid var(--line); color: #aba096; font-size: 13px; }
   footer small a { display: inline; font-size: inherit; font-weight: inherit; }
@@ -365,6 +360,10 @@ ul { list-style: none; padding: 0; margin: 0; }
   .social-links { display: flex; flex-wrap: wrap; gap: 8px; }
   .social-links a { gap: 10px; min-height: 48px; padding-inline: 18px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--card); }
   .social-links a:hover { border-color: #8a7259; background: #1f1a15; }
+}
+@media screen and (min-width: 390px) and (max-width: 560px) {
+  .social-links { display: grid; grid-template-columns: 1fr 1fr; }
+  .social-links a { justify-content: flex-start; gap: 8px; padding-inline: 12px; }
 }
 /* Three cards a row. A last row of two shares the full width. */
 @media screen and (min-width: 940.02px) {

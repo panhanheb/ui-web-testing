@@ -4,6 +4,7 @@ import type { InternalApi } from 'nitropack'
 
 type Profile = InternalApi['/api/github/:user']['get']
 const props = defineProps<{ profile: Profile }>()
+const { verifiedUsers } = useApproved()
 
 const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -49,7 +50,7 @@ onMounted(() => { if (calendar.value) calendar.value.scrollLeft = calendar.value
     <div class="layout">
       <aside class="card person">
         <img :src="githubPhoto(`https://github.com/${profile.user}`, 240)" alt="" width="112" height="112">
-        <h1>{{ profile.name }} <BadgeCheck class="verified" role="img" aria-label="Verified team member" :aria-hidden="false" /></h1>
+        <h1>{{ profile.name }} <BadgeCheck v-if="verifiedUsers.includes(profile.user.toLowerCase())" class="verified" role="img" aria-label="Verified" :aria-hidden="false" /></h1>
         <p class="handle">@{{ profile.user }}</p>
         <p v-if="profile.bio" class="bio">{{ profile.bio }}</p>
         <a class="visit" :href="`https://github.com/${profile.user}`" target="_blank" rel="noopener">View on GitHub <ArrowUpRight :size="14" aria-hidden="true" /></a>
