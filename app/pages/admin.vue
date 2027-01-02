@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight, Briefcase, Eye, EyeOff, History, Layers, LogOut, Package, Sparkles, UserRound, UsersRound } from '@lucide/vue'
+import { ArrowUpRight, Briefcase, Eye, EyeOff, History, Inbox, Layers, LogOut, Package, Sparkles, UserRound, UsersRound } from '@lucide/vue'
 import type { AdminFieldInfo } from '~/components/AdminField.vue'
 
 useSeoMeta({ title: 'Admin', robots: 'noindex, nofollow' })
@@ -42,6 +42,7 @@ async function load() {
     // After logging in again, keep the changes that are not saved yet.
     if (!changed.value) accept(saved)
     view.value = 'edit'
+    loadRequests()
   } catch (error) {
     if ((error as { statusCode?: number }).statusCode === 401) view.value = 'login'
     else {
@@ -49,6 +50,20 @@ async function load() {
       view.value = 'broken'
     }
   }
+}
+/** Skills and packages that visitors sent. They are decided one by one, apart from the draft. */
+const requests = ref<SiteRequest[]>([])
+const requestProblem = ref('')
+async function loadRequests() {
+  try {
+    requests.value = await $fetch<SiteRequest[]>('/api/admin/requests')
+    requestProblem.value = ''
+  } catch (error) { requestProblem.value = explain(error) }
+}
+function requestFailed(error: unknown) {
+  const { statusCode } = error as { statusCode?: number }
+  notice.value = { kind: 'bad', text: statusCode === 401 ? 'You have been logged out. Log in again.' : explain(error) }
+  if (statusCode === 401) view.value = 'login'
 }
 onMounted(load)
 
@@ -190,12 +205,13 @@ const tabs = [
   { id: 'team', label: 'Team', icon: UsersRound, about: 'The people on the site. Each one gets a profile page.' },
   { id: 'services', label: 'Services', icon: Sparkles, about: 'What you offer.' },
   { id: 'skills', label: 'Skills', icon: Layers, about: 'The layers under Technical skills.' },
+  { id: 'requests', label: 'Requests', icon: Inbox, about: 'Skills and packages that visitors sent. Read one, then approve or reject it.' },
   { id: 'history', label: 'History', icon: History, about: 'Every save, up to the last 50. Open an older one to bring it back.' },
 ] as const
 type Tab = typeof tabs[number]['id']
 const tab = ref<Tab>('profile')
 const current = computed(() => tabs.findIndex(({ id }) => id === tab.value))
-const count = (id: Tab) => (id === 'profile' ? undefined : id === 'history' ? versions.value.length || undefined : draft.value?.[id].length)
+const count = (id: Tab) => (id === 'profile' ? undefined : id === 'history' ? versions.value.length || undefined : id === 'requests' ? requests.value.filter(item => item.status === 'waiting').length || undefined : draft.value?.[id].length)
 const panel = useTemplateRef<HTMLElement>('panel')
 const menu = useTemplateRef<HTMLElement>('menu')
 watch(tab, async () => {
@@ -348,6 +364,7 @@ const message = computed(() => notice.value?.text ?? (changed.value ? 'You have 
             v-else-if="tab === 'skills'" v-model="draft.skills" name="skills" noun="area" :fields="skillFields" :errors="errors"
             :blank="() => ({ area: '', list: '' })" :title="item => item.area" :detail="item => item.list" :picture="() => Layers" @change="change"
           />
+          <AdminRequests v-else-if="tab === 'requests'" v-model="requests" :problem="requestProblem" @reload="loadRequests" @failed="requestFailed" />
           <div v-else class="history">
             <ol>
               <li v-for="item in versions" :key="item.id">

@@ -2,7 +2,15 @@ interface SkillLibrary {
   repository: string
   /** Where each skill's folder is on GitHub, after the repository name. */
   folder: string
-  skills: { id: string, title: string, summary: string }[]
+  skills: {
+    id: string
+    title: string
+    summary: string
+    /** Its SKILL.md, when it is not in `folder`. */
+    url?: string
+    /** The address for the install command, when the repository name is not enough. */
+    source?: string
+  }[]
 }
 
 // Keep the command arguments local. Check each list with `npx skills add <repository> --list`.
@@ -60,7 +68,7 @@ export function findSkillLibrary(url?: string) {
 }
 
 export function skillUrl(library: SkillLibrary, id: string) {
-  return `https://github.com/${library.repository}/${library.folder}/${id}/SKILL.md`
+  return library.skills.find(skill => skill.id === id)?.url ?? `https://github.com/${library.repository}/${library.folder}/${id}/SKILL.md`
 }
 
 export type { SkillLibrary }

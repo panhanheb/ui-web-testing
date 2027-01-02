@@ -33,6 +33,8 @@ const footerLinks = [
   ...(creator.telegram ? [{ label: 'Telegram', url: `https://t.me/${creator.telegram}` }] : []),
   ...(creator.email ? [{ label: 'Email', url: `mailto:${creator.email}` }] : []),
 ]
+/** Skills and packages that visitors sent and an admin approved. */
+const { data: community } = useFetch('/api/requests', { key: 'community', default: () => [] as SharedItem[] })
 const year = new Date().getUTCFullYear()
 const packagePhotos = Object.fromEntries(packages.map(({ owner }) => [owner, memberPhoto(owner, 96)]))
 const activeProject = ref<string>()
@@ -103,6 +105,11 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
         </ul>
       </section>
 
+      <section v-if="community.length" id="community">
+        <h2>From the community</h2>
+        <CommunityList :items="community" />
+      </section>
+
       <section v-if="packages.length" id="packages">
         <h2>Packages</h2>
         <PackageList :photos="packagePhotos" />
@@ -156,6 +163,13 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
               {{ link.label }}
             </NuxtLink>
           </nav>
+        </div>
+        <div id="add-yours" class="footer-base">
+          <div>
+            <h2>Add your skill or package</h2>
+            <p>Made an AI agent skill or a Flutter package? Send it here. It shows on this page after an admin approves it.</p>
+          </div>
+          <RequestForm />
         </div>
         <small><span>© {{ year }} {{ creator.name }}</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Maps © OpenStreetMap</a> <span>{{ creator.role }} in {{ creator.location }}</span></small>
       </div>
@@ -331,7 +345,9 @@ ul { list-style: none; padding: 0; margin: 0; }
     padding-block: clamp(44px, 5vw, 64px);
     scroll-margin-top: 20px;
   }
-  footer h2 + p { margin-top: 8px; font-size: 16px; }
+  .footer-base + .footer-base { border-top: 1px solid var(--line); }
+  #add-yours > div:first-child { flex: 1 1 300px; }
+  footer h2 + p { max-width: 60ch; margin-top: 8px; font-size: 16px; text-wrap: pretty; }
   footer small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; padding-block: 18px 28px; border-top: 1px solid var(--line); color: #aba096; font-size: 13px; }
   footer small a { display: inline; font-size: inherit; font-weight: inherit; }
   footer small a:hover { color: white; text-decoration: underline; text-underline-offset: 3px; }
@@ -406,7 +422,7 @@ ul { list-style: none; padding: 0; margin: 0; }
 @page { size: A4; margin: 14mm; }
 @media print {
   /* The page has to fit on one sheet. */
-  nav, footer, .hero-map, #packages, .projects svg, .project-actions, .agents, .icon-tile { display: none !important; }
+  nav, footer, .hero-map, #community, #packages, .projects svg, .project-actions, .agents, .icon-tile { display: none !important; }
   article {
     --accent: #5744c3;
     --line: #e4e5ef;

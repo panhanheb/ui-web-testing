@@ -12,6 +12,7 @@ const agents = {
 }
 const dialog = useTemplateRef('dialog')
 const code = useTemplateRef('code')
+const uid = useId()
 const skillId = ref('')
 // Start from the skill selected on the page.
 watch(() => props.selected, (id) => { skillId.value = id ?? props.library.skills[0]?.id ?? '' }, { immediate: true })
@@ -19,7 +20,7 @@ const skill = computed(() => props.library.skills.find(item => item.id === skill
 const agent = ref('codex')
 const scope = ref('project')
 const command = computed(() =>
-  `npx skills add ${props.library.repository} --skill ${skillId.value} -a ${agent.value}${scope.value === 'global' ? ' --global' : ''}`,
+  `npx skills add ${skill.value?.source ?? props.library.repository} --skill ${skillId.value} -a ${agent.value}${scope.value === 'global' ? ' --global' : ''}`,
 )
 const copyState = ref<'ready' | 'copied' | 'manual'>('ready')
 watch(command, () => { copyState.value = 'ready' })
@@ -42,32 +43,32 @@ async function copyCommand() {
     <Download :size="16" aria-hidden="true" /> Install skill
   </button>
   <dialog
-    ref="dialog" class="skill-dialog" aria-labelledby="install-title"
+    ref="dialog" class="skill-dialog" :aria-labelledby="`${uid}-title`"
     @click.self="dialog?.close()" @close="copyState = 'ready'"
   >
     <div class="install-panel">
       <div class="install-heading">
         <span class="terminal"><Terminal :size="20" aria-hidden="true" /></span>
-        <h2 id="install-title">Install skill</h2>
+        <h2 :id="`${uid}-title`">Install skill</h2>
         <button type="button" class="close" aria-label="Close installer" @click="dialog?.close()">
           <X :size="20" aria-hidden="true" />
         </button>
       </div>
       <div>
         <div class="skill-heading">
-          <label for="install-skill">Skill</label>
+          <label :for="`${uid}-skill`">Skill</label>
           <a
             :href="skillUrl(library, skillId)"
             target="_blank" rel="noopener"
           >Review skill <ArrowUpRight :size="14" aria-hidden="true" /></a>
         </div>
         <div class="picker">
-          <select id="install-skill" v-model="skillId" aria-describedby="skill-summary">
+          <select :id="`${uid}-skill`" v-model="skillId" :aria-describedby="`${uid}-summary`">
             <option v-for="item in library.skills" :key="item.id" :value="item.id">{{ item.title }}</option>
           </select>
           <ChevronDown :size="16" aria-hidden="true" />
         </div>
-        <p id="skill-summary">{{ skill?.summary }}</p>
+        <p :id="`${uid}-summary`">{{ skill?.summary }}</p>
       </div>
       <div class="targets">
         <label>

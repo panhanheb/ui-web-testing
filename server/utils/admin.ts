@@ -28,20 +28,20 @@ const toHex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes), byte => 
 const fromHex = (text: string) => Uint8Array.from(text.match(/../g) ?? [], pair => Number.parseInt(pair, 16))
 
 /** Other sites can't send changes with the visitor's cookie. */
-function checkOrigin(event: H3Event) {
+export function checkOrigin(event: H3Event) {
   const origin = getRequestHeader(event, 'origin')
   if (!origin || !URL.canParse(origin) || new URL(origin).host !== getRequestHost(event)) {
     throw createError({ statusCode: 403, statusMessage: 'Wrong origin' })
   }
 }
 
-/** Counts this try first, so many at once can't slip through. Blocked tries are not stored, so they can't fill the database. */
-async function countAttempt(event: H3Event) {
+/** Each kind of try has its own limit. Counts this try first, so many at once can't slip through. Blocked tries are not stored, so they can't fill the database. */
+export async function countAttempt(event: H3Event, kind = '') {
   const database = findDatabase(event)
   if (!database) return
   const address = getRequestHeader(event, 'cf-connecting-ip') ?? 'unknown'
   // One home often has a whole IPv6 block.
-  const ip = address.includes(':') ? address.split(':').slice(0, 4).join(':') : address
+  const ip = kind + (address.includes(':') ? address.split(':').slice(0, 4).join(':') : address)
   const now = Date.now()
   await database.prepare('DELETE FROM login_attempts WHERE at < ?1').bind(now - quarter).run()
   const { meta } = await database

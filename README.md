@@ -37,6 +37,13 @@ To try it on your computer, put `NUXT_ADMIN_EMAIL=...` and `NUXT_ADMIN_PASSWORD=
 Link pictures are drawn during a build from the files in this repository. New or changed people show the main picture until they are
 updated there too.
 
+### Requests
+
+Visitors send an agent skill from GitHub or a package from pub.dev with **Send a skill** and **Send a package** in the footer. It waits under **Requests** in `/admin`
+and shows under **From the community** only after **Approve**. That section is hidden while it is empty. **Remove** takes it off again. Only the admin sees the sender's name and message.
+The server reads the name and description from GitHub or pub.dev itself ([`requests.ts`](server/utils/requests.ts)). One address can send 8 in 15 minutes, and at most 100 can wait.
+Approval checks a request once: its author can still change it later. After an update of this project, run step 1 above again to add the `requests` table.
+
 ## Profile content
 
 These files hold the content from before the first save on the admin page.
