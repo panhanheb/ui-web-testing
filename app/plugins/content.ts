@@ -4,10 +4,13 @@ export default defineNuxtPlugin({
   order: -25,
   async setup(nuxtApp) {
     const saved = useSavedContent()
+    const joined = useJoined()
     const request = useRequestFetch()
     async function load() {
       try {
-        saved.value = (await request<{ content: SiteContent | null }>('/api/content')).content
+        const site = await request<{ content: SiteContent | null, joined: Joined[] }>('/api/content')
+        saved.value = site.content
+        joined.value = site.joined
       } catch {
         // A static copy of the site has no server to ask. It keeps the content it was built with.
       }

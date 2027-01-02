@@ -39,6 +39,22 @@ export function githubNames(content: Pick<SiteContent, 'name' | 'github' | 'team
   ].filter(([account]) => account))
 }
 
+/** Someone who asked to join the team and was approved. */
+export interface Joined { name: string, role: string, user: string }
+
+/** Adds the people who joined after the team from the admin page. Someone who is in both is shown once, as on the admin page. */
+export function withJoined<T extends Pick<SiteContent, 'name' | 'github' | 'team'>>(content: T, joined: Joined[]): T {
+  const known = new Set(Object.keys(githubNames(content)).map(user => user.toLowerCase()))
+  const ids = new Set(content.team.map(member => teamId(member.label)))
+  const added = joined.filter(({ user }) => !known.has(user.toLowerCase())).map(({ name, role, user }) => {
+    // Two people can have the same name, but not the same address.
+    const label = ids.has(teamId(name)) ? `${name} (${user})` : name
+    ids.add(teamId(label))
+    return { label, description: role, links: { GitHub: `https://github.com/${user}`, Facebook: '', X: '', Telegram: '' } }
+  })
+  return added.length ? { ...content, team: [...content.team, ...added] } : content
+}
+
 /** Cleans up what the admin page sends and lists what is wrong with it. Nothing else may reach the database. */
 export function checkContent(input: unknown): { content: SiteContent, errors: ContentErrors } {
   const errors: ContentErrors = {}

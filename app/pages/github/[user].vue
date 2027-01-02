@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ validate: route => useCreator().accounts.includes(String(route.params.user)) })
-const names = githubNames(useSavedContent().value ?? defaultContent)
+const { names } = useCreator()
 const user = String(useRoute().params.user)
 const { data, status, refresh } = await useFetch(`/api/github/${user}`, { key: `github-${user}`, lazy: true })
 const title = () => `${data.value?.name ?? names[user] ?? user} (@${user}) · GitHub contributions${data.value?.ranking ? ' & rank' : ''}`

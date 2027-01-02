@@ -89,8 +89,8 @@ const readRanking = defineCachedFunction(async (user: string) => {
 }, { name: 'topcontributor-nearby', maxAge: 3600, getKey: (user: string) => user })
 
 export default defineCachedEventHandler(async (event) => {
-  const saved = await readSavedContent(event)
-  const names = saved ? githubNames(saved) : Object.fromEntries(Object.entries(githubAccounts).map(([account, { name }]) => [account, name]))
+  const [team, joined] = await Promise.all([readTeamAccounts(event), listJoined(event)])
+  const names = { ...Object.fromEntries(joined.map(({ user, name }) => [user, name])), ...team }
   const user = Object.keys(names).find(name => name === getRouterParam(event, 'user'))
   if (!user) throw createError({ statusCode: 404, statusMessage: 'Unknown account' })
 

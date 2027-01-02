@@ -51,7 +51,7 @@ async function load() {
     }
   }
 }
-/** Skills and packages that visitors sent, and what they want verified. They are decided one by one, apart from the draft. */
+/** Skills and packages that visitors sent, what they want verified, and who wants to join. They are decided one by one, apart from the draft. */
 const requests = ref<SiteRequest[]>([])
 const requestProblem = ref('')
 async function loadRequests() {
@@ -202,10 +202,10 @@ const tabs = [
   { id: 'profile', label: 'Profile', icon: UserRound, about: 'Your name, introduction and contact buttons.' },
   { id: 'work', label: 'Work', icon: Briefcase, about: 'The projects under Selected work.' },
   { id: 'packages', label: 'Packages', icon: Package, about: 'Flutter packages published on pub.dev.' },
-  { id: 'team', label: 'Team', icon: UsersRound, about: 'The people on the site. Each one gets a profile page.' },
+  { id: 'team', label: 'Team', icon: UsersRound, about: 'The people on the site. Each one gets a profile page. People who joined with the form are under Requests.' },
   { id: 'services', label: 'Services', icon: Sparkles, about: 'What you offer.' },
   { id: 'skills', label: 'Skills', icon: Layers, about: 'The layers under Technical skills.' },
-  { id: 'requests', label: 'Requests', icon: Inbox, about: 'Skills and packages that visitors sent, and packages and profiles to verify. Read one, then approve or reject it.' },
+  { id: 'requests', label: 'Requests', icon: Inbox, about: 'Skills and packages that visitors sent, packages and profiles to verify, and people who want to join the team. Read one, then approve or reject it.' },
   { id: 'history', label: 'History', icon: History, about: 'Every save, up to the last 50. Open an older one to bring it back.' },
 ] as const
 type Tab = typeof tabs[number]['id']

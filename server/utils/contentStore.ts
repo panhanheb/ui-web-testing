@@ -69,3 +69,9 @@ export async function readSavedContent(event: H3Event): Promise<SiteContent | nu
   }
   return null
 }
+
+/** The GitHub accounts of the team from the admin page or this repository, and whose they are. */
+export async function readTeamAccounts(event: H3Event): Promise<Record<string, string>> {
+  const saved = await readSavedContent(event)
+  return saved ? githubNames(saved) : Object.fromEntries(Object.entries(githubAccounts).map(([account, { name }]) => [account, name]))
+}

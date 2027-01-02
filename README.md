@@ -47,6 +47,9 @@ the tick wherever it is listed, or its own card when it is not listed yet. Link 
 profile. For a package that is the profile that owns its repository, as checked by pub.dev. Each request says **Owner confirmed** or **Owner not confirmed**; the admin decides.
 Sending it again while it waits checks the profile again.
 
+**Join the team** asks for a GitHub username, name and role, and uses the same GitHub check. After **Approve** that person is at the end of the team with their own profile and GitHub page, without the tick.
+**Remove** takes them off again. To change their role, add links or give them projects, add them under **Team** with the same GitHub link: that entry then takes the place of the request.
+
 The server reads the name and description from GitHub or pub.dev itself ([`requests.ts`](server/utils/requests.ts)). One address can send 8 in 15 minutes, and at most 100 can wait.
 Approval checks a request once: its author can still change it later. After an update of this project, run step 1 above again to add the `requests` table.
 

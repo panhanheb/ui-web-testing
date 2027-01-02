@@ -18,6 +18,18 @@ export async function listRequests(event: H3Event, status?: RequestStatus): Prom
   return results.map(item => ({ ...item, confirmed: !!item.confirmed }))
 }
 
+/** The approved people who asked to join the team, the first one first. The site works without them when the database does not answer. */
+export async function listJoined(event: H3Event): Promise<Joined[]> {
+  if (import.meta.prerender) return []
+  try {
+    return (await listRequests(event, 'approved')).filter(item => item.kind === 'join').reverse()
+      .map(({ name, summary, folder }) => ({ name, role: summary, user: folder }))
+  } catch (error) {
+    console.error('Joined members:', (error as Error).message)
+    return []
+  }
+}
+
 /** Returns the status of the same thing when someone sent it before, and nothing for a new one. */
 export async function addRequest(event: H3Event, request: NewRequest): Promise<RequestStatus | undefined> {
   const { kind, name, summary, repository, folder, source, sender, note, proof, confirmed } = request

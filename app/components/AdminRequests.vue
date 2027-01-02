@@ -10,19 +10,22 @@ const groups = computed(() => [
   { status: 'approved', title: 'On the website' },
   { status: 'rejected', title: 'Rejected' },
 ].map(group => ({ ...group, items: requests.value.filter(item => item.status === group.status) })).filter(group => group.items.length || group.status === 'waiting'))
-const kinds: Record<RequestKind, string> = { skill: 'Skill', package: 'Package', 'verify-package': 'Verify package', profile: 'Verify profile' }
+const kinds: Record<RequestKind, string> = { skill: 'Skill', package: 'Package', 'verify-package': 'Verify package', profile: 'Verify profile', join: 'Join the team' }
 const isPackage = (item: SiteRequest) => item.kind === 'package' || item.kind === 'verify-package'
-/** The same package can also wait to be added, so buttons say which of the two they decide. */
-const subject = (item: SiteRequest) => item.proof ? `verification of ${item.name}` : item.name
+const isPerson = (item: SiteRequest) => item.kind === 'profile' || item.kind === 'join'
+/** The same package can also wait to be added, so buttons say what they decide. */
+const subject = (item: SiteRequest) => item.kind === 'join' ? `${item.name} as a team member` : item.proof ? `verification of ${item.name}` : item.name
 const busy = ref<number>()
 const status = ref('')
+const joined = useJoined()
 const root = useTemplateRef('root')
 async function decide(item: SiteRequest, next: RequestStatus) {
   if (busy.value) return
   busy.value = item.id
   try {
     requests.value = await $fetch<SiteRequest[]>(`/api/admin/requests/${item.id}`, { method: 'PUT', body: { status: next } })
-    status.value = item.proof ? `${item.name} is ${next === 'approved' ? 'verified' : 'not verified'}.`
+    joined.value = requests.value.filter(other => other.kind === 'join' && other.status === 'approved').reverse().map(({ name, summary, folder }) => ({ name, role: summary, user: folder }))
+    status.value = item.kind === 'join' ? `${item.name} is ${next === 'approved' ? 'in the team' : 'not in the team'}.` : item.proof ? `${item.name} is ${next === 'approved' ? 'verified' : 'not verified'}.`
       : next === 'approved' ? `${item.name} is on the website.` : `${item.name} is rejected. It is not on the website.`
     // The row moved to another group, so keep the keyboard near it.
     await nextTick()
@@ -46,10 +49,10 @@ const when = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 
       <ul v-else>
         <li v-for="item in group.items" :key="item.id">
           <span v-if="isPackage(item)" class="tile" aria-hidden="true"><Package :size="21" /></span>
-          <img v-else :src="githubPhoto(`https://github.com/${item.kind === 'profile' ? item.folder : item.repository.split('/')[0]}`, 96)" alt="" width="44" height="44">
+          <img v-else :src="githubPhoto(`https://github.com/${isPerson(item) ? item.folder : item.repository.split('/')[0]}`, 96)" alt="" width="44" height="44">
           <div class="text">
             <h3>{{ item.name }} <small>{{ kinds[item.kind] }}</small></h3>
-            <a :href="requestUrl(item)" target="_blank" rel="noopener" :aria-label="`Read ${item.name} on ${isPackage(item) ? 'pub.dev' : 'GitHub'}`"><span>{{ item.kind === 'profile' ? `github.com/${item.folder}` : item.repository || 'pub.dev' }}</span> <ArrowUpRight :size="14" aria-hidden="true" /></a>
+            <a :href="requestUrl(item)" target="_blank" rel="noopener" :aria-label="`Read ${item.name} on ${isPackage(item) ? 'pub.dev' : 'GitHub'}`"><span>{{ isPerson(item) ? `github.com/${item.folder}` : item.repository || 'pub.dev' }}</span> <ArrowUpRight :size="14" aria-hidden="true" /></a>
             <p v-if="item.summary">{{ item.summary }}</p>
             <p v-if="item.proof" class="proof" :class="{ confirmed: item.confirmed }"><component :is="item.confirmed ? BadgeCheck : CircleAlert" :size="18" aria-hidden="true" /> <span><strong>{{ item.confirmed ? 'Owner confirmed.' : 'Owner not confirmed.' }}</strong> {{ item.proof }}</span></p>
             <blockquote v-if="item.note">{{ item.note }}</blockquote>

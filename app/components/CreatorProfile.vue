@@ -159,7 +159,7 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
         <div id="contact" class="footer-base">
           <div>
             <h2>Contact</h2>
-            <p>Have an app in mind? Send me a message. You can also add your skill or package here, or ask for the blue tick.</p>
+            <p>Have an app in mind? Send me a message. You can also join the team, add your skill or package, or ask for the blue tick.</p>
           </div>
           <div class="footer-buttons">
             <nav class="social-links" aria-label="Contact links">
@@ -174,7 +174,7 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
                 {{ link.label }}
               </NuxtLink>
             </nav>
-            <RequestForm :kinds="['skill', 'package', 'verify-package', 'profile']" />
+            <RequestForm :kinds="['skill', 'package', 'verify-package', 'profile', 'join']" />
           </div>
         </div>
         <small><span>© {{ year }} {{ creator.name }}</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Maps © OpenStreetMap</a> <span>{{ creator.role }} in {{ creator.location }}</span></small>

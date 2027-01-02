@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight, BadgeCheck, CircleCheck, Plus, X } from '@lucide/vue'
+import { ArrowUpRight, BadgeCheck, CircleCheck, Plus, UserPlus, X } from '@lucide/vue'
 
 const props = defineProps<{ kinds: RequestKind[] }>()
 /** What the form says for each kind of request. */
@@ -8,13 +8,16 @@ const forms = {
   package: { title: 'Send a package', label: 'Package name', example: 'my_package or pub.dev link', wrong: 'Enter the name of a package on pub.dev, or its link.' },
   'verify-package': { title: 'Verify a package', label: 'Package name', example: 'my_package or pub.dev link', wrong: 'Enter the name of a package on pub.dev, or its link.' },
   profile: { title: 'Verify a profile', label: 'GitHub username', example: 'username or GitHub link', wrong: 'Enter a GitHub username, or the link of a profile.' },
+  join: { title: 'Join the team', label: 'GitHub username', example: 'username or GitHub link', wrong: 'Enter a GitHub username, or the link of a profile.' },
 }
+const icons = { skill: Plus, package: Plus, 'verify-package': BadgeCheck, profile: BadgeCheck, join: UserPlus }
 
 const dialog = useTemplateRef('dialog')
 const id = useId()
 const kind = ref(props.kinds[0]!)
 const form = computed(() => forms[kind.value])
-const verifying = computed(() => kind.value === 'profile' || kind.value === 'verify-package')
+/** These ask people to show on GitHub that it is theirs. */
+const proving = computed(() => kind.value !== 'skill' && kind.value !== 'package')
 function open(next: RequestKind) {
   if (kind.value !== next) again()
   kind.value = next
@@ -24,6 +27,7 @@ const input = ref('')
 const found = shallowRef<FoundSkills>()
 const folder = ref('')
 const sender = ref('')
+const role = ref('')
 const note = ref('')
 const busy = ref<'find' | 'more' | 'send'>()
 const problem = ref('')
@@ -93,25 +97,31 @@ const verifyAnswers = {
   approved: 'This is already verified.',
   rejected: 'This was sent before and was not approved.',
 }
+const joinAnswers = {
+  sent: 'Request sent. You show in the team after an admin approves it.',
+  waiting: 'This was already sent. It is waiting for an admin.',
+  approved: 'You are already in the team.',
+  rejected: 'This was sent before and was not approved.',
+}
 /** The link was not on the GitHub profile yet. */
 const missing = ref(false)
 async function send() {
   if (busy.value) return
   const isSkill = kind.value === 'skill'
   if (isSkill && !found.value) return find()
-  if (!isSkill && !(kind.value === 'profile' ? parseProfile : parsePackage)(input.value)) { problem.value = form.value.wrong; return }
+  if (!isSkill && !(kind.value === 'profile' || kind.value === 'join' ? parseProfile : parsePackage)(input.value)) { problem.value = form.value.wrong; return }
   const { current, signal } = start('send')
   try {
     const { status, confirmed } = await $fetch('/api/requests', {
       method: 'POST', signal, retry: 0,
       body: {
         kind: kind.value, sender: sender.value, note: note.value,
-        ...(isSkill ? { repository: found.value!.repository, folder: folder.value } : { name: input.value }),
+        ...(isSkill ? { repository: found.value!.repository, folder: folder.value } : { name: input.value, ...(kind.value === 'join' && { role: role.value }) }),
       },
     })
     if (current.signal.aborted) return
-    answer.value = verifying.value ? verifyAnswers[status] : answers[status]
-    missing.value = verifying.value && !confirmed && (status === 'sent' || status === 'waiting')
+    answer.value = (kind.value === 'join' ? joinAnswers : proving.value ? verifyAnswers : answers)[status]
+    missing.value = proving.value && !confirmed && (status === 'sent' || status === 'waiting')
     await nextTick()
     done.value?.focus()
   } catch (error) {
@@ -139,7 +149,7 @@ function closed() {
 <template>
   <div class="open">
     <button v-for="item in kinds" :key="item" type="button" aria-haspopup="dialog" @click="open(item)">
-      <component :is="item === 'profile' || item === 'verify-package' ? BadgeCheck : Plus" :size="19" aria-hidden="true" /> {{ forms[item].title }}
+      <component :is="icons[item]" :size="19" aria-hidden="true" /> {{ forms[item].title }}
     </button>
   </div>
   <dialog ref="dialog" class="request-dialog" :aria-labelledby="`${id}-title`" @click.self="dialog?.close()" @close="closed">
@@ -172,11 +182,11 @@ function closed() {
           </div>
         </div>
 
-        <div v-if="verifying" class="proof">
+        <div v-if="proving" class="proof">
           <strong>Show that it is yours</strong>
           <p>
-            Add <code>{{ proofLink }}</code> to the bio or website on {{ kind === 'profile' ? 'your GitHub profile' : 'the GitHub profile that owns the package’s repository' }}.
-            You can remove it after you get the tick.
+            Add <code>{{ proofLink }}</code> to the bio or website on {{ kind !== 'verify-package' ? 'your GitHub profile' : 'the GitHub profile that owns the package’s repository' }}.
+            You can remove it after {{ kind === 'join' ? 'you are in the team' : 'you get the tick' }}.
           </p>
           <a href="https://github.com/settings/profile" target="_blank" rel="noopener">Edit my GitHub profile <ArrowUpRight :size="15" aria-hidden="true" /></a>
         </div>
@@ -195,10 +205,15 @@ function closed() {
             <label :for="`${id}-sender`">Your name</label>
             <input :id="`${id}-sender`" v-model="sender" type="text" required maxlength="60" autocomplete="name">
           </div>
+          <div v-if="kind === 'join'">
+            <label :for="`${id}-role`">Your role</label>
+            <input :id="`${id}-role`" v-model="role" type="text" placeholder="Such as Mobile App Developer" required maxlength="80" autocomplete="organization-title">
+          </div>
           <div>
             <label :for="`${id}-note`">Message <small>optional</small></label>
             <textarea :id="`${id}-note`" v-model="note" rows="3" maxlength="300" />
-            <p class="hint">It shows on the website after an admin approves it. Only the admin sees your name and message.</p>
+            <p v-if="kind === 'join'" class="hint">Your name, role and GitHub profile show in the team after an admin approves it. Only the admin sees your message.</p>
+            <p v-else class="hint">It shows on the website after an admin approves it. Only the admin sees your name and message.</p>
           </div>
         </template>
 
@@ -269,7 +284,7 @@ input::placeholder { color: #94897e; }
 .done .buttons { justify-content: center; }
 .done .main { margin: 0; }
 /* Two even columns on phones, as in the contact links. */
-@media (min-width: 390px) and (max-width: 560px) { .open { display: grid; grid-template-columns: 1fr 1fr; } .open button { justify-content: flex-start; gap: 8px; padding-inline: 12px; } }
+@media (min-width: 390px) and (max-width: 560px) { .open { display: grid; grid-template-columns: 1fr 1fr; } .open button { justify-content: flex-start; gap: 8px; padding-inline: 12px; } .open button:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (max-width: 420px) { .row { flex-direction: column; } .row input { flex: none; } .buttons .main { flex: 1; } }
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] { animation: rise .3s cubic-bezier(.3, .8, .3, 1); }
