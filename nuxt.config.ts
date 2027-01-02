@@ -4,6 +4,10 @@ import tailwindcss from '@tailwindcss/vite'
 import { githubUsers } from './shared/utils/githubUsers'
 import { readTeam } from './shared/utils/team'
 
+/** Limits what a page may load or send, and who may put it in a frame. Nuxt needs its inline scripts. */
+const pagePolicy = "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'"
+const adminPolicy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'self'; frame-ancestors 'none'"
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-23',
   devtools: { enabled: false },
@@ -36,7 +40,14 @@ export default defineNuxtConfig({
   // Cloudflare also sends this header with 404s. Nuxt's default of one year would make
   // browsers remember a file that was only missing during a deploy.
   routeRules: {
-    '/admin': { ssr: false, headers: { 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'x-robots-tag': 'noindex' } },
+    '/**': { headers: {
+      'strict-transport-security': 'max-age=31536000',
+      'x-content-type-options': 'nosniff',
+      'referrer-policy': 'strict-origin-when-cross-origin',
+      'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+      'content-security-policy': pagePolicy,
+    } },
+    '/admin': { ssr: false, headers: { 'content-security-policy': adminPolicy, 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'x-robots-tag': 'noindex' } },
     '/_app/**': { headers: { 'cache-control': 'public, max-age=0, must-revalidate' } },
   },
   app: {

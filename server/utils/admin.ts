@@ -35,7 +35,7 @@ function checkOrigin(event: H3Event) {
   }
 }
 
-/** Counts this try first, so many at once can't slip through. */
+/** Counts this try first, so many at once can't slip through. Blocked tries are not stored, so they can't fill the database. */
 async function countAttempt(event: H3Event) {
   const database = findDatabase(event)
   if (!database) return
@@ -44,9 +44,10 @@ async function countAttempt(event: H3Event) {
   const ip = address.includes(':') ? address.split(':').slice(0, 4).join(':') : address
   const now = Date.now()
   await database.prepare('DELETE FROM login_attempts WHERE at < ?1').bind(now - quarter).run()
-  await database.prepare('INSERT INTO login_attempts (ip, at) VALUES (?1, ?2)').bind(ip, now).run()
-  const tries = await database.prepare('SELECT COUNT(*) AS count FROM login_attempts WHERE ip = ?1').bind(ip).first<{ count: number }>()
-  if ((tries?.count ?? 0) > limit) throw createError({ statusCode: 429, statusMessage: 'Too many tries' })
+  const { meta } = await database
+    .prepare('INSERT INTO login_attempts (ip, at) SELECT ?1, ?2 WHERE (SELECT COUNT(*) FROM login_attempts WHERE ip = ?1) < ?3')
+    .bind(ip, now, limit).run()
+  if (!meta.changes) throw createError({ statusCode: 429, statusMessage: 'Too many tries' })
   return () => database.prepare('DELETE FROM login_attempts WHERE ip = ?1').bind(ip).run()
 }
 
