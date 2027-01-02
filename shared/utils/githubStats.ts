@@ -26,6 +26,7 @@ export const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug
 
 export function showDate(date: string, form: 'day' | 'full' | 'month' = 'day') {
   const [year, month, day] = date.split('-')
+  if (!month) return date // only the year is known
   const name = monthNames[Number(month) - 1]
   return form === 'month' ? `${name} ${year}` : form === 'day' ? `${Number(day)} ${name}` : `${Number(day)} ${name} ${year}`
 }

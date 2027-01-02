@@ -55,6 +55,18 @@ const readIntro = defineCachedFunction(async (user: string, token: string) => {
   ).find(text => /\p{L}{2}/u.test(text)) ?? null
 }, { name: 'github-intro', maxAge: 3600, getKey: (user: string) => user })
 
+/** The first year on someone's GitHub page, for people whose join date GitHub refuses to look up. It needs no token. */
+const readFirstYear = defineCachedFunction(async (user: string) => {
+  const html = await $fetch<string>(`https://github.com/${user}`, {
+    query: { action: 'show', controller: 'profiles', tab: 'contributions' },
+    headers: { ...headers, 'x-requested-with': 'XMLHttpRequest' }, responseType: 'text', timeout: 15_000,
+  })
+  const years = Array.from(html.matchAll(/id="year-link-(\d{4})"/g), ([, year]) => Number(year))
+  if (!years.length) throw new Error('No years found')
+  // Commits can carry an older date than GitHub itself, which opened in 2008.
+  return String(Math.max(2008, Math.min(...years)))
+}, { name: 'github-first-year', maxAge: 86_400, getKey: (user: string) => user })
+
 const missing = (error: { statusCode?: number }) => {
   if (error.statusCode === 404) return null
   throw error
@@ -116,8 +128,7 @@ export default defineCachedEventHandler(async (event) => {
         return null
       }),
     ])
-    const joined = account?.created_at.slice(0, 10) ?? githubAccounts[user]?.joined
-    if (!joined) throw new Error('No profile found')
+    const joined = account?.created_at.slice(0, 10) ?? githubAccounts[user]?.joined ?? await readFirstYear(user)
     const firstYear = Number(joined.slice(0, 4))
     const calendars = await Promise.all(Array.from({ length: thisYear - firstYear + 1 }, (_, i) => readYear(user, firstYear + i)))
     const days = calendars.flat().filter(day => day.date <= today).sort((a, b) => a.date.localeCompare(b.date))
