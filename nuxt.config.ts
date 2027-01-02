@@ -6,7 +6,7 @@ import { readTeam } from './shared/utils/team'
 
 /** Limits what a page may load or send, and who may put it in a frame. Nuxt needs its inline scripts. */
 const pagePolicy = "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'"
-const adminPolicy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'self'; frame-ancestors 'none'"
+const adminPolicy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://github.com https://avatars.githubusercontent.com; base-uri 'none'; object-src 'none'; form-action 'self'; frame-ancestors 'none'"
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-23',

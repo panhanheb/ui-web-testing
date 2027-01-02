@@ -1,12 +1,8 @@
 <script setup lang="ts">
-import {
-  ArrowDown, ArrowUpRight, BookMarked, Bot, CodeXml,
-  MapPin, MessageCircle, Package, PencilRuler, Smartphone, Wrench,
-} from '@lucide/vue'
+import { ArrowDown, ArrowUpRight, BookMarked, MapPin, MessageCircle } from '@lucide/vue'
 
 const creator = useCreator()
 const { work, team, services, tools, packages, githubPage } = creator
-const serviceIcons = { phone: Smartphone, design: PencilRuler, package: Package, bot: Bot, tools: Wrench, code: CodeXml }
 function memberPhoto(name: string | undefined, size: number) {
   const link = team.entries.find(member => member.label === name)?.socials.find(social => social.label === 'GitHub')
   return githubPhoto(link?.url ?? (name === creator.name ? creator.github : undefined), size)
