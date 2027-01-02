@@ -89,7 +89,9 @@ const readRanking = defineCachedFunction(async (user: string) => {
 }, { name: 'topcontributor-nearby', maxAge: 3600, getKey: (user: string) => user })
 
 export default defineCachedEventHandler(async (event) => {
-  const user = githubUsers.find(name => name === getRouterParam(event, 'user'))
+  const saved = await readSavedContent(event)
+  const names = saved ? githubNames(saved) : Object.fromEntries(Object.entries(githubAccounts).map(([account, { name }]) => [account, name]))
+  const user = Object.keys(names).find(name => name === getRouterParam(event, 'user'))
   if (!user) throw createError({ statusCode: 404, statusMessage: 'Unknown account' })
 
   const { githubToken } = useRuntimeConfig(event)
@@ -114,8 +116,8 @@ export default defineCachedEventHandler(async (event) => {
         return null
       }),
     ])
-    const known = githubAccounts[user]!
-    const joined = account?.created_at.slice(0, 10) ?? known.joined
+    const joined = account?.created_at.slice(0, 10) ?? githubAccounts[user]?.joined
+    if (!joined) throw new Error('No profile found')
     const firstYear = Number(joined.slice(0, 4))
     const calendars = await Promise.all(Array.from({ length: thisYear - firstYear + 1 }, (_, i) => readYear(user, firstYear + i)))
     const days = calendars.flat().filter(day => day.date <= today).sort((a, b) => a.date.localeCompare(b.date))
@@ -135,7 +137,7 @@ export default defineCachedEventHandler(async (event) => {
     const yearAgo = isoDay(now - 365 * dayMs)
     return {
       user,
-      name: account?.name ?? known.name,
+      name: account?.name ?? names[user]!,
       bio: bio ?? null,
       company: account?.company ?? null,
       location: account?.location ?? null,

@@ -21,8 +21,8 @@ const facts = computed(() => [
   { icon: CalendarDays, text: `Joined ${showDate(props.profile.joined, 'month')}` },
 ].filter(fact => fact.text))
 /** Repositories from the Selected work section that belong to this account. */
-const repositories = creator.work.entries.flatMap(({ url }) =>
-  url?.startsWith(`https://github.com/${props.profile.user}/`) ? [{ url, name: url.split('/').at(-1) }] : [])
+const repositories = useCreator().work.entries.flatMap(({ url }) =>
+  url.startsWith(`https://github.com/${props.profile.user}/`) ? [{ url, name: url.split('/').at(-1) }] : [])
 
 const weekday = (date: string) => new Date(`${date}T00:00Z`).getUTCDay()
 const grid = computed(() => githubCalendar(props.profile.days))

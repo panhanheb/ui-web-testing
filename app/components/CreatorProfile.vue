@@ -4,18 +4,19 @@ import {
   MapPin, MessageCircle, Package, PencilRuler, Smartphone, Wrench,
 } from '@lucide/vue'
 
-const { work, team, services, tools } = creator
-const serviceIcons = [Smartphone, PencilRuler, Package, Bot, Wrench]
+const creator = useCreator()
+const { work, team, services, tools, packages, githubPage } = creator
+const serviceIcons = { phone: Smartphone, design: PencilRuler, package: Package, bot: Bot, tools: Wrench, code: CodeXml }
 function memberPhoto(name: string | undefined, size: number) {
   const link = team.entries.find(member => member.label === name)?.socials.find(social => social.label === 'GitHub')
   return githubPhoto(link?.url ?? (name === creator.name ? creator.github : undefined), size)
 }
 const members = team.entries.map(member => ({ ...member, photo: memberPhoto(member.label, 460) }))
 /** What each profile shows comes from the rest of the page, so nothing is said twice or made up. */
-const profiles = members.map(({ label: name = '', description: role, photo, socials }) => {
+const profiles = members.map(({ label: name, description: role, photo, socials }) => {
   const own = name === creator.name
   const links = own && !socials.some(link => link.label === 'GitHub') ? [{ label: 'GitHub', url: creator.github }, ...socials] : socials
-  const { email } = creator.contact
+  const { email } = creator
   return {
     id: teamId(name),
     name, role, avatar: photo,
@@ -23,7 +24,7 @@ const profiles = members.map(({ label: name = '', description: role, photo, soci
     about: own ? creator.bio : undefined,
     skills: own ? tools.rows.filter(([area]) => area === 'Mobile development' || area === 'State management').flatMap(([, list = '']) => list.split(', ')) : undefined,
     projects: work.entries.filter(project => project.owner === name)
-      .map(({ label = '', description, url }) => ({ title: label, description, href: url })),
+      .map(({ label, description, url }) => ({ title: label, description, href: url || undefined })),
     links: links.map(({ label, url }) => ({ label, url: githubPage(url) })),
     contact: email ? { label: own ? 'Contact' : 'Contact the team', href: `mailto:${email}${own ? '' : `?subject=${encodeURIComponent(`For ${name}`)}`}` } : undefined,
   }
@@ -33,11 +34,11 @@ const creatorSocials = team.entries.find(member => member.label === creator.name
 const footerLinks = [
   { label: 'GitHub', url: githubPage(creator.github) },
   ...creatorSocials.filter(link => link.label === 'Facebook'),
-  ...(creator.contact.telegram ? [{ label: 'Telegram', url: `https://t.me/${creator.contact.telegram}` }] : []),
-  ...(creator.contact.email ? [{ label: 'Email', url: `mailto:${creator.contact.email}` }] : []),
+  ...(creator.telegram ? [{ label: 'Telegram', url: `https://t.me/${creator.telegram}` }] : []),
+  ...(creator.email ? [{ label: 'Email', url: `mailto:${creator.email}` }] : []),
 ]
 const year = new Date().getUTCFullYear()
-const packagePhotos = Object.fromEntries(teamPackages.map(({ owner }) => [owner, memberPhoto(owner, 96)]))
+const packagePhotos = Object.fromEntries(packages.map(({ owner }) => [owner, memberPhoto(owner, 96)]))
 const activeProject = ref<string>()
 // One card shows everyone's agent skills, in place of a card per person.
 const skillGroups = work.entries.flatMap(({ owner, url, description }) => {
@@ -45,6 +46,7 @@ const skillGroups = work.entries.flatMap(({ owner, url, description }) => {
   return library ? [{ owner, photo: memberPhoto(owner, 96), description, library }] : []
 })
 const skillsLabel = work.entries.find(project => findSkillLibrary(project.url))?.label
+const linkLabel = (url: string) => url.startsWith('https://github.com/') ? 'View repository' : 'Open project'
 const projects = work.entries.filter(project => !findSkillLibrary(project.url))
 </script>
 
@@ -94,8 +96,8 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
                 <h3>{{ project.label }}</h3>
                 <p>{{ project.description }}</p>
                 <div v-if="project.url" class="project-actions">
-                  <NuxtLink class="repository-link" :to="githubPage(project.url)" :aria-label="`View repository for ${project.label}`">
-                    <span class="project-action">View repository <ArrowUpRight :size="16" aria-hidden="true" /></span>
+                  <NuxtLink class="repository-link" :to="githubPage(project.url)" :aria-label="`${linkLabel(project.url)} for ${project.label}`">
+                    <span class="project-action">{{ linkLabel(project.url) }} <ArrowUpRight :size="16" aria-hidden="true" /></span>
                   </NuxtLink>
                 </div>
               </div>
@@ -105,7 +107,7 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
         </ul>
       </section>
 
-      <section id="packages">
+      <section v-if="packages.length" id="packages">
         <h2>Packages</h2>
         <PackageList :photos="packagePhotos" />
       </section>
@@ -118,10 +120,10 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
       <section id="services">
         <h2>{{ services.heading }}</h2>
         <ul class="services">
-          <li v-for="(service, i) in services.entries" :key="service.label">
+          <li v-for="service in services.entries" :key="service.label">
             <div class="service-card">
               <span class="icon-tile" aria-hidden="true">
-                <component :is="serviceIcons[i] ?? CodeXml" :size="20" />
+                <component :is="serviceIcons[service.icon]" :size="20" />
               </span>
               <h3>{{ service.label }}</h3>
               <p>{{ service.description }}</p>

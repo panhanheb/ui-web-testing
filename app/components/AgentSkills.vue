@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowUpRight, Check, Copy, FileText, MessageSquareCode, Plus, Sparkles } from '@lucide/vue'
 
+const { githubPage } = useCreator()
 const props = defineProps<{
   /** Each person gets a list in the first card. */
   groups: { owner?: string, photo?: string, description?: string, library: SkillLibrary }[]

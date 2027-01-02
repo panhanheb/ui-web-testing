@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, FileText, House, LogIn, Smartphone, Sparkles, UserRound } from '@lucide/vue'
+import { BookMarked, Check, FileText, House, LogIn, Smartphone, UserRound } from '@lucide/vue'
 
 // Without `ready`, the panel shows empty rows for skills that are not published yet.
 const props = defineProps<{ label?: string, active: boolean, ready: boolean }>()
@@ -9,12 +9,13 @@ const screens = [
   { label: 'Home', icon: House },
   { label: 'Profile', icon: UserRound },
 ]
-// Published agent skills use AgentSkills. Other projects are listed here by name.
-const panels: Record<string, { title: string, icon: typeof Check, rows: typeof screens, file: string }> = {
+// Published agent skills use AgentSkills. Projects that aren't listed here by name get empty rows.
+const panels: Record<string, { title: string, icon: typeof Check, rows: typeof screens, file?: string }> = {
   'Jetpack Compose app': { title: 'App screens', icon: Smartphone, rows: screens, file: 'MainActivity.kt' },
 }
 const panel = computed(() => panels[props.label ?? '']
-  ?? { title: 'Agent skills', icon: Sparkles, rows: screens, file: 'SKILL.md' })
+  ?? { title: props.label ?? '', icon: BookMarked, rows: screens })
+const filled = computed(() => props.ready && !!panel.value.file)
 </script>
 
 <template>
@@ -24,8 +25,8 @@ const panel = computed(() => panels[props.label ?? '']
         <i v-for="layer in 5" :key="layer" class="edge" :style="{ '--layer': layer }" />
         <div class="face">
           <div class="bar"><component :is="panel.icon" /><b>{{ panel.title }}</b></div>
-          <div v-for="skill in panel.rows" :key="skill.label" class="row" :class="{ empty: !ready }">
-            <template v-if="ready">
+          <div v-for="skill in panel.rows" :key="skill.label" class="row" :class="{ empty: !filled }">
+            <template v-if="filled">
               <span class="icon"><component :is="skill.icon" /></span>
               <span class="name">{{ skill.label }}</span>
               <Check class="check" />
@@ -33,7 +34,7 @@ const panel = computed(() => panels[props.label ?? '']
             <template v-else><span class="icon" /><span class="line" /></template>
           </div>
         </div>
-        <span v-if="ready" class="file"><FileText /> {{ panel.file }}</span>
+        <span v-if="filled" class="file"><FileText /> {{ panel.file }}</span>
       </div>
     </div>
   </div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // What chat apps and social networks show when someone sends a link.
 const route = useRoute()
+const creator = useCreator()
 useSeoMeta({
   ogSiteName: creator.name,
   ogUrl: () => siteUrl + (route.path === '/about' ? '/' : route.path),

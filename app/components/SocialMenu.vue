@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client'
 const props = defineProps<{ name: string, links: { label: string, url: string }[] }>()
 const mount = useTemplateRef('mount')
 const router = useRouter()
+const { githubPage } = useCreator()
 
 // While developing, also show accounts that still need a link. Never publish them.
 const items = computed(() => Object.keys(socialIcons)

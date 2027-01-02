@@ -15,7 +15,31 @@ npm run dev
 
 Open the local URL printed by Nuxt, usually http://localhost:3000.
 
+## Admin page
+
+`/admin` changes the profile, work, packages, team, services and skills without a deploy. Every save is a new row in the
+Cloudflare D1 database `nheb-panha-site`, and the **History** tab brings back any of the last 50.
+Until the first save, or when the database doesn't answer, the site shows the content in this repository.
+**After the first save, edits to the files below no longer show on the site.** Use the admin page instead.
+
+Setup, once:
+
+1. Create the tables: `npx wrangler d1 execute nheb-panha-site --remote --file server/database/schema.sql`
+2. In Cloudflare, open the Worker, then **Settings → Variables and Secrets**. Add two **Secrets**:
+   `NUXT_ADMIN_EMAIL`, the email you log in with, and `NUXT_ADMIN_PASSWORD`, at least 12 characters.
+   This repository is public, so never write them in a file here. Changing either one logs everyone out.
+
+To try it on your computer, put `NUXT_ADMIN_EMAIL=...` and `NUXT_ADMIN_PASSWORD=...` in `.env`, which Git ignores, and run `npm run dev`. Saves then go to
+`.data`, not to Cloudflare. A static copy from `npm run generate` has no admin page.
+
+[`content.ts`](shared/utils/content.ts) has the rules for every field, used by the page and the server.
+[`admin.ts`](server/utils/admin.ts) is the login and [`contentStore.ts`](server/utils/contentStore.ts) the database.
+Link pictures are drawn during a build from the files in this repository. New or changed people show the main picture until they are
+updated there too.
+
 ## Profile content
+
+These files hold the content from before the first save on the admin page.
 
 Update the creator profile in [`Nheb-Panha.md`](Nheb-Panha.md). Keep the
 sections in order and preserve the list and table formats.
@@ -24,7 +48,7 @@ sections in order and preserve the list and table formats.
 
 Team members come from the **Team** section of the Markdown; the role after the
 dash is optional. Pictures come from each person's GitHub link and change when they update their GitHub
-profile. Nheb Panha's comes from `creator.github` in `profile.ts`. Members without a picture get their initials.
+profile. Nheb Panha's comes from `github` in `profile.ts`. Members without a picture get their initials.
 [`TeamProfiles.vue`](app/components/TeamProfiles.vue) shows the cards. Clicking one opens that person's profile, which has
 its own address, such as `/team/nheb-panha`. The street maps
 behind the cards show seven parts of Phnom Penh; the brightest gold points are its markets, museums and monuments.

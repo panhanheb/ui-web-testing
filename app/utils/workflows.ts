@@ -1,7 +1,7 @@
 const files = import.meta.glob<string>('../rules/*.md', { query: '?raw', import: 'default', eager: true })
 
 /** The workflows in Nheb-Panha.md that have a rule file named after them. */
-export const workflows = creator.skills.entries.flatMap(({ label = '' }) => {
+export const workflows = ruleNames.flatMap((label) => {
   const id = label.toLowerCase().replace(/[^a-z0-9]+/g, '-')
   const source = files[`../rules/${id}.md`]?.replaceAll('\r\n', '\n').trim()
   return source ? [{ id, source }] : []

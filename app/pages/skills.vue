@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeft } from '@lucide/vue'
 
-const title = `AI coding rules · ${creator.name}`
+const title = `AI coding rules · ${useCreator().name}`
 const description = 'Example rules that tell AI coding agents how to plan, build and check a Flutter app.'
 useSeoMeta({ title, description, ogTitle: title, ogDescription: description })
 </script>

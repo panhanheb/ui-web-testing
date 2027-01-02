@@ -1,14 +1,19 @@
 <script setup lang="ts">
-definePageMeta({ validate: route => githubUsers.includes(String(route.params.user)) })
+definePageMeta({ validate: route => useCreator().accounts.includes(String(route.params.user)) })
+const names = githubNames(useSavedContent().value ?? defaultContent)
 const user = String(useRoute().params.user)
 const { data, status, refresh } = await useFetch(`/api/github/${user}`, { key: `github-${user}`, lazy: true })
-const title = () => `${data.value?.name ?? githubAccounts[user]?.name ?? user} (@${user}) · GitHub contributions${data.value?.ranking ? ' & rank' : ''}`
+const title = () => `${data.value?.name ?? names[user] ?? user} (@${user}) · GitHub contributions${data.value?.ranking ? ' & rank' : ''}`
 const description = () => data.value ? githubSummary(data.value) : `GitHub activity of ${user}`
 // A sent link shows a picture of this page. The date makes chat apps fetch a new one each day.
+// Accounts added on the admin page have no picture until they are in githubUsers.ts too.
+const drawn = githubUsers.includes(user)
 useSeoMeta({
   title, description, ogTitle: title, ogDescription: description,
-  ogImage: () => `${siteUrl}/share/${user}.png${data.value ? `?v=${data.value.updated.slice(0, 10)}` : ''}`,
-  ogImageType: 'image/png', ogImageAlt: description,
+  ...drawn && {
+    ogImage: () => `${siteUrl}/share/${user}.png${data.value ? `?v=${data.value.updated.slice(0, 10)}` : ''}`,
+    ogImageType: 'image/png' as const, ogImageAlt: description,
+  },
 })
 </script>
 

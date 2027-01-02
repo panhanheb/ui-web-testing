@@ -1,6 +1,6 @@
 import markdown from '~~/Nheb-Panha.md?raw'
 
-// Keep profile copy editable in Markdown. Render text and links through Vue.
+// The content until something is saved on the admin page, and when the database does not answer.
 const [intro = '', work, team, services, tools, skills] = markdown.trim().split(/^## /m)
 const [role = '', location = '', bio = ''] = intro.trim().split(/\r?\n\s*\r?\n/)
 
@@ -34,28 +34,31 @@ export function githubPhoto(url: string | undefined, size: number) {
   return user && `https://github.com/${user}.png?size=${size}`
 }
 
-/** The page on this site for the owner of a GitHub link, or the link itself for other accounts. */
-export function githubPage(url: string) {
-  const user = githubUsers.find(name => url === `https://github.com/${name}` || url.startsWith(`https://github.com/${name}/`))
-  return user ? `/github/${user}` : url
-}
-
 /** Public contact details for the footer. An empty one shows no button. */
 const contact = {
   telegram: 'panhanheb', // username without the @
   email: 'nhebpanha78@gmail.com',
 }
+const parts = { work: list(work), team: list(team), services: list(services), skills: list(skills) }
 
-export const creator = {
+/** Section titles are not on the admin page. */
+export const headings = { work: parts.work.heading, team: parts.team.heading, services: parts.services.heading, tools: toolsSection.heading, columns }
+/** The files of the /skills page, by name. */
+export const ruleNames = parts.skills.entries.map(({ label = '' }) => label)
+
+export const defaultContent: SiteContent = {
   name: 'Nheb Panha',
   github: 'https://github.com/panhanheb',
-  contact,
+  ...contact,
   role: role.replace(/^# /, ''),
   location: location.replaceAll('**', ''),
   bio,
-  work: list(work),
-  team: list(team),
-  services: list(services),
-  tools: { ...toolsSection, columns, rows },
-  skills: list(skills),
+  work: parts.work.entries.map(({ label = '', url = '', description = '', owner = '' }) => ({ label, url, description, owner })),
+  team: parts.team.entries.map(({ label = '', description = '', socials }) => ({
+    label, description,
+    links: Object.fromEntries(socialNames.map(name => [name, socials.find(social => social.label === name)?.url ?? ''])) as Record<SocialName, string>,
+  })),
+  services: parts.services.entries.map(({ label = '', description = '' }, i) => ({ label, description, icon: serviceIconNames[i] ?? 'code' })),
+  skills: rows.map(([area = '', list = '']) => ({ area, list })),
+  packages: teamPackages.map(({ name, owner, summary, install = '' }) => ({ name, owner, summary, install })),
 }

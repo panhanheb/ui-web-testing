@@ -13,9 +13,10 @@ const checkLabels: Record<string, string> = {
 }
 const allPlatforms = ['Android', 'iOS', 'Web', 'macOS', 'Windows', 'Linux']
 
+const { packages, githubPage } = useCreator()
 const { data: releases } = await useFetch('/api/packages', { key: 'team-packages' })
-const items = computed(() => teamPackages.map(item => ({ ...item, ...releases.value?.[item.name] })))
-const selected = ref(teamPackages[0]!.name)
+const items = computed(() => packages.map(item => ({ ...item, ...releases.value?.[item.name] })))
+const selected = ref(packages[0]!.name)
 const hovered = ref<string>()
 const active = computed(() => items.value.find(item => item.name === selected.value) ?? items.value[0]!)
 const published = computed(() => active.value.published
@@ -25,7 +26,8 @@ const count = (value: number) => value.toLocaleString('en-US')
 
 /** The code to add a package, in colored parts. Lines break between parts, not inside a name. */
 const steps = computed(() => {
-  const { name, install = name } = active.value
+  const { name } = active.value
+  const install = active.value.install || name
   return [
     { id: 'command', label: 'Terminal', icon: Terminal, parts: [['flutter pub add', 'word'], [` ${install}`]] },
     { id: 'import', label: 'Dart', icon: FileCode, parts: [['import', 'word'], [' '], ['\'package:', 'text'], [`${name}/`, 'text'], [`${name}.dart'`, 'text'], [';']] },
