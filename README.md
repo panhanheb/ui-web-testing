@@ -41,6 +41,12 @@ updated there too.
 
 Visitors send an agent skill from GitHub or a package from pub.dev with **Send a skill** and **Send a package** in the footer. It waits under **Requests** in `/admin`
 and shows under **From the community** only after **Approve**. That section is hidden while it is empty. **Remove** takes it off again. Only the admin sees the sender's name and message.
+
+**Verify a package** and **Verify a profile** ask for the blue tick in the same way. An approved profile gets a card under **From the community**. An approved package gets
+the tick wherever it is listed, or its own card when it is not listed yet. Members of the team always have the tick. To show that something is theirs, people put `ui.nhebpanha.cyou` in the bio or website of their GitHub
+profile. For a package that is the profile that owns its repository, as checked by pub.dev. Each request says **Owner confirmed** or **Owner not confirmed**; the admin decides.
+Sending it again while it waits checks the profile again.
+
 The server reads the name and description from GitHub or pub.dev itself ([`requests.ts`](server/utils/requests.ts)). One address can send 8 in 15 minutes, and at most 100 can wait.
 Approval checks a request once: its author can still change it later. After an update of this project, run step 1 above again to add the `requests` table.
 

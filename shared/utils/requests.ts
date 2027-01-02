@@ -1,7 +1,13 @@
-/** Agent skills and pub.dev packages that visitors send. An admin approves each one before it is on the site. */
+import { siteUrl } from './site'
+
+/** What visitors send: agent skills, pub.dev packages, and packages or GitHub profiles to verify. An admin approves each one before it is on the site. */
 export const requestStatuses = ['waiting', 'approved', 'rejected'] as const
 export type RequestStatus = typeof requestStatuses[number]
-export type RequestKind = 'skill' | 'package'
+/** `profile` and `verify-package` ask for the blue tick. */
+export const requestKinds = ['skill', 'package', 'verify-package', 'profile'] as const
+export type RequestKind = typeof requestKinds[number]
+/** What people put on their GitHub profile to show that it is theirs. */
+export const proofLink = new URL(siteUrl).host
 
 /** What everyone can see of an approved request. */
 export interface SharedItem {
@@ -9,9 +15,9 @@ export interface SharedItem {
   kind: RequestKind
   name: string
   summary: string
-  /** The GitHub repository of a skill. Empty for a package. */
+  /** The GitHub repository of a skill. Empty for the others. */
   repository: string
-  /** Where SKILL.md is in the repository, empty for the top folder. For a package, its name again. */
+  /** Where SKILL.md is in the repository, empty for the top folder. For a package, its name again. For a profile, the GitHub username. */
   folder: string
   /** The address for the install command, when the repository name is not enough. */
   source: string
@@ -20,6 +26,9 @@ export interface SharedItem {
 export interface SiteRequest extends SharedItem {
   sender: string
   note: string
+  /** What the server found out about the owner. Empty when nobody asked to be verified. */
+  proof: string
+  confirmed: boolean
   status: RequestStatus
   sentAt: string
 }
@@ -37,7 +46,13 @@ export const skillFileUrl = ({ repository, folder }: Pick<SharedItem, 'repositor
 
 /** Where to read about a request before approving or installing it. */
 export const requestUrl = (item: Pick<SharedItem, 'kind' | 'name' | 'repository' | 'folder'>) =>
-  item.kind === 'package' ? `https://pub.dev/packages/${item.name}` : skillFileUrl(item)
+  item.kind === 'skill' ? skillFileUrl(item) : item.kind === 'profile' ? `https://github.com/${item.folder}` : `https://pub.dev/packages/${item.name}`
+
+/** Accepts a GitHub username, with or without @, or the link of a profile. */
+export function parseProfile(input: string) {
+  const user = input.trim().replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, '').replace(/^@/, '').replace(/\/?(?:[?#].*)?$/, '')
+  return /^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(user) ? user : undefined
+}
 
 /** Accepts the name of a package, or its link on pub.dev. */
 export function parsePackage(input: string) {

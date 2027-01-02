@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight, Check, Package, X } from '@lucide/vue'
+import { ArrowUpRight, BadgeCheck, Check, CircleAlert, Package, X } from '@lucide/vue'
 
 const props = defineProps<{ problem: string }>()
 const emit = defineEmits<{ reload: [], failed: [error: unknown] }>()
@@ -10,6 +10,10 @@ const groups = computed(() => [
   { status: 'approved', title: 'On the website' },
   { status: 'rejected', title: 'Rejected' },
 ].map(group => ({ ...group, items: requests.value.filter(item => item.status === group.status) })).filter(group => group.items.length || group.status === 'waiting'))
+const kinds: Record<RequestKind, string> = { skill: 'Skill', package: 'Package', 'verify-package': 'Verify package', profile: 'Verify profile' }
+const isPackage = (item: SiteRequest) => item.kind === 'package' || item.kind === 'verify-package'
+/** The same package can also wait to be added, so buttons say which of the two they decide. */
+const subject = (item: SiteRequest) => item.proof ? `verification of ${item.name}` : item.name
 const busy = ref<number>()
 const status = ref('')
 const root = useTemplateRef('root')
@@ -18,7 +22,8 @@ async function decide(item: SiteRequest, next: RequestStatus) {
   busy.value = item.id
   try {
     requests.value = await $fetch<SiteRequest[]>(`/api/admin/requests/${item.id}`, { method: 'PUT', body: { status: next } })
-    status.value = next === 'approved' ? `${item.name} is on the website.` : `${item.name} is rejected. It is not on the website.`
+    status.value = item.proof ? `${item.name} is ${next === 'approved' ? 'verified' : 'not verified'}.`
+      : next === 'approved' ? `${item.name} is on the website.` : `${item.name} is rejected. It is not on the website.`
     // The row moved to another group, so keep the keyboard near it.
     await nextTick()
     root.value?.focus({ preventScroll: true })
@@ -37,21 +42,22 @@ const when = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 
     </div>
     <section v-for="group in groups" v-else :key="group.status">
       <h2>{{ group.title }} <small v-if="group.items.length">{{ group.items.length }}</small></h2>
-      <p v-if="!group.items.length" class="empty">No new requests. Skills and packages that visitors send show up here.</p>
+      <p v-if="!group.items.length" class="empty">No new requests. What visitors send shows up here.</p>
       <ul v-else>
         <li v-for="item in group.items" :key="item.id">
-          <span v-if="item.kind === 'package'" class="tile" aria-hidden="true"><Package :size="21" /></span>
-          <img v-else :src="githubPhoto(`https://github.com/${item.repository.split('/')[0]}`, 96)" alt="" width="44" height="44">
+          <span v-if="isPackage(item)" class="tile" aria-hidden="true"><Package :size="21" /></span>
+          <img v-else :src="githubPhoto(`https://github.com/${item.kind === 'profile' ? item.folder : item.repository.split('/')[0]}`, 96)" alt="" width="44" height="44">
           <div class="text">
-            <h3>{{ item.name }} <small>{{ item.kind === 'package' ? 'Package' : 'Skill' }}</small></h3>
-            <a :href="requestUrl(item)" target="_blank" rel="noopener" :aria-label="`Read ${item.name} on ${item.kind === 'package' ? 'pub.dev' : 'GitHub'}`"><span>{{ item.repository || 'pub.dev' }}</span> <ArrowUpRight :size="14" aria-hidden="true" /></a>
-            <p>{{ item.summary }}</p>
+            <h3>{{ item.name }} <small>{{ kinds[item.kind] }}</small></h3>
+            <a :href="requestUrl(item)" target="_blank" rel="noopener" :aria-label="`Read ${item.name} on ${isPackage(item) ? 'pub.dev' : 'GitHub'}`"><span>{{ item.kind === 'profile' ? `github.com/${item.folder}` : item.repository || 'pub.dev' }}</span> <ArrowUpRight :size="14" aria-hidden="true" /></a>
+            <p v-if="item.summary">{{ item.summary }}</p>
+            <p v-if="item.proof" class="proof" :class="{ confirmed: item.confirmed }"><component :is="item.confirmed ? BadgeCheck : CircleAlert" :size="18" aria-hidden="true" /> <span><strong>{{ item.confirmed ? 'Owner confirmed.' : 'Owner not confirmed.' }}</strong> {{ item.proof }}</span></p>
             <blockquote v-if="item.note">{{ item.note }}</blockquote>
             <small>Sent by {{ item.sender }} · {{ when.format(new Date(item.sentAt)) }}</small>
           </div>
           <div class="buttons">
-            <button v-if="item.status !== 'approved'" class="yes" type="button" :disabled="!!busy" :aria-label="`Approve ${item.name}`" @click="decide(item, 'approved')"><Check :size="17" aria-hidden="true" /> Approve</button>
-            <button v-if="item.status !== 'rejected'" type="button" :disabled="!!busy" :aria-label="item.status === 'approved' ? `Remove ${item.name} from the website` : `Reject ${item.name}`" @click="decide(item, 'rejected')"><X :size="17" aria-hidden="true" /> {{ item.status === 'approved' ? 'Remove' : 'Reject' }}</button>
+            <button v-if="item.status !== 'approved'" class="yes" type="button" :disabled="!!busy" :aria-label="`Approve ${subject(item)}`" @click="decide(item, 'approved')"><Check :size="17" aria-hidden="true" /> Approve</button>
+            <button v-if="item.status !== 'rejected'" type="button" :disabled="!!busy" :aria-label="item.status === 'approved' ? `Remove ${subject(item)} from the website` : `Reject ${subject(item)}`" @click="decide(item, 'rejected')"><X :size="17" aria-hidden="true" /> {{ item.status === 'approved' ? 'Remove' : 'Reject' }}</button>
           </div>
         </li>
       </ul>
@@ -78,6 +84,10 @@ img { border: 1px solid #4d3a29; border-radius: 12px; }
 .text a:hover { text-decoration: underline; }
 .text p { margin: 4px 0 10px; font-size: 14.5px; overflow-wrap: anywhere; }
 .text small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.text .proof { display: flex; gap: 9px; margin-top: 8px; color: #cbc2b8; }
+.proof svg { flex: none; margin-top: 2px; color: #f0b866; }
+.proof.confirmed svg { color: #8fc48a; }
+.proof strong { color: var(--ink); font-weight: 650; }
 blockquote { margin: 0 0 10px; padding: 8px 14px; border-left: 2px solid var(--accent); color: var(--ink); background: #1a140f; font-size: 14.5px; overflow-wrap: anywhere; }
 .buttons { display: flex; gap: 8px; }
 button { min-height: 44px; padding: 0 15px; border: 1px solid var(--edge); border-radius: 12px; color: var(--ink); }

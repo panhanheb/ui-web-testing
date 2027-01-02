@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { ArrowUpRight, Check, Copy, Package, ShieldCheck } from '@lucide/vue'
+import { ArrowUpRight, BadgeCheck, Check, Copy, Package, ShieldCheck } from '@lucide/vue'
 
-defineProps<{ items: SharedItem[] }>()
+/** `verified` has the names of packages with a blue tick. Every profile here has one. */
+const props = defineProps<{ items: SharedItem[], verified: string[] }>()
+const isPackage = (item: SharedItem) => item.kind === 'package' || item.kind === 'verify-package'
+const ticked = (item: SharedItem) => item.kind === 'profile' || (isPackage(item) && props.verified.includes(item.name))
+const siteOf = (item: SharedItem) => isPackage(item) ? 'pub.dev' : 'GitHub'
 const shown = ref(6)
 const libraryOf = ({ name, summary, repository, source, folder }: SharedItem): SkillLibrary => ({
   repository, folder: '',
@@ -26,24 +30,24 @@ async function copy({ id, name }: SharedItem) {
     <ul>
       <li v-for="item in items.slice(0, shown)" :key="item.id">
         <div class="who">
-          <span v-if="item.kind === 'package'" class="tile" aria-hidden="true"><Package :size="19" /></span>
-          <img v-else :src="githubPhoto(`https://github.com/${item.repository.split('/')[0]}`, 96)" alt="" width="36" height="36" loading="lazy">
-          <div><h3>{{ item.name }}</h3><small>{{ item.repository || 'pub.dev' }}</small></div>
+          <span v-if="isPackage(item)" class="tile" aria-hidden="true"><Package :size="19" /></span>
+          <img v-else :class="{ round: item.kind === 'profile' }" :src="githubPhoto(`https://github.com/${item.kind === 'profile' ? item.folder : item.repository.split('/')[0]}`, 96)" alt="" width="36" height="36" loading="lazy">
+          <div><h3>{{ item.name }} <BadgeCheck v-if="ticked(item)" class="verified" role="img" aria-label="Verified" :aria-hidden="false" /></h3><small>{{ item.kind === 'profile' ? `@${item.folder}` : item.repository || 'pub.dev' }}</small></div>
         </div>
-        <p>{{ item.summary }}</p>
-        <code v-if="item.kind === 'package'" :id="`community-${item.id}`">{{ command(item.name) }}</code>
+        <p v-if="item.summary">{{ item.summary }}</p>
+        <code v-if="isPackage(item)" :id="`community-${item.id}`">{{ command(item.name) }}</code>
         <div class="actions">
-          <button v-if="item.kind === 'package'" class="copy" type="button" :aria-label="`Copy the install command of ${item.name}`" @click="copy(item)">
+          <button v-if="isPackage(item)" class="copy" type="button" :aria-label="`Copy the install command of ${item.name}`" @click="copy(item)">
             <component :is="copied === item.id ? Check : Copy" :size="16" aria-hidden="true" /> {{ copied === item.id ? 'Copied' : 'Copy command' }}
           </button>
-          <SkillInstaller v-else :library="libraryOf(item)" :selected="item.name" />
-          <a :href="requestUrl(item)" target="_blank" rel="noopener" :aria-label="`Read ${item.name} on ${item.kind === 'package' ? 'pub.dev' : 'GitHub'}`">Read <ArrowUpRight :size="15" aria-hidden="true" /></a>
+          <SkillInstaller v-else-if="item.kind === 'skill'" :library="libraryOf(item)" :selected="item.name" />
+          <a :href="requestUrl(item)" target="_blank" rel="noopener" :aria-label="`${item.kind === 'profile' ? 'View' : 'Read'} ${item.name} on ${siteOf(item)}`">{{ item.kind === 'profile' ? 'View on GitHub' : 'Read' }} <ArrowUpRight :size="15" aria-hidden="true" /></a>
         </div>
       </li>
     </ul>
     <button v-if="items.length > shown" class="more" type="button" @click="shown = items.length">Show all {{ items.length }}</button>
     <p class="sr-only" role="status">{{ copied ? 'Command copied.' : '' }}</p>
-    <p class="note"><ShieldCheck :size="16" aria-hidden="true" /> Checked when approved. Authors can change their work later, so read it before you install it.</p>
+    <p class="note"><ShieldCheck :size="16" aria-hidden="true" /> <span>Checked when approved. Authors can change their work later, so read it before you install it.<template v-if="items.some(ticked)"> A blue tick means an admin verified the owner.</template></span></p>
   </div>
 </template>
 
@@ -63,12 +67,15 @@ code { padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; col
 .copy:hover { background: #dedfe5; }
 .who div { min-width: 0; }
 .who img { flex: none; border-radius: 10px; }
+.who img.round { border-radius: 50%; }
 small { display: block; color: var(--accent); font-size: 13px; overflow-wrap: anywhere; }
 .actions { display: flex; align-items: center; gap: 18px; margin-top: auto; }
 .actions a { min-height: 43px; gap: 5px; color: var(--accent); }
 .actions a:hover { color: white; }
 .more { justify-self: center; min-height: 44px; padding-inline: 18px; border: 1px solid var(--edge); border-radius: 10px; }
 .more:hover { background: #1f1a15; }
+.verified { display: inline-block; width: 1em; height: 1em; vertical-align: -.14em; fill: #0866ff; stroke: #0866ff; }
+.verified :deep(path:last-child) { fill: none; stroke: white; stroke-width: 2.6; }
 .note { display: flex; gap: 8px; font-size: 14px; }
-.note svg { margin-top: 3px; color: var(--accent); }
+.note svg { flex: none; margin-top: 3px; color: var(--accent); }
 </style>

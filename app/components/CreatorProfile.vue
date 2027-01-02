@@ -33,8 +33,12 @@ const footerLinks = [
   ...(creator.telegram ? [{ label: 'Telegram', url: `https://t.me/${creator.telegram}` }] : []),
   ...(creator.email ? [{ label: 'Email', url: `mailto:${creator.email}` }] : []),
 ]
-/** Skills and packages that visitors sent and an admin approved. */
-const { data: community } = useFetch('/api/requests', { key: 'community', default: () => [] as SharedItem[] })
+/** What visitors sent and an admin approved. */
+const { data: shared } = useFetch('/api/requests', { key: 'community', default: () => [] as SharedItem[] })
+const verifiedPackages = computed(() => shared.value.filter(item => item.kind === 'verify-package').map(item => item.name))
+/** A verified package gets a card of its own only when nothing else on the page shows it. */
+const community = computed(() => shared.value.filter(item => item.kind !== 'verify-package'
+  || !(packages.some(own => own.name === item.name) || shared.value.some(other => other.kind === 'package' && other.name === item.name))))
 const year = new Date().getUTCFullYear()
 const packagePhotos = Object.fromEntries(packages.map(({ owner }) => [owner, memberPhoto(owner, 96)]))
 const activeProject = ref<string>()
@@ -107,12 +111,12 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
 
       <section v-if="community.length" id="community">
         <h2>From the community</h2>
-        <CommunityList :items="community" />
+        <CommunityList :items="community" :verified="verifiedPackages" />
       </section>
 
       <section v-if="packages.length" id="packages">
         <h2>Packages</h2>
-        <PackageList :photos="packagePhotos" />
+        <PackageList :photos="packagePhotos" :verified="verifiedPackages" />
       </section>
 
       <section id="team">
@@ -164,12 +168,19 @@ const projects = work.entries.filter(project => !findSkillLibrary(project.url))
             </NuxtLink>
           </nav>
         </div>
-        <div id="add-yours" class="footer-base">
+        <div id="add-yours" class="footer-base requests">
           <div>
             <h2>Add your skill or package</h2>
             <p>Made an AI agent skill or a Flutter package? Send it here. It shows on this page after an admin approves it.</p>
           </div>
-          <RequestForm />
+          <RequestForm :kinds="['skill', 'package']" />
+        </div>
+        <div id="get-verified" class="footer-base requests">
+          <div>
+            <h2>Get verified</h2>
+            <p>Ask for the blue tick on your Flutter package or GitHub profile. It shows on this page after an admin approves it.</p>
+          </div>
+          <RequestForm :kinds="['verify-package', 'profile']" />
         </div>
         <small><span>© {{ year }} {{ creator.name }}</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Maps © OpenStreetMap</a> <span>{{ creator.role }} in {{ creator.location }}</span></small>
       </div>
@@ -346,7 +357,7 @@ ul { list-style: none; padding: 0; margin: 0; }
     scroll-margin-top: 20px;
   }
   .footer-base + .footer-base { border-top: 1px solid var(--line); }
-  #add-yours > div:first-child { flex: 1 1 300px; }
+  .requests > div:first-child { flex: 1 1 300px; }
   footer h2 + p { max-width: 60ch; margin-top: 8px; font-size: 16px; text-wrap: pretty; }
   footer small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; padding-block: 18px 28px; border-top: 1px solid var(--line); color: #aba096; font-size: 13px; }
   footer small a { display: inline; font-size: inherit; font-weight: inherit; }

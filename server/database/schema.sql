@@ -13,10 +13,10 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS login_attempts_ip ON login_attempts (ip, at);
--- Agent skills and packages that visitors sent. Only approved ones are on the site.
+-- What visitors sent: skills, packages, and packages or GitHub profiles to verify. Only approved ones are on the site.
 CREATE TABLE IF NOT EXISTS requests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  kind TEXT NOT NULL CHECK (kind IN ('skill', 'package')),
+  kind TEXT NOT NULL CHECK (kind IN ('skill', 'package', 'verify-package', 'profile')),
   name TEXT NOT NULL,
   summary TEXT NOT NULL,
   repository TEXT NOT NULL COLLATE NOCASE,
@@ -24,6 +24,8 @@ CREATE TABLE IF NOT EXISTS requests (
   source TEXT NOT NULL,
   sender TEXT NOT NULL,
   note TEXT NOT NULL,
+  proof TEXT NOT NULL,
+  confirmed INTEGER NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('waiting', 'approved', 'rejected')),
   sent_at TEXT NOT NULL,
   UNIQUE (kind, repository, folder)

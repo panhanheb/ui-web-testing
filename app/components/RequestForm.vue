@@ -1,9 +1,20 @@
 <script setup lang="ts">
-import { ArrowUpRight, CircleCheck, Plus, X } from '@lucide/vue'
+import { ArrowUpRight, BadgeCheck, CircleCheck, Plus, X } from '@lucide/vue'
+
+const props = defineProps<{ kinds: RequestKind[] }>()
+/** What the form says for each kind of request. */
+const forms = {
+  skill: { title: 'Send a skill', label: 'GitHub repository', example: 'owner/repo or GitHub link', wrong: 'Enter a GitHub repository, such as owner/repo or its link.' },
+  package: { title: 'Send a package', label: 'Package name', example: 'my_package or pub.dev link', wrong: 'Enter the name of a package on pub.dev, or its link.' },
+  'verify-package': { title: 'Verify a package', label: 'Package name', example: 'my_package or pub.dev link', wrong: 'Enter the name of a package on pub.dev, or its link.' },
+  profile: { title: 'Verify a profile', label: 'GitHub username', example: 'username or GitHub link', wrong: 'Enter a GitHub username, or the link of a profile.' },
+}
 
 const dialog = useTemplateRef('dialog')
 const id = useId()
-const kind = ref<RequestKind>('skill')
+const kind = ref(props.kinds[0]!)
+const form = computed(() => forms[kind.value])
+const verifying = computed(() => kind.value === 'profile' || kind.value === 'verify-package')
 function open(next: RequestKind) {
   if (kind.value !== next) again()
   kind.value = next
@@ -41,7 +52,7 @@ function change() {
 }
 async function find() {
   const name = parseRepository(input.value)
-  if (!name) { problem.value = 'Enter a GitHub repository, such as owner/repo or its link.'; return }
+  if (!name) { problem.value = form.value.wrong; return }
   const { current, signal } = start('find')
   try {
     const result = await findSkills(name, signal)
@@ -76,22 +87,31 @@ const answers = {
   approved: 'This is already on the website.',
   rejected: 'This was sent before and was not approved.',
 }
+const verifyAnswers = {
+  sent: 'Request sent. The blue tick shows after an admin approves it.',
+  waiting: 'This was already sent. It is waiting for an admin.',
+  approved: 'This is already verified.',
+  rejected: 'This was sent before and was not approved.',
+}
+/** The link was not on the GitHub profile yet. */
+const missing = ref(false)
 async function send() {
   if (busy.value) return
-  const own = kind.value === 'package'
-  if (!own && !found.value) return find()
-  if (own && !parsePackage(input.value)) { problem.value = 'Enter the name of a package on pub.dev, or its link.'; return }
+  const isSkill = kind.value === 'skill'
+  if (isSkill && !found.value) return find()
+  if (!isSkill && !(kind.value === 'profile' ? parseProfile : parsePackage)(input.value)) { problem.value = form.value.wrong; return }
   const { current, signal } = start('send')
   try {
-    const { status } = await $fetch('/api/requests', {
+    const { status, confirmed } = await $fetch('/api/requests', {
       method: 'POST', signal, retry: 0,
       body: {
         kind: kind.value, sender: sender.value, note: note.value,
-        ...(own ? { name: input.value } : { repository: found.value!.repository, folder: folder.value }),
+        ...(isSkill ? { repository: found.value!.repository, folder: folder.value } : { name: input.value }),
       },
     })
     if (current.signal.aborted) return
-    answer.value = answers[status]
+    answer.value = verifying.value ? verifyAnswers[status] : answers[status]
+    missing.value = verifying.value && !confirmed && (status === 'sent' || status === 'waiting')
     await nextTick()
     done.value?.focus()
   } catch (error) {
@@ -104,6 +124,7 @@ async function send() {
 }
 function again() {
   answer.value = ''
+  missing.value = false
   input.value = ''
   note.value = ''
   change()
@@ -117,38 +138,49 @@ function closed() {
 
 <template>
   <div class="open">
-    <button class="main" type="button" aria-haspopup="dialog" @click="open('skill')"><Plus :size="17" aria-hidden="true" /> Send a skill</button>
-    <button class="main" type="button" aria-haspopup="dialog" @click="open('package')"><Plus :size="17" aria-hidden="true" /> Send a package</button>
+    <button v-for="item in kinds" :key="item" class="main" type="button" aria-haspopup="dialog" @click="open(item)">
+      <component :is="item === 'profile' || item === 'verify-package' ? BadgeCheck : Plus" :size="17" aria-hidden="true" /> {{ forms[item].title }}
+    </button>
   </div>
   <dialog ref="dialog" class="request-dialog" :aria-labelledby="`${id}-title`" @click.self="dialog?.close()" @close="closed">
     <div class="sheet">
       <div class="top">
-        <h2 :id="`${id}-title`">Send a {{ kind }}</h2>
+        <h2 :id="`${id}-title`">{{ form.title }}</h2>
         <button type="button" aria-label="Close" @click="dialog?.close()"><X :size="20" aria-hidden="true" /></button>
       </div>
 
       <div v-if="answer" class="done">
         <CircleCheck :size="40" aria-hidden="true" />
         <p ref="done" tabindex="-1">{{ answer }}</p>
+        <p v-if="missing" class="missing">We did not find <strong>{{ proofLink }}</strong> on the GitHub profile yet. Add it, then send this again so the admin can see that it is yours.</p>
         <div class="buttons">
-          <button type="button" @click="again">Send another</button>
+          <button v-if="missing" type="button" @click="answer = ''; missing = false">Send again</button>
+          <button v-else type="button" @click="again">Send another</button>
           <button class="main" type="button" @click="dialog?.close()">Done</button>
         </div>
       </div>
 
       <form v-else @submit.prevent="send">
         <div>
-          <label :for="`${id}-repo`">{{ kind === 'skill' ? 'GitHub repository' : 'Package name' }}</label>
+          <label :for="`${id}-repo`">{{ form.label }}</label>
           <div class="row">
             <input
-              :id="`${id}-repo`" v-model="input" type="text" :placeholder="kind === 'skill' ? 'owner/repo or GitHub link' : 'my_package or pub.dev link'" required maxlength="300"
+              :id="`${id}-repo`" v-model="input" type="text" :placeholder="form.example" required maxlength="300"
               autocomplete="off" autocapitalize="off" spellcheck="false" :aria-describedby="`${id}-problem`" @input="change"
             >
             <button v-if="kind === 'skill' && !found" class="main" type="submit" :disabled="!!busy">{{ busy === 'find' ? 'Looking…' : 'Find skills' }}</button>
           </div>
         </div>
 
-        <template v-if="found || kind === 'package'">
+        <div v-if="verifying" class="proof">
+          <strong>Show that it is yours</strong>
+          <p>
+            Add <code>{{ proofLink }}</code> to the bio or website on {{ kind === 'profile' ? 'your GitHub profile' : 'the GitHub profile that owns the package’s repository' }}.
+            You can remove it after you get the tick.
+          </p>
+          <a href="https://github.com/settings/profile" target="_blank" rel="noopener">Edit my GitHub profile <ArrowUpRight :size="15" aria-hidden="true" /></a>
+        </div>
+        <template v-if="found || kind !== 'skill'">
           <fieldset v-if="found" ref="list">
             <legend>Skill</legend>
             <div class="skills">
@@ -171,7 +203,7 @@ function closed() {
         </template>
 
         <p :id="`${id}-problem`" class="problem" role="alert">{{ problem }}</p>
-        <div v-if="kind === 'package' || skill" class="buttons">
+        <div v-if="kind !== 'skill' || skill" class="buttons">
           <a v-if="found" :href="skillFileUrl({ repository: found.repository, folder })" target="_blank" rel="noopener">View on GitHub <ArrowUpRight :size="15" aria-hidden="true" /></a>
           <button class="main" type="submit" :disabled="!!busy">{{ busy === 'send' ? 'Sending…' : 'Send request' }}</button>
         </div>
@@ -213,6 +245,12 @@ input::placeholder { color: #94897e; }
 .skills strong { display: block; font-weight: 620; overflow-wrap: anywhere; }
 .skills small { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: #aba096; font-weight: 450; }
 .skills button, .buttons button:not(.main) { min-height: 44px; padding-inline: 16px; border: 1px solid var(--edge); border-radius: 10px; }
+.proof { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #17120e; }
+.proof strong { color: var(--ink); font-size: 14px; font-weight: 620; }
+.proof p { margin: 4px 0 2px; }
+.proof code { color: var(--code); font: 14px ui-monospace, 'Cascadia Code', Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+.proof a { min-height: 40px; gap: 5px; color: var(--accent); }
+.proof a:hover { color: white; }
 .hint { margin: 7px 0 0; color: #aba096; font-size: 13px; }
 .problem { margin: 0; color: #ffa99d; }
 .problem:empty { display: none; }
@@ -223,6 +261,8 @@ input::placeholder { color: #94897e; }
 .done { display: grid; justify-items: center; gap: 14px; padding-top: 6px; text-align: center; }
 .done svg { color: #8fc48a; }
 .done p { margin: 0 0 8px; color: var(--ink); font-size: 17px; outline: 0; text-wrap: balance; }
+.done .missing { color: inherit; font-size: 15px; }
+.missing strong { color: var(--ink); font-weight: 620; overflow-wrap: anywhere; }
 .done .buttons { justify-content: center; }
 .done .main { margin: 0; }
 @media (max-width: 420px) { .row { flex-direction: column; } .row input { flex: none; } .buttons .main { flex: 1; } }

@@ -1,4 +1,4 @@
-/** The approved skills and packages. Who sent them stays private. */
+/** The approved skills, packages and profiles. Who sent them stays private. */
 export default defineEventHandler(async (event): Promise<SharedItem[]> => {
   setResponseHeader(event, 'cache-control', 'no-store')
   if (import.meta.prerender) return []

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ArrowUpRight, Bell, Boxes, CalendarClock, Check, Copy, FileCode, Layers, MessageSquare, Package, ScanLine, Terminal, TextCursorInput } from '@lucide/vue'
+import { ArrowUpRight, BadgeCheck, Bell, Boxes, CalendarClock, Check, Copy, FileCode, Layers, MessageSquare, Package, ScanLine, Terminal, TextCursorInput } from '@lucide/vue'
 
-defineProps<{ photos: Record<string, string | undefined> }>()
+defineProps<{ photos: Record<string, string | undefined>, verified: string[] }>()
 
 const icons: Record<string, typeof Package> = {
   mobileapp_scanner: ScanLine, typed_flavor_config: Layers, typed_fcm_config: Bell,
@@ -74,7 +74,7 @@ onBeforeUnmount(() => clearTimeout(timer))
             @click="selected = item.name" @mouseenter="hovered = item.name" @mouseleave="hovered = undefined"
           >
             <span class="tile" aria-hidden="true"><component :is="icons[item.name] ?? Package" :size="18" /></span>
-            <span class="row-text"><strong><template v-for="(part, i) in item.name.split('_')" :key="i"><template v-if="i">_<wbr></template>{{ part }}</template></strong> <span>{{ item.owner }}<template v-if="item.version"> <i aria-hidden="true" /> Version {{ item.version }}</template></span></span>
+            <span class="row-text"><strong><template v-for="(part, i) in item.name.split('_')" :key="i"><template v-if="i">_<wbr></template>{{ part }}</template> <BadgeCheck v-if="verified.includes(item.name)" class="verified" role="img" aria-label="Verified" :aria-hidden="false" /></strong> <span>{{ item.owner }}<template v-if="item.version"> <i aria-hidden="true" /> Version {{ item.version }}</template></span></span>
             <span v-if="item.downloads !== undefined" class="row-downloads"><strong>{{ count(item.downloads) }}</strong> downloads</span>
             <span v-if="item.points && item.maxPoints" class="row-score">{{ item.points }} points <span class="meter" aria-hidden="true"><span :style="{ width: `${item.points / item.maxPoints * 100}%` }" /></span></span>
           </button>
@@ -85,7 +85,7 @@ onBeforeUnmount(() => clearTimeout(timer))
         <div class="title">
           <span class="tile" aria-hidden="true"><component :is="icons[active.name] ?? Package" :size="19" /></span>
           <div>
-            <h3><template v-for="(part, i) in active.name.split('_')" :key="i"><template v-if="i">_<wbr></template>{{ part }}</template></h3>
+            <h3><template v-for="(part, i) in active.name.split('_')" :key="i"><template v-if="i">_<wbr></template>{{ part }}</template> <BadgeCheck v-if="verified.includes(active.name)" class="verified" role="img" aria-label="Verified" :aria-hidden="false" /></h3>
             <p v-if="active.version">Version {{ active.version }}<template v-if="active.license"> <i aria-hidden="true" /> {{ active.license }} license</template></p>
           </div>
         </div>
@@ -149,6 +149,8 @@ button:hover { box-shadow: none; }
 :is(button, a):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 i { display: inline-block; width: 3px; height: 3px; margin-inline: 5px; border-radius: 50%; background: #7a6857; vertical-align: middle; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.verified { display: inline-block; width: 1em; height: 1em; vertical-align: -.14em; fill: #0866ff; stroke: #0866ff; }
+.verified :deep(path:last-child) { fill: none; stroke: white; stroke-width: 2.6; }
 .tile { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border: 1px solid var(--edge); border-radius: 10px; color: #e6bd94; background: #1f1a15; }
 
 .bar { display: flex; align-items: center; gap: 13px; padding: 12px 16px; }
